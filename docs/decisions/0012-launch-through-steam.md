@@ -6,7 +6,9 @@ same day (no critical, high or medium findings) is addressed in *Security review
 fixes* below. Open owner decisions O1 to O7 below;
 each is implemented with the recommended option, so changing one is a small,
 local change. Not verified with a real Steam client: no Steam client, game or
-launcher window was started for this work.
+launcher window was started for this work. O7 (publisher signature of
+`steam.exe`) was implemented on 2026-12-08 as a required pre-release item; see
+*O7: publisher signature check* below.
 
 ## Context
 
@@ -96,8 +98,11 @@ Constraints that stay in force:
   link, not on a fixed drive, outside its folder, a folder that is not a
   canonical local path), and `SteamNotFound` only when no candidate has one.
   Nothing is written: not Steam's files, not its configuration, not the
-  registry. The publisher signature of `steam.exe` is not checked (owner
-  decision O7).
+  registry. A candidate that passes these checks must then be signed by Valve
+  (O7, see *O7: publisher signature check*); otherwise it is refused with
+  `SteamClientNotVerified` and the next root is tried. When no root passes, the
+  reported error is, in this order: `SteamBusy`, `SteamClientNotVerified`,
+  `SteamClientNotAllowed`, `SteamNotFound`.
 
 ### 3. Arguments: an allow-list
 
@@ -200,7 +205,13 @@ rollback.
   registry.
 - The process watch only opens processes with query-limited and synchronize
   rights; it never terminates, injects into or signals a process. The reviewed
-  native-function list of the launch code is unchanged.
+  native-function list of the launch code gained only the three `wintrust.dll`
+  functions of the O7 publisher check (`WinVerifyTrust`,
+  `WTHelperProvDataFromStateData`, `WTHelperGetProvSignerFromChain`;
+  `LaunchingArchitectureTests`).
+- `steam.exe` must carry a valid Authenticode signature from Valve Corp. whose chain ends at a
+  root in the machine-wide trusted root store (O7). This covers the `steam.exe` image only, not
+  the DLLs it loads from its folder (see *O7: publisher signature check*, *What remains*).
 - Logs: game ID, launch method, outcome and error kind only; never a path, an
   argument, the Steam root or a process ID.
 - A tampered `launcher.db` can set the method to Steam and store arguments; both
@@ -232,7 +243,7 @@ affected yet; recorded for the release notes.
 | O4 | Arguments | strict allow-list (section 3) | pass every argument the profile rules allow |
 | O5 | Launch during a change | blocked during a switch, a repair and "Remove all mods" | only during a switch (before this change) |
 | O6 | Watch for the game | 120 s, then "Handed to Steam" | longer, or no watch (status "handed to Steam" at once) |
-| O7 | Check the publisher signature of `steam.exe` ("Valve Corp.") with `WinVerifyTrust` before starting it | not now: the HKLM-first folder, the handle checks and the single-link rule already refuse the cheap substitutions; a signature check adds a native trust API, certificate and revocation handling and offline behaviour to the reviewed launch code, and a user who can replace `steam.exe` in Steam's folder can already replace what Steam itself starts. Revisit before a public release | check it, and refuse an unsigned or differently signed client |
+| O7 | Check the publisher signature of `steam.exe` ("Valve Corp.") with `WinVerifyTrust` before starting it | (original recommendation, superseded on 2026-12-08 by the implementation below) not now: the HKLM-first folder, the handle checks and the single-link rule already refuse the cheap substitutions; a signature check adds a native trust API, certificate and revocation handling and offline behaviour to the reviewed launch code, and a user who can replace `steam.exe` in Steam's folder can already replace what Steam itself starts. Revisit before a public release | check it, and refuse an unsigned or differently signed client |
 
 **Owner decisions (2026-12-06, asked as multiple choice by the lead): all seven accepted as
 implemented.** O1 start Steam with `-applaunch` and say so; O2 not offered for manual
@@ -241,6 +252,88 @@ allow-list; O5 Launch blocked during any operation on the game and while an inte
 recorded (the UML-F6 behaviour, ADR 0013 item 32, which supersedes the narrower row above); O6 a
 120 s watch, then "Handed to Steam"; O7 no publisher-signature check now, but it is a required
 item before any public release (added to the release goals).
+
+**O7 implemented (2026-12-08)**, the owner's pre-release requirement: Cryostation now checks the
+publisher signature and refuses an unsigned or differently signed client. Details below.
+
+## O7: publisher signature check
+
+- **Where.** `WindowsSteamClientPlanner` calls `ISteamClientPublisherVerifier` (Infrastructure,
+  `Launcher.Infrastructure.Launching`) after the handle checks of section 2 and before it returns a
+  plan. `GameLaunchService`'s public constructor, which the App's DI composes, builds the planner
+  with `WindowsSteamClientPublisherVerifier`. Launching still references no installer, catalog,
+  download or mod type.
+- **No second open, no TOCTOU.** `WinVerifyTrust` (`WINTRUST_ACTION_GENERIC_VERIFY_V2`) gets a
+  `WINTRUST_FILE_INFO` whose `hFile` is the handle the planner already holds (read access, read
+  sharing only, so no one can write, rename or delete the file until the process has started) and
+  whose `pcwszFilePath` is the validated final path. A test passes the handle of one file and the
+  path of another and gets the verdict of the handle's file, so the content is read through the
+  handle. The signer certificate is read from wintrust's state
+  (`WTHelperProvDataFromStateData`, `WTHelperGetProvSignerFromChain`: the leaf `pasCertChain[0]`
+  and the root `pasCertChain[csCertChain - 1]`), never by reopening the file and never with
+  `X509Certificate.CreateFromSignedFile`. Layout read: CRYPT_PROVIDER_SGNR `cbStruct` at 0, FILETIME
+  at 4-11, `csCertChain` at 12 (1 to 16 accepted), `pasCertChain` at 16; CRYPT_PROVIDER_CERT `pCert`
+  at 8 (x64). Because only the leading fields of CRYPT_PROVIDER_CERT are declared, chain elements are
+  indexed with the `cbStruct` wintrust wrote into the first element (it must cover `pCert`, be at
+  most 512, and match in the indexed element). Both certificates' bytes are copied before
+  `WTD_STATEACTION_CLOSE`, which always follows `WTD_STATEACTION_VERIFY` in a `finally` once the
+  first call ran.
+- **No network, works offline.** `WTD_UI_NONE`, `fdwRevocationChecks = WTD_REVOKE_NONE`, and
+  `dwProvFlags = WTD_REVOCATION_CHECK_NONE | WTD_CACHE_ONLY_URL_RETRIEVAL | WTD_DISABLE_MD2_MD4`: no
+  revocation check, only cached URL data for chain building, and MD2/MD4 hashes refused. By the
+  documented meaning of these flags the check makes no network request of its own (the privacy
+  policy promises no other connections); this is backed by documentation only and was not observed
+  with a network capture.
+- **Machine-wide root.** After `WinVerifyTrust` succeeds, the chain root
+  (`pasCertChain[csCertChain - 1]`) must be found in `X509Store(StoreName.Root,
+  StoreLocation.LocalMachine)`, opened with `ReadOnly | OpenExistingOnly`: looked up by its SHA-1
+  thumbprint and then compared byte for byte. A chain that ends at a root a user added only to
+  their own CurrentUser store (no administrator needed) is refused as not trusted. Nothing is
+  written to any certificate store.
+- **Publisher rule.** After a successful verification the leaf subject is parsed as a distinguished
+  name (`X500DistinguishedName.EnumerateRelativeDistinguishedNames`, not a text match): exactly one
+  O and exactly one CN, each exactly `Valve Corp.`, exactly one C, exactly `US`, and exactly one S
+  (ST, OID 2.5.4.8), exactly `Washington` (all ordinal, case-sensitive); a multi-valued RDN refuses;
+  L and OU are not constrained. The installed client's subject is
+  `CN=Valve Corp., O=Valve Corp., L=Bellevue, S=Washington, C=US`. The issuing CA is not pinned, so
+  Valve may change its CA. A leaf that has expired since signing still passes when the signature is
+  timestamped, because the Authenticode policy accepts it.
+- **Refusal.** Any failure (no signature, a hash that no longer matches, an untrusted chain, a root
+  outside LocalMachine\Root, another publisher, an unreadable or out-of-bounds signer chain, a
+  handle closed before or during the check, `wintrust.dll` or one of its functions missing, a
+  non-Windows platform) refuses the client with
+  the new Core error `GameLaunchError.SteamClientNotVerified`; nothing is started. The App shows
+  `LaunchErrorSteamClientNotVerified` ("could not be verified as signed by Valve ... Repair or
+  reinstall Steam, or turn off Launch through Steam"). The log records only the error kind; no path
+  and no certificate data. The verifier's outcome (`SignedByValve`, `NotSigned`, `NotTrusted`,
+  `OtherPublisher`) is used only for the decision and in tests. The verifier does not throw for an
+  unusable handle or a missing wintrust (it returns `NotTrusted`), and the planner treats any
+  exception from the verifier as `SteamClientNotVerified` for that folder: it releases the client
+  and tries the next Steam folder.
+- **Tests.** `WindowsSteamClientPlannerTests` (fake verifier: called with the held, readable
+  handle; refusal for each outcome releases the file; ordering of errors across roots; a client
+  that fails the file checks is never verified; a verifier that throws counts as not verified,
+  releases the client and the next folder is used), `GameLaunchServiceSteamTests` (a refused client
+  starts nothing and logs no path), `WindowsSteamClientPublisherVerifierTests` (real
+  `WinVerifyTrust` on copies in a private scratch folder: the unsigned test probe, a
+  Microsoft-signed `dotnet.exe` refused for its publisher, a tampered copy refused as untrusted,
+  handle-not-path, a closed handle, the DN rule including C and S, the provider flags including
+  `WTD_DISABLE_MD2_MD4`; and read-only against the installed `steam.exe`, located with the
+  launcher's own locator and verified, never started, skipped when Steam is absent; it also shows
+  that its root is found in LocalMachine\Root and its real subject passes), `LaunchUiTests`
+  (the message).
+- **What remains.** O7 covers the `steam.exe` image only. It does not check the DLLs `steam.exe`
+  loads from its own folder, so a Valve-signed `steam.exe` next to a planted DLL passes; a user who
+  can write to Steam's folder can do that. There is no check for unsigned data appended inside the
+  signature (the `EnableCertPaddingCheck` hardening is a machine-wide registry setting that
+  Cryostation neither sets nor requires). Not observed: that `WinVerifyTrust` makes no network
+  request in every Windows configuration (backed by the documented flags only; no packet capture
+  was made); whether the LocalMachine\Root lookup refuses a legitimate client on a machine whose
+  Valve chain root exists only under the CurrentUser store (it is meant to, fail closed); behaviour when Steam's certificate chain needs a root
+  that is not yet in the local store (offline, the check is expected to refuse, fail closed, and the user sees
+  the repair message); a Steam client signed only through a catalog (none seen; it would be refused
+  as not signed). A user who can replace `steam.exe` with another Valve-signed `steam.exe` (an older
+  build) is not stopped; that needs version pinning, which was not asked for.
 
 ## Consequences and limits
 
@@ -277,7 +370,7 @@ The lead's review found no critical, high or medium issue. Fixed:
   instances are now noted (handles kept) before the start and skipped
   (`IGameProcessWatcher.SnapshotRunning`, `GameLaunchService.StartThroughSteam`).
 - **L2** HKLM before HKCU; a `steam.exe` with a second hard link is refused (Steam
-  client only); publisher check recorded as O7.
+  client only); publisher check recorded as O7 and implemented on 2026-12-08.
 - **L3** Launch waits for a repair of the game in another window; no repair while
   the game starts or runs; the cross-window "Remove all mods" limit is recorded
   in section 6.

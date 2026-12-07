@@ -794,6 +794,7 @@
   <data name="LaunchErrorDiscImageInUse" xml:space="preserve"><value>Another program is writing to the disc image. Wait until it has finished, then try again.</value></data>
   <data name="LaunchErrorEmulatorLaunchInProgress" xml:space="preserve"><value>Another Cryostation window is starting PCSX2 right now. Wait a moment, then try again.</value></data>
   <data name="LaunchErrorSteamClientNotAllowed" xml:space="preserve"><value>The Steam program that was found cannot be started safely: it is a link, has a second hard link, is not on a fixed drive or is outside its Steam folder. Reinstall or repair Steam, or turn off "Launch through Steam".</value></data>
+  <data name="LaunchErrorSteamClientNotVerified" xml:space="preserve"><value>The Steam program could not be verified as signed by Valve, so Cryostation did not start it. Repair or reinstall Steam, or turn off "Launch through Steam".</value></data>
   <data name="RepairStepApplying" xml:space="preserve"><value>Repairing the mod as one change…</value></data>
   <data name="RepairNotAppliedTitle" xml:space="preserve"><value>The repair did not complete</value></data>
   <data name="RepairRolledBackMessage" xml:space="preserve"><value>{0} Every step was undone; the mod is installed as it was before the repair.</value></data>

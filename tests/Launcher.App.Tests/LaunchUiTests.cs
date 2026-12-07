@@ -86,6 +86,20 @@ public sealed class LaunchUiTests
         Assert.Throws<ArgumentOutOfRangeException>(() => GameLaunchViewModel.GetErrorMessage((GameLaunchError)999));
     }
 
+    /// <summary>ADR 0012, O7: an unverified Steam client has its own text, which names no path and says what to do.</summary>
+    [Fact]
+    public void AnUnverifiedSteamClientHasItsOwnMessage()
+    {
+        var message = GameLaunchViewModel.GetErrorMessage(GameLaunchError.SteamClientNotVerified);
+
+        Assert.Equal(AppStrings.LaunchErrorSteamClientNotVerified, message);
+        Assert.NotEqual(GameLaunchViewModel.GetErrorMessage(GameLaunchError.SteamClientNotAllowed), message);
+        Assert.Contains("Valve", message, StringComparison.Ordinal);
+        Assert.Contains("reinstall Steam", message, StringComparison.Ordinal);
+        Assert.DoesNotContain(":\\", message, StringComparison.Ordinal);
+        Assert.DoesNotContain("steam.exe", message, StringComparison.OrdinalIgnoreCase);
+    }
+
     [AvaloniaFact]
     public void RunStatusTextToneAndLaunchAvailabilityFollowTheService()
     {

@@ -1,12 +1,15 @@
 using Launcher.Core.Launching;
 using Launcher.Infrastructure.GameLibrary;
 using Launcher.Infrastructure.Launching;
+using Microsoft.Win32.SafeHandles;
 
 namespace Launcher.Infrastructure.Tests.Launching;
 
 /// <summary>
 /// The Steam client plan of ADR 0012 against temporary folders: an empty file named
-/// <c>steam.exe</c> stands in for the client. Nothing is started; the planner only opens files.
+/// <c>steam.exe</c> stands in for the client. Nothing is started; the planner only opens files. The
+/// publisher check (O7) is a fake here; the real one is tested in
+/// <see cref="WindowsSteamClientPublisherVerifierTests"/>.
 /// </summary>
 public sealed class WindowsSteamClientPlannerTests : IDisposable
 {
@@ -22,7 +25,131 @@ public sealed class WindowsSteamClientPlannerTests : IDisposable
         return folder;
     }
 
-    private static WindowsSteamClientPlanner Planner(params string[] roots) => new(new FixedRoots(roots));
+    private static WindowsSteamClientPlanner Planner(params string[] roots) => new(new FixedRoots(roots), new FakePublisherVerifier());
+
+    private static WindowsSteamClientPlanner Planner(FakePublisherVerifier verifier, params string[] roots) => new(new FixedRoots(roots), verifier);
+
+    [Fact]
+    public void ThePublisherIsCheckedThroughTheHeldHandleBeforeTheClientIsPlanned()
+    {
+        var folder = SteamFolder();
+        var client = Path.Combine(folder, "steam.exe");
+        File.WriteAllBytes(client, [0x4D, 0x5A, 0x90, 0x00]);
+        var verifier = new FakePublisherVerifier
+        {
+            OnVerify = (handle, finalPath) =>
+            {
+                // The handle is readable and refers to the client; the file is already held, so
+                // it cannot be written or deleted between the check and the start.
+                var buffer = new byte[4];
+                Assert.Equal(4, RandomAccess.Read(handle, buffer, 0));
+                Assert.Equal(new byte[] { 0x4D, 0x5A, 0x90, 0x00 }, buffer);
+                Assert.Equal(client, finalPath, ignoreCase: true);
+                Assert.ThrowsAny<IOException>(() => File.OpenWrite(finalPath).Dispose());
+                Assert.ThrowsAny<IOException>(() => File.Delete(finalPath));
+            }
+        };
+
+        using (var plan = Planner(verifier, folder).Plan("1092790", ["-windowed"]))
+        {
+            Assert.Equal(client, plan.ResolvedExecutablePath, ignoreCase: true);
+            Assert.Equal(["-applaunch", "1092790", "-windowed"], plan.Arguments);
+            // Still held after the check, until the plan is disposed.
+            Assert.ThrowsAny<IOException>(() => File.OpenWrite(client).Dispose());
+        }
+
+        Assert.Equal([client], verifier.Checked, StringComparer.OrdinalIgnoreCase);
+        File.OpenWrite(client).Dispose();
+    }
+
+    [Theory]
+    [InlineData(SteamClientSignatureCheck.NotSigned)]
+    [InlineData(SteamClientSignatureCheck.NotTrusted)]
+    [InlineData(SteamClientSignatureCheck.OtherPublisher)]
+    public void AClientNotSignedByValveIsRefusedAndReleased(SteamClientSignatureCheck outcome)
+    {
+        var folder = SteamFolder();
+        var verifier = new FakePublisherVerifier { Outcome = _ => outcome };
+
+        Assert.Equal(GameLaunchError.SteamClientNotVerified, Refusal(() => Planner(verifier, folder).Plan("1092790", [])));
+
+        Assert.Single(verifier.Checked);
+        // The refused client's handle is released at once.
+        File.OpenWrite(Path.Combine(folder, "steam.exe")).Dispose();
+    }
+
+    [Fact]
+    public void AClientThatFailsTheFileChecksIsNeverGivenToThePublisherCheck()
+    {
+        var folder = SteamFolder();
+        var outside = Path.Combine(_directory.Path, "outside.exe");
+        Assert.True(FileSystemLinks.TryCreateHardLink(outside, Path.Combine(folder, "steam.exe")), "A hard link could not be created here.");
+        var verifier = new FakePublisherVerifier();
+
+        Assert.Equal(GameLaunchError.SteamClientNotAllowed, Refusal(() => Planner(verifier, folder).Plan("1092790", [])));
+        Assert.Empty(verifier.Checked);
+    }
+
+    [Fact]
+    public void AnUnverifiedClientIsReportedBeforeAMissingOrRefusedOneAndAVerifiedOneInALaterFolderIsUsed()
+    {
+        var unverified = SteamFolder("Unverified");
+        var verified = SteamFolder("Verified");
+        var empty = Directory.CreateDirectory(Path.Combine(_directory.Path, "NoClient")).FullName;
+        var folderInstead = Directory.CreateDirectory(Path.Combine(_directory.Path, "Folder")).FullName;
+        Directory.CreateDirectory(Path.Combine(folderInstead, "steam.exe"));
+        var verifier = new FakePublisherVerifier
+        {
+            Outcome = path => path.Contains(@"\Unverified\", StringComparison.OrdinalIgnoreCase)
+                ? SteamClientSignatureCheck.OtherPublisher
+                : SteamClientSignatureCheck.SignedByValve
+        };
+
+        Assert.Equal(GameLaunchError.SteamClientNotVerified, Refusal(() => Planner(verifier, folderInstead, unverified, empty).Plan("1092790", [])));
+        Assert.Equal(GameLaunchError.SteamClientNotVerified, Refusal(() => Planner(verifier, empty, unverified, folderInstead).Plan("1092790", [])));
+
+        using var plan = Planner(verifier, unverified, verified).Plan("1092790", []);
+        Assert.Equal(Path.Combine(verified, "steam.exe"), plan.ResolvedExecutablePath, ignoreCase: true);
+    }
+
+    [Fact]
+    public void APublisherCheckThatThrowsCountsAsNotVerifiedReleasesTheClientAndTheNextFolderIsTried()
+    {
+        var throwing = SteamFolder("Throwing");
+        var verified = SteamFolder("Verified");
+        var verifier = new FakePublisherVerifier
+        {
+            Outcome = path => path.Contains(@"\Throwing\", StringComparison.OrdinalIgnoreCase)
+                ? throw new InvalidOperationException("The check failed unexpectedly.")
+                : SteamClientSignatureCheck.SignedByValve
+        };
+
+        // Alone, the throwing folder is refused as not verified, and its client is released at once.
+        Assert.Equal(GameLaunchError.SteamClientNotVerified, Refusal(() => Planner(verifier, throwing).Plan("1092790", [])));
+        File.OpenWrite(Path.Combine(throwing, "steam.exe")).Dispose();
+
+        // Before a good folder, the next folder is tried and used.
+        using (var plan = Planner(verifier, throwing, verified).Plan("1092790", []))
+        {
+            Assert.Equal(Path.Combine(verified, "steam.exe"), plan.ResolvedExecutablePath, ignoreCase: true);
+            File.OpenWrite(Path.Combine(throwing, "steam.exe")).Dispose();
+        }
+
+        Assert.Equal(3, verifier.Checked.Count);
+    }
+
+    [Fact]
+    public void ABusyClientStillWinsOverAnUnverifiedOne()
+    {
+        var unverified = SteamFolder("Unverified");
+        var busy = SteamFolder("Busy");
+        var verifier = new FakePublisherVerifier { Outcome = _ => SteamClientSignatureCheck.NotSigned };
+
+        using (new FileStream(Path.Combine(busy, "steam.exe"), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            Assert.Equal(GameLaunchError.SteamBusy, Refusal(() => Planner(verifier, unverified, busy).Plan("1092790", [])));
+        }
+    }
 
     [Fact]
     public void TheClientInTheSteamFolderIsPlannedWithApplaunchTheAppIdAndTheArgumentsAndHeldUntilDisposed()
@@ -249,5 +376,28 @@ public sealed class WindowsSteamClientPlannerTests : IDisposable
     private sealed class FixedRoots(string[] roots) : ISteamRootLocator
     {
         public SteamRootSearchResult FindRoots() => new(roots, 0);
+    }
+
+    /// <summary>A publisher check that accepts by default and records the final paths it was given.</summary>
+    internal sealed class FakePublisherVerifier : ISteamClientPublisherVerifier
+    {
+        public Func<string, SteamClientSignatureCheck> Outcome { get; init; } = _ => SteamClientSignatureCheck.SignedByValve;
+
+        public Action<SafeFileHandle, string>? OnVerify { get; init; }
+
+        public List<string> Checked { get; } = [];
+
+        public SteamClientSignatureCheck Verify(SafeFileHandle file, string finalPath)
+        {
+            Assert.False(file.IsInvalid);
+            Assert.False(file.IsClosed);
+            lock (Checked)
+            {
+                Checked.Add(finalPath);
+            }
+
+            OnVerify?.Invoke(file, finalPath);
+            return Outcome(finalPath);
+        }
     }
 }

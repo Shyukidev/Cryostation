@@ -64,7 +64,7 @@ public sealed class GameLaunchService : IGameLaunchService, IDisposable
             new WindowsProcessElevation(),
             TimeProvider.System,
             logger,
-            new WindowsSteamClientPlanner(new WindowsSteamRootLocator()),
+            new WindowsSteamClientPlanner(new WindowsSteamRootLocator(), new WindowsSteamClientPublisherVerifier()),
             new WindowsGameProcessWatcher(),
             new WindowsPcsx2LaunchPlanner())
     {

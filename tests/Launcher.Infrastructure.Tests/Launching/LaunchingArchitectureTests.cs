@@ -54,7 +54,11 @@ public sealed class LaunchingArchitectureTests
         "GetDriveTypeW",
         "OpenProcess",
         "QueryFullProcessImageNameW",
-        "WaitForSingleObject"
+        "WaitForSingleObject",
+        // ADR 0012, O7: the publisher check of steam.exe, through the held handle, without network.
+        "WinVerifyTrust",
+        "WTHelperProvDataFromStateData",
+        "WTHelperGetProvSignerFromChain"
     };
 
     private static readonly Dictionary<short, OpCode> OpCodesByValue = typeof(OpCodes)

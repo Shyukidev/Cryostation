@@ -853,6 +853,33 @@ complete. Details, decisions and the defensive install/uninstall self-check:
     - No code signing for the beta.
     - Install scope stays per-user.
 
+### Steam client publisher check (ADR 0012 O7, 2026-12-08)
+
+- An owner requirement before any public release (UML-G4B): Launch through
+  Steam checks the Authenticode signature of `steam.exe` before starting it.
+- How:
+  - WinVerifyTrust runs on the already-held, validated handle.
+  - No UI, no revocation, cache-only URL retrieval (no network call), and
+    MD2/MD4 disabled.
+  - The chain root must be in LocalMachine\Root.
+  - The leaf subject must have exactly one O and one CN equal to "Valve
+    Corp.", one C = US and one S = Washington.
+  - Any failure, or an exception from the verifier, gives the new
+    `GameLaunchError.SteamClientNotVerified` with its own message. The next
+    Steam folder is still tried.
+- Details and remaining limits are in ADR 0012 *O7*: the DLLs beside
+  `steam.exe` are not covered, there is no padding check, and "no network"
+  rests on the documentation, not a capture.
+- Security review: 0 Critical/High/Medium; all 4 Low findings were fixed.
+- Gates (lead):
+  - Release build: 0 warnings, 0 errors.
+  - `dotnet test UniversalModLauncher.sln -c Release --no-build`: 5,766
+    passed + 1 opt-in skip (Infrastructure 1,568).
+  - The test against the real installed `steam.exe` passes: verified only,
+    never started.
+- Not verified: a Launch-through-Steam run in the GUI. The setup built on
+  2026-12-07 predates this change and must be rebuilt before a release.
+
 ### Installer crash-test reliability (UML-G7, 2026-11-27)
 
 The intermittent parallel-run failures of

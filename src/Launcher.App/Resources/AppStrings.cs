@@ -790,6 +790,7 @@ public static class AppStrings
     public static string InterruptedRepairUnexpectedEntryMessage => Get(nameof(InterruptedRepairUnexpectedEntryMessage));
     public static string LaunchErrorSteamBusy => Get(nameof(LaunchErrorSteamBusy));
     public static string LaunchErrorSteamClientNotAllowed => Get(nameof(LaunchErrorSteamClientNotAllowed));
+    public static string LaunchErrorSteamClientNotVerified => Get(nameof(LaunchErrorSteamClientNotVerified));
     public static string LaunchErrorMethodNotSupported => Get(nameof(LaunchErrorMethodNotSupported));
     public static string LaunchErrorEmulatorNotConfigured => Get(nameof(LaunchErrorEmulatorNotConfigured));
     public static string LaunchErrorEmulatorNotFound => Get(nameof(LaunchErrorEmulatorNotFound));

@@ -311,8 +311,10 @@ Steam discovery); `Launcher.Core.Launching` gains `LaunchMethod`, `SteamLaunchAr
 them (`WindowsSteamClientPlanner` over the read-only `ISteamRootLocator` of
 `Launcher.Infrastructure.GameLibrary`; `WindowsGameProcessWatcher` over the duplicate probe's
 handle-based match) and `GameLaunchService` chooses the method from the stored profile.
-Launching still references no installation, installer, catalog, download, mod or profile type,
-and uses no new native function. `launcher.db` schema v3 adds the launch method. The App's
+Launching still references no installation, installer, catalog, download, mod or profile type.
+The Steam planner checks the publisher signature of `steam.exe` through
+`ISteamClientPublisherVerifier` (`WindowsSteamClientPublisherVerifier`, ADR 0012 O7), the only
+new native functions of launching (`wintrust.dll`). `launcher.db` schema v3 adds the launch method. The App's
 `GameChangeGate.LaunchBlockReason` disables Launch during a switch or a repair of the game and
 during "Remove all mods" (view-model state only).
 

@@ -395,6 +395,7 @@ public sealed class GameLaunchViewModel : ObservableObject, IDisposable
             AppStrings.LaunchErrorInvalidSteamArguments, SteamLaunchArgumentRules.MaxArguments, SteamLaunchArgumentRules.MaxArgumentLength),
         GameLaunchError.SteamBusy => AppStrings.LaunchErrorSteamBusy,
         GameLaunchError.SteamClientNotAllowed => AppStrings.LaunchErrorSteamClientNotAllowed,
+        GameLaunchError.SteamClientNotVerified => AppStrings.LaunchErrorSteamClientNotVerified,
         GameLaunchError.LaunchMethodNotSupported => AppStrings.LaunchErrorMethodNotSupported,
         GameLaunchError.EmulatorNotConfigured => AppStrings.LaunchErrorEmulatorNotConfigured,
         GameLaunchError.EmulatorNotFound => AppStrings.LaunchErrorEmulatorNotFound,

@@ -264,6 +264,50 @@ public sealed class GameLaunchServiceSteamTests : IDisposable
         Assert.Equal(GameLaunchError.SteamNotFound, Service.GetStatus(GameId).Error);
     }
 
+    /// <summary>
+    /// ADR 0012, O7, with the real Steam client planner over a temporary folder and a refusing
+    /// publisher check: the launch fails with its own error, nothing is started or watched, and the
+    /// log names only the error kind, never the client's folder.
+    /// </summary>
+    [Fact]
+    public async Task ASteamClientNotSignedByValveIsNeverStarted()
+    {
+        using var directory = new TemporaryDirectory();
+        var steamFolder = Directory.CreateDirectory(Path.Combine(directory.Path, "Steam")).FullName;
+        File.WriteAllBytes(Path.Combine(steamFolder, "steam.exe"), []);
+        var verifier = new WindowsSteamClientPlannerTests.FakePublisherVerifier { Outcome = _ => SteamClientSignatureCheck.OtherPublisher };
+        var planner = new WindowsSteamClientPlanner(new FixedSteamRoots(steamFolder), verifier);
+        using var service = new GameLaunchService(
+            _installations, _profiles, _planner, _launcher, _probe, _elevation, _time, _logger, planner, _watcher);
+
+        var result = await service.LaunchAsync(GameId, TestToken);
+
+        Assert.Equal(GameLaunchError.SteamClientNotVerified, result.Error);
+        Assert.Single(verifier.Checked);
+        Assert.Empty(_launcher.Started);
+        Assert.Equal(0, _watcher.Snapshots);
+        Assert.Equal(GameLaunchError.SteamClientNotVerified, service.GetStatus(GameId).Error);
+        Assert.Contains(_logger.Entries, entry => entry.Contains(nameof(GameLaunchError.SteamClientNotVerified), StringComparison.Ordinal));
+        _logger.AssertNoEntryContains(directory.Path, steamFolder);
+
+        // The same client, accepted by the check, is started as before.
+        var accepting = new WindowsSteamClientPlanner(new FixedSteamRoots(steamFolder), new WindowsSteamClientPlannerTests.FakePublisherVerifier());
+        using var accepted = new GameLaunchService(
+            _installations, _profiles, _planner, _launcher, _probe, _elevation, _time, _logger, accepting, _watcher)
+        {
+            SteamWatchAttempts = 1,
+            SteamWatchInterval = TimeSpan.FromMilliseconds(1)
+        };
+        Assert.True((await accepted.LaunchAsync(GameId, TestToken)).Started);
+        var client = Assert.Single(_launcher.Started);
+        Assert.Equal(["-applaunch", "1092790", "-windowed", "-screen-width", "1920"], client.Arguments);
+    }
+
+    private sealed class FixedSteamRoots(params string[] roots) : Launcher.Infrastructure.GameLibrary.ISteamRootLocator
+    {
+        public Launcher.Infrastructure.GameLibrary.SteamRootSearchResult FindRoots() => new(roots, 0);
+    }
+
     [Fact]
     public async Task ARunningInstanceIsFoundBeforeSteamIsAsked()
     {

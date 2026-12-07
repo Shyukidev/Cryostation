@@ -1307,9 +1307,18 @@ A per-game setting in the launch options, off by default.
   then HKCU `SteamPath`) and is validated by handle like a game executable:
   canonical local path, regular file on a fixed drive, not a link, exactly one
   hard link, named `steam.exe`, directly in the Steam folder's final path, held
-  with read-only sharing until the start. Errors: busy, not allowed, not found.
-  Its publisher signature is not checked (ADR 0012, O7). Nothing is written to
-  Steam's files, configuration or registry.
+  with read-only sharing until the start. Errors: busy, not verified, not
+  allowed, not found. Nothing is written to Steam's files, configuration or
+  registry.
+- **Publisher signature (ADR 0012, O7, 2026-12-08).** Through the held handle
+  (no second open by path), `WinVerifyTrust` with the Authenticode policy, no
+  UI, no revocation check and cache-only URL retrieval (no network request,
+  works offline), then the leaf subject of the primary signer, read from
+  wintrust's state and parsed as a distinguished name, must have exactly one O
+  and one CN, both exactly `Valve Corp.`. The CA is not pinned; a timestamped
+  signature with an expired leaf passes. Anything else refuses the launch with
+  `SteamClientNotVerified` (repair or reinstall Steam); only the error kind is
+  logged.
 - **App IDs** are launcher constants (`SteamApps`, shared with discovery),
   checked as decimal numbers; no catalog, package, mod or stored value supplies
   one.
@@ -1329,7 +1338,8 @@ A per-game setting in the launch options, off by default.
   query-limited and synchronize rights only and reading the image path through
   the handle it keeps. Found: "Running", then "Exited" with an unknown code.
   Not found: "Handed to Steam". It never stops, signals or injects into a
-  process; no native function was added.
+  process; the watch added no native function (the O7 check added the three
+  `wintrust.dll` functions above).
 - **Change gate.** Launch, by either method, is disabled during a switch or a
   repair of that game (this or another window) and during "Remove all mods" in
   this window; "Remove all mods" in another window is not seen (ADR 0012,
@@ -1342,7 +1352,10 @@ A per-game setting in the launch options, off by default.
 
 Tests: `SteamLaunchRulesTests` (Core), `GameLaunchServiceSteamTests` (fake
 process starter, Steam planner and watcher), `WindowsSteamClientPlannerTests`
-(temporary folders with an empty `steam.exe`, never started),
+(temporary folders with an empty `steam.exe`, never started, and a fake
+publisher check), `WindowsSteamClientPublisherVerifierTests` (real
+`WinVerifyTrust` on unsigned, Microsoft-signed and tampered copies in a private
+scratch folder, and read-only on the installed `steam.exe`, never started),
 `WindowsGameProcessWatcherTests` (the harmless test probe started outside the
 launcher), `SqliteLaunchProfileRepositoryTests` (v2 to v3 migration, round trip,
 tampered values), `LaunchUiTests` (App) and catalogue shots.

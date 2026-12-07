@@ -54,6 +54,13 @@ public enum GameLaunchError
     /// </summary>
     SteamClientNotAllowed,
 
+    /// <summary>
+    /// The <c>steam.exe</c> that passed the file checks could not be verified as signed by Valve
+    /// (ADR 0012, O7): it has no valid Authenticode signature, the signature does not match the file,
+    /// the certificate chain is not trusted, or the signer is not Valve Corp. The launch is refused.
+    /// </summary>
+    SteamClientNotVerified,
+
     /// <summary>The profile's launch method is not one the game allows (ADR 0014, <see cref="EmulatedGames"/>).</summary>
     LaunchMethodNotSupported,
 
