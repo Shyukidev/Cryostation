@@ -820,17 +820,30 @@ complete. Details, decisions and the defensive install/uninstall self-check:
   - Refusals: junction, /DIR, downgrade.
   - Installed app loaded revision 3, Trust Signed (screenshot reviewed).
   - Uninstall clean; real data unchanged.
+- Verified 2026-12-07 night: the Publish-Revision3 git settings work against
+  GitHub. A scratch script used the same `-c` list and environment, with
+  `GCM_INTERACTIVE=never` and a private work folder.
+  - Signatures valid; no config source outside the command line.
+  - `ls-remote` main = `fcdfe4d`; shallow clone ok.
+  - `push --dry-run` to the push URL: exit 0, `[up to date]`, authenticated
+    via the credential manager helper without a prompt.
+  - The remote is unchanged.
 - Not verified:
-  - A real catalog push with the new git settings (credential manager helper
+  - A real (non-dry-run) catalog push with the new git settings (credential manager helper
     passed via `-c`, `http.followRedirects=false`). If it fails, the script
     falls back to the manual upload.
   - Behaviour of a planted `C:\ProgramData\Git\config` (the folder is
     absent; with the script environment git lists only the repository
     config).
 - Open owner decisions:
-  - Whether to remove Authenticated Users' delete right on
-    `E:\Copilot Proj` (every release script warns about it; a held handle
-    covers each run).
+  - Done 2026-12-07 (owner choice "Lock workspace folder"):
+    - Authenticated Users lost DELETE on `E:\Copilot Proj` itself. The DACL
+      is now explicit and protected, with the same inheritable rules for the
+      children and a this-folder-only FullControl rule for the owner.
+    - Children are unchanged; the repository stays private.
+    - The ancestor warnings now return 0 in Pin, Publish and Build-Setup;
+      DELETE on a volume root is no longer reported.
+    - 36 script tests pass; Build-Setup -VerifyOnly exit 0.
   - Backup signing key, key-removal channel, code signing / per-machine
     install.
 

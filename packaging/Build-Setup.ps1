@@ -599,14 +599,16 @@ function Get-RepositoryAncestorWarnings {
         $level++
         if ([System.IO.Directory]::Exists($probe)) {
             $acl = [System.IO.Directory]::GetAccessControl($probe, [System.Security.AccessControl.AccessControlSections]::Access)
+            # A volume root cannot be renamed or deleted, so DELETE on it is harmless; the other rights still count.
+            $folderMask = if ([string]::IsNullOrEmpty([System.IO.Path]::GetDirectoryName($probe))) { $renameMask -band (-bnot [int64]0x10000) } else { $renameMask }
             foreach ($rule in @($acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]))) {
                 if ($rule.AccessControlType -ne [System.Security.AccessControl.AccessControlType]::Allow) { continue }
                 if ($rule.PropagationFlags -band [System.Security.AccessControl.PropagationFlags]::InheritOnly) { continue }
                 $sid = $rule.IdentityReference.Value
                 if ($allowed -contains $sid) { continue }
                 $rights = [int64]$rule.FileSystemRights
-                if (($rights -band $renameMask) -eq 0) { continue }
-                $granted = @($names | Where-Object { ($rights -band [int64]$_[0]) -ne 0 } | ForEach-Object { $_[1] }) -join ', '
+                if (($rights -band $folderMask) -eq 0) { continue }
+                $granted = @($names | Where-Object { ($rights -band $folderMask -band [int64]$_[0]) -ne 0 } | ForEach-Object { $_[1] }) -join ', '
                 $warnings.Add("the folder $level level(s) above the repository root grants $sid $granted")
             }
         }

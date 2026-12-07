@@ -189,6 +189,8 @@ public sealed class ScriptTempIsolationTests
         Assert.Contains("$mask = [int64](0x40 -bor 0x10000 -bor 0x40000 -bor 0x80000 -bor 0x10000000)", check, StringComparison.Ordinal);
         Assert.Contains("PropagationFlags]::InheritOnly", check, StringComparison.Ordinal);
         Assert.Contains("is owned by another account", check, StringComparison.Ordinal);
+        // A volume root cannot be renamed, so DELETE alone is not reported there.
+        Assert.Contains("$mask -band (-bnot [int64]0x10000)", check, StringComparison.Ordinal);
     }
 
     [Theory]

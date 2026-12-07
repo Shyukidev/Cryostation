@@ -609,12 +609,14 @@ function Get-AncestorControlWarnings([string]$Root) {
             $owner = $acl.GetOwner([System.Security.Principal.SecurityIdentifier])
             $ownerSid = if ($null -eq $owner) { '' } else { $owner.Value }
             if ($owners -notcontains $ownerSid) { $warnings.Add("$label is owned by another account ($ownerSid)") }
+            # A volume root cannot be renamed or deleted, so DELETE on it is harmless; the other rights still count.
+            $ruleMask = if ([string]::IsNullOrEmpty([System.IO.Path]::GetDirectoryName($dir))) { $mask -band (-bnot [int64]0x10000) } else { $mask }
             foreach ($rule in $acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier])) {
                 if ($rule.AccessControlType -ne [System.Security.AccessControl.AccessControlType]::Allow) { continue }
                 if (($rule.PropagationFlags -band [System.Security.AccessControl.PropagationFlags]::InheritOnly) -ne 0) { continue }
                 $sid = $rule.IdentityReference.Value
                 if ($allowedSids -contains $sid) { continue }
-                if (([int64]$rule.FileSystemRights -band $mask) -ne 0) { $warnings.Add("$label lets another principal ($sid) delete or rename it or change its permissions or owner") }
+                if (([int64]$rule.FileSystemRights -band $ruleMask) -ne 0) { $warnings.Add("$label lets another principal ($sid) delete or rename it or change its permissions or owner") }
             }
         }
         $parent = [System.IO.Path]::GetDirectoryName($dir)

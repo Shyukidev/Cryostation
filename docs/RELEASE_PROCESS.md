@@ -115,9 +115,12 @@ and again at the end. **Ancestor warnings:** the folders above the repository
 root are outside the privacy chain (changing the workspace ACL is the owner's
 decision), so the three scripts only warn about each one that grants another
 principal DELETE, DELETE_CHILD, WRITE_DAC, WRITE_OWNER or GENERIC_ALL (Pin and
-Publish also warn when another account owns it). On the development PC two
-warnings are expected today, for `E:\Copilot Proj` and `E:\` (Authenticated
-Users), until the owner tightens those ACLs.
+Publish also warn when another account owns it). A volume root cannot be
+renamed or deleted, so DELETE alone is not reported for it. On the development
+PC the owner had Authenticated Users' DELETE removed from `E:\Copilot Proj`
+itself on 2026-12-07 (children unchanged; previous DACL saved in
+`.claude\autodev\audits\tob-20261207\workspace-acl-before.txt`), so no
+warning is expected there now.
 
 **Key path hardening (security audit 2026-12-07, findings H1, H2, M1, M2).** The
 owner-run scripts `artifacts/catalog-rev3/Publish-Revision3.ps1` (sign and

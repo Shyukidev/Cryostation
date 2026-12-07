@@ -156,6 +156,7 @@ public sealed class BuildSetupTempIsolationTests
         Assert.Contains("PropagationFlags]::InheritOnly) { continue }", ancestors, StringComparison.Ordinal);
         Assert.Contains("$renameMask = [int64](0x40 -bor 0x10000 -bor 0x40000 -bor 0x80000 -bor 0x10000000)", script, StringComparison.Ordinal);
         Assert.DoesNotContain("throw", ancestors, StringComparison.Ordinal);
+        Assert.Contains("$renameMask -band (-bnot [int64]0x10000)", ancestors, StringComparison.Ordinal);
         Assert.Contains("Write-Warning \"A folder above the repository root", main, StringComparison.Ordinal);
     }
 
