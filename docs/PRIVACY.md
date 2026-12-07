@@ -1,13 +1,9 @@
 # Cryostation privacy policy
 
-> **DRAFT, pending owner approval.** This text was prepared for milestone C9
-> on 2026-11-27 from the current source and documentation. It is not the
-> published policy, has not had a legal review, and must not be shipped or
-> linked as final until the owner approves it (goal UML-G4B). Contact details,
-> the publisher's legal name and an effective date are intentionally left out
-> until the owner supplies them. Updated 2026-12-06 to name the built-in
-> catalog host (owner decision of that date) and, after the security review of
-> the same day, to describe conditional catalog requests; still a draft.
+<!-- Owner-approved 2026-12-08 (UML-G4B). At the first public release, set the effective
+date below and replace the repository placeholder with the public repository's issues link. -->
+
+**Effective date:** the date of Cryostation's first public release.
 
 ## Summary
 
@@ -95,6 +91,11 @@ their own privacy policies.
 Avalonia's build tooling can send anonymous build-time telemetry. The
 Cryostation build excludes those build assets and checks that they stay
 excluded. This concerns building Cryostation from source, not using it.
+
+## Contact
+
+Questions about this policy: open an issue on the Cryostation GitHub
+repository (link added when the repository is published).
 
 ## Changes
 

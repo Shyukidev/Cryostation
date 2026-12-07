@@ -877,6 +877,11 @@ complete. Details, decisions and the defensive install/uninstall self-check:
     passed + 1 opt-in skip (Infrastructure 1,568).
   - The test against the real installed `steam.exe` passes: verified only,
     never started.
+- Privacy policy: the owner approved `docs/PRIVACY.md` on 2026-12-08. The
+  DRAFT banner is removed and a GitHub-issue contact added. The effective date
+  and the repository link are filled in at the first public release.
+  Repository creation: the owner said "not yet" (the backup key, the setup
+  rebuild and the release come first).
 - Not verified: a Launch-through-Steam run in the GUI. The setup built on
   2026-12-07 predates this change and must be rebuilt before a release.
 
