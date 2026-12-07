@@ -42,9 +42,12 @@ thief who has the key can keep issuing new, currently valid signatures, so
 signature expiry (at most 400 days, 90 by default) limits only the replay of
 old signatures, never a stolen key. The revision cap only prevents a stolen key
 from locking out later genuine catalogs with a huge revision. Removing a key
-needs a launcher update. Open owner decisions (2026-12-07): a built-in offline
-backup key, and the channel that tells users about and delivers a key-removal
-update. This build trusts the production key `cryostation-prod-1`; the live
+needs a launcher update. Owner decisions (2026-12-07): a second, offline backup
+key (`cryostation-backup-1`) is built in as a trust root before it is needed
+(pending: the owner generates it with the signer's `keygen` and supplies the
+public key); a key-removal update is announced through a security notice on
+the GitHub Releases page and the catalog site, which also carry the new setup
+(no in-app update check). This build trusts the production key `cryostation-prod-1`; the live
 signed catalog (revision 3) was checked in the native N2 run. Do not treat
 unsigned remote metadata or local test fixtures as authority to modify a real
 game.

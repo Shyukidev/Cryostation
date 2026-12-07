@@ -433,8 +433,10 @@ these changes.
   `%LOCALAPPDATA%\UniversalModLauncher`. Trade-off: the program folder is
   writable by the same user, as with other per-user installers. A per-machine
   install (`Program Files`, elevation) would protect the binaries from
-  unelevated changes but needs a UAC prompt for every install and update. No
-  document had chosen either; the owner decides before the first public setup.
+  unelevated changes but needs a UAC prompt for every install and update.
+  Owner decision 2026-12-07: per-user stays (no UAC prompt; verified by C8);
+  code signing stays off for the beta (ADR 0009), and release notes give the
+  setup's SHA-256.
   The script offers no switch between the two modes.
 - **Architecture:** x64 Windows only (`ArchitecturesAllowed=x64os`), because
   the apphost is x64 and only x64 native assets are installed. Windows on Arm

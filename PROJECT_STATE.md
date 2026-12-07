@@ -844,8 +844,14 @@ complete. Details, decisions and the defensive install/uninstall self-check:
     - The ancestor warnings now return 0 in Pin, Publish and Build-Setup;
       DELETE on a volume root is no longer reported.
     - 36 script tests pass; Build-Setup -VerifyOnly exit 0.
-  - Backup signing key, key-removal channel, code signing / per-machine
-    install.
+  - Decided 2026-12-07 (owner):
+    - Add an offline backup key `cryostation-backup-1`. Pending: the owner
+      runs `keygen`, keeps the private key offline and sends the public key;
+      then it becomes a second trust root.
+    - Key removal is announced through a GitHub notice (Releases page and
+      catalog site), with no in-app update check.
+    - No code signing for the beta.
+    - Install scope stays per-user.
 
 ### Installer crash-test reliability (UML-G7, 2026-11-27)
 

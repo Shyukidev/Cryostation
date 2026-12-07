@@ -363,11 +363,13 @@ makes: a thief who has the key keeps issuing new, currently valid signatures,
 so signature expiry does not limit a stolen key, only the replay of old
 signatures. Removing a stolen key therefore needs a launcher update, and the
 revision cap above only stops the thief from locking out later genuine
-catalogs. **Open owner decisions (2026-12-07):** a second, offline backup
-signing key built in before it is needed, so a lost or stolen key can be
-replaced without first shipping a launcher that trusts nothing; and the
-channel through which users learn about and receive a key-removal launcher
-update (there is no automatic update). Owner policy (2026-12-06): production catalog
+catalogs. **Owner decisions (2026-12-07):** a second, offline backup signing
+key (`cryostation-backup-1`) is built in before it is needed, so a lost or
+stolen key can be replaced without first shipping a launcher that trusts
+nothing (pending: the owner generates it and supplies the public key); users
+learn about and receive a key-removal launcher update through a security
+notice on the GitHub Releases page and the catalog site (there is no automatic
+update and no in-app update check). Owner policy (2026-12-06): production catalog
 signatures are issued for 90 days (the signer's default `--valid-days`) and
 the catalog is re-signed about every 3 months, before the current signature
 expires; the 400-day maximum stays a technical limit only. An unchanged
