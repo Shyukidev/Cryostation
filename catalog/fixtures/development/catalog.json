@@ -1,0 +1,334 @@
+{
+  "schemaVersion": 1,
+  "revision": 2,
+  "publishedAt": "2026-11-06T18:55:00Z",
+  "games": [
+    {
+      "id": "inscryption",
+      "displayName": "Inscryption",
+      "supportedPlatforms": [
+        "windows"
+      ],
+      "detectionMethods": [
+        {
+          "type": "steam",
+          "appId": 1092790
+        },
+        {
+          "type": "manual"
+        }
+      ],
+      "launch": {
+        "mode": "steam",
+        "appId": 1092790,
+        "arguments": []
+      }
+    },
+    {
+      "id": "skul",
+      "displayName": "Skul: The Hero Slayer",
+      "supportedPlatforms": [
+        "windows"
+      ],
+      "detectionMethods": [
+        {
+          "type": "steam",
+          "appId": 1147560
+        },
+        {
+          "type": "manual"
+        }
+      ],
+      "launch": {
+        "mode": "steam",
+        "appId": 1147560,
+        "arguments": []
+      }
+    },
+    {
+      "id": "shadow-tower-abyss",
+      "displayName": "Shadow Tower Abyss",
+      "supportedPlatforms": [
+        "windows"
+      ],
+      "detectionMethods": [
+        {
+          "type": "manual"
+        }
+      ]
+    }
+  ],
+  "mods": [
+    {
+      "id": "fixture-inscryption-sample",
+      "displayName": "Fixture: Inscryption sample",
+      "description": "Development fixture with two releases. Its package holds two small text files and exercises listing, release history, download, and verification.\n\nIt is not a real mod and is never installed.",
+      "publisher": "Fixture data",
+      "supportedGameIds": [
+        "inscryption"
+      ],
+      "latestVersion": "1.1.0",
+      "releases": [
+        {
+          "version": "1.1.0",
+          "publishedAt": "2026-10-21T16:30:00Z",
+          "packageUrl": "https://fixtures.invalid/packages/fixture-inscryption-sample-1.1.0.umod",
+          "packageSha256": "1991ec1c336b5054b854a36ec1dab0cfd4443447caaeda7c5679368fd118cbe1",
+          "packageSizeBytes": 1636,
+          "changelog": "- Adds a second sample setting.\n- Updates the fixture readme.",
+          "compatibility": [
+            {
+              "gameId": "inscryption",
+              "status": "verified",
+              "gameVersionConstraint": "*"
+            }
+          ],
+          "dependencies": []
+        },
+        {
+          "version": "1.0.0",
+          "publishedAt": "2026-09-14T10:00:00Z",
+          "packageUrl": "https://fixtures.invalid/packages/fixture-inscryption-sample-1.0.0.umod",
+          "packageSha256": "81dba309303314d36eae144a7987813533822b2eecb13d227372d7afc1e7a097",
+          "packageSizeBytes": 1605,
+          "changelog": "- First fixture release.",
+          "compatibility": [
+            {
+              "gameId": "inscryption",
+              "status": "incompatible",
+              "gameVersionConstraint": "*"
+            }
+          ],
+          "dependencies": []
+        }
+      ]
+    },
+    {
+      "id": "fixture-skul-library",
+      "displayName": "Fixture: Skul shared library",
+      "description": "Development fixture that another fixture depends on as a separately distributed mod.",
+      "publisher": "Fixture data",
+      "supportedGameIds": [
+        "skul"
+      ],
+      "latestVersion": "1.0.0",
+      "releases": [
+        {
+          "version": "1.0.0",
+          "publishedAt": "2026-08-02T09:00:00Z",
+          "packageUrl": "https://fixtures.invalid/packages/fixture-skul-library-1.0.0.umod",
+          "packageSha256": "370672cceb8bb91dbc213be85d46690859e223f78b0ddaefb7aa56b2284474bb",
+          "packageSizeBytes": 1532,
+          "changelog": "- First fixture release.",
+          "compatibility": [
+            {
+              "gameId": "skul",
+              "status": "unknown",
+              "gameVersionConstraint": "*"
+            }
+          ],
+          "dependencies": []
+        }
+      ]
+    },
+    {
+      "id": "fixture-skul-sample",
+      "displayName": "Fixture: Skul sample (beta)",
+      "description": "Development fixture with a prerelease version and a separately distributed dependency.",
+      "publisher": "Fixture data",
+      "supportedGameIds": [
+        "skul"
+      ],
+      "latestVersion": "0.3.0-beta.1",
+      "releases": [
+        {
+          "version": "0.3.0-beta.1",
+          "publishedAt": "2026-10-28T19:45:00Z",
+          "packageUrl": "https://fixtures.invalid/packages/fixture-skul-sample-0.3.0-beta.1.umod",
+          "packageSha256": "3ea57c5692f89e9e0de46e5976c3ab9155a07b3bc0756384670d383cdb85c05c",
+          "packageSizeBytes": 1674,
+          "changelog": "- Prerelease fixture.\n- Requires the Skul shared library fixture.",
+          "compatibility": [
+            {
+              "gameId": "skul",
+              "status": "unknown",
+              "gameVersionConstraint": "*"
+            }
+          ],
+          "dependencies": [
+            {
+              "modId": "fixture-skul-library",
+              "versionConstraint": ">=1.0.0 <2.0.0",
+              "distribution": "separate"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixture-sta-sample",
+      "displayName": "Fixture: Shadow Tower Abyss sample",
+      "description": "Development fixture for the file-overlay installer type with a managed-profile root. It has no compatibility entry, so its compatibility is unknown.",
+      "publisher": "Fixture data",
+      "supportedGameIds": [
+        "shadow-tower-abyss"
+      ],
+      "latestVersion": "1.0.0",
+      "releases": [
+        {
+          "version": "1.0.0",
+          "publishedAt": "2026-10-05T12:00:00Z",
+          "packageUrl": "https://fixtures.invalid/packages/fixture-sta-sample-1.0.0.umod",
+          "packageSha256": "e08ed4ce71579dcd834a5c2c80c671bd868cd1b25b38ef16759d036473cba247",
+          "packageSizeBytes": 823,
+          "changelog": "- First fixture release.",
+          "compatibility": [],
+          "dependencies": []
+        }
+      ]
+    },
+    {
+      "id": "fixture-requires-cloverpit",
+      "displayName": "Fixture: Requires CloverPit",
+      "description": "Development fixture for a release that needs a second game installed. It lists Inscryption and CloverPit as required games, so Download and Install stay unavailable until the launcher finds both on this PC.\n\nIt is not a real mod and is never installed.",
+      "publisher": "Fixture data",
+      "supportedGameIds": [
+        "inscryption"
+      ],
+      "latestVersion": "1.0.0",
+      "releases": [
+        {
+          "version": "1.0.0",
+          "publishedAt": "2026-10-30T09:00:00Z",
+          "packageUrl": "https://fixtures.invalid/packages/fixture-requires-cloverpit-1.0.0.umod",
+          "packageSha256": "65316a6787e5e17d4f1ce4731803427266c826fba2c29076b591dcb394c34c13",
+          "packageSizeBytes": 1668,
+          "changelog": "- Fixture for the required-games check.",
+          "compatibility": [
+            {
+              "gameId": "inscryption",
+              "status": "verified",
+              "gameVersionConstraint": "*"
+            }
+          ],
+          "dependencies": [],
+          "requiredGameIds": [
+            "inscryption",
+            "cloverpit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixture-bad-checksum",
+      "displayName": "Fixture: Bad checksum",
+      "description": "Negative fixture. The catalog lists the wrong SHA-256, so verification must reject the download.",
+      "publisher": "Fixture data",
+      "supportedGameIds": [
+        "inscryption"
+      ],
+      "latestVersion": "1.0.0",
+      "releases": [
+        {
+          "version": "1.0.0",
+          "publishedAt": "2026-10-29T08:00:00Z",
+          "packageUrl": "https://fixtures.invalid/packages/fixture-bad-checksum-1.0.0.umod",
+          "packageSha256": "a237dd83773693d6544d3136276de9c7c12b4ec039e9d59488c84d7660d85fd3",
+          "packageSizeBytes": 1435,
+          "changelog": "- Negative fixture: package hash mismatch.",
+          "compatibility": [],
+          "dependencies": []
+        }
+      ]
+    },
+    {
+      "id": "fixture-bad-manifest",
+      "displayName": "Fixture: Invalid manifest",
+      "description": "Negative fixture. The package matches its catalog hash, but its manifest declares a destination outside the allowed root, so inspection must reject it.",
+      "publisher": "Fixture data",
+      "supportedGameIds": [
+        "skul"
+      ],
+      "latestVersion": "1.0.0",
+      "releases": [
+        {
+          "version": "1.0.0",
+          "publishedAt": "2026-10-29T08:05:00Z",
+          "packageUrl": "https://fixtures.invalid/packages/fixture-bad-manifest-1.0.0.umod",
+          "packageSha256": "2f65b49fe2fd5894e4f2471353cf90b0c1dc9b1b6624249aed3f0567c619c465",
+          "packageSizeBytes": 818,
+          "changelog": "- Negative fixture: path traversal in the manifest.",
+          "compatibility": [],
+          "dependencies": []
+        }
+      ]
+    },
+    {
+      "id": "fixture-missing-package",
+      "displayName": "Fixture: Missing package",
+      "description": "Negative fixture. The release's package does not exist, so the download must fail cleanly.",
+      "publisher": "Fixture data",
+      "supportedGameIds": [
+        "shadow-tower-abyss"
+      ],
+      "latestVersion": "1.0.0",
+      "releases": [
+        {
+          "version": "1.0.0",
+          "publishedAt": "2026-10-29T08:10:00Z",
+          "packageUrl": "https://fixtures.invalid/packages/fixture-missing-package-1.0.0.umod",
+          "packageSha256": "b9f7426f4fbb22f7b9078e7b63fcd87199b456f05ff5e2ca0109a5f28cbe97f8",
+          "packageSizeBytes": 1024,
+          "changelog": "- Negative fixture: the package URL returns 404.",
+          "compatibility": [],
+          "dependencies": []
+        }
+      ]
+    },
+    {
+      "id": "fixture-unreleased",
+      "displayName": "Fixture: Unreleased",
+      "description": "Development fixture without releases. Its latest version is unknown, so nothing can be downloaded.",
+      "publisher": "Fixture data",
+      "supportedGameIds": [
+        "inscryption"
+      ],
+      "latestVersion": null,
+      "releases": []
+    },
+    {
+      "id": "cryostation-sample-mod",
+      "displayName": "Cryostation Sample Mod",
+      "description": "Harmless C5 test plugin for Inscryption and Skul. It writes one line to the BepInEx log when loaded and does nothing else. The C7 Inscryption-copy attempts did not verify loading; Skul remains untested.",
+      "publisher": "Fixture data",
+      "supportedGameIds": [
+        "inscryption",
+        "skul"
+      ],
+      "latestVersion": "1.0.0",
+      "releases": [
+        {
+          "version": "1.0.0",
+          "publishedAt": "2026-11-06T18:55:00Z",
+          "packageUrl": "https://fixtures.invalid/packages/cryostation-sample-mod-1.0.0.umod",
+          "packageSha256": "532b545220e52e6ffb8e921882338dfc764c411c82daae14426427bc4be931a9",
+          "packageSizeBytes": 5038,
+          "changelog": "- Adds a harmless plugin that logs one line when BepInEx loads it.",
+          "compatibility": [
+            {
+              "gameId": "inscryption",
+              "status": "unknown",
+              "gameVersionConstraint": "*"
+            },
+            {
+              "gameId": "skul",
+              "status": "unknown",
+              "gameVersionConstraint": "*"
+            }
+          ],
+          "dependencies": []
+        }
+      ]
+    }
+  ]
+}

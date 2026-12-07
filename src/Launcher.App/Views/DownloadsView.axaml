@@ -1,0 +1,92 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Launcher.App.ViewModels"
+             xmlns:ctl="using:Launcher.App.Controls"
+             xmlns:res="using:Launcher.App.Resources"
+             x:Class="Launcher.App.Views.DownloadsView"
+             x:DataType="vm:DownloadsScreenViewModel">
+  <UserControl.Styles>
+    <Style Selector="ItemsControl#DownloadRows ContentPresenter:nth-last-child(1) Border.rowline">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="*,Auto">
+    <ctl:EmptyState Icon="{StaticResource Icon.Download}" Margin="40,28,40,40"
+                    Title="{x:Static res:AppStrings.DownloadsEmptyTitle}"
+                    Description="{Binding Page.NextStep}"
+                    IsVisible="{Binding !HasItems}" />
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,24" IsVisible="{Binding HasItems}">
+      <!-- A capped star column keeps the content aligned with the page header instead of centring it. -->
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" MaxWidth="1200" />
+        </Grid.ColumnDefinitions>
+        <Border Classes="panel" ClipToBounds="True" Margin="40,8,40,0" VerticalAlignment="Top">
+          <ItemsControl x:Name="DownloadRows" ItemsSource="{Binding Items}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DownloadItemViewModel">
+                <StackPanel>
+                  <Grid Margin="16,14" ColumnDefinitions="Auto,*,Auto">
+                    <Border Classes="artframe" Width="44" Height="44" VerticalAlignment="Top">
+                      <Panel>
+                        <ctl:GameArtwork Artwork="{Binding Artwork}" Slot="Icon" />
+                        <Border Classes="artstroke" />
+                      </Panel>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="16,0" Spacing="6" VerticalAlignment="Center">
+                      <Grid ColumnDefinitions="Auto,*">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center" />
+                        <ctl:StatusBadge Grid.Column="1" Margin="12,0,0,0" HorizontalAlignment="Left"
+                                         Text="{Binding StatusText}" Tone="{Binding Tone}" />
+                      </Grid>
+                      <ProgressBar Minimum="0" Maximum="100" Value="{Binding ProgressPercent}"
+                                   IsIndeterminate="{Binding IsIndeterminate}" IsVisible="{Binding ShowProgress}" />
+                      <TextBlock Classes="caption secondary" TextTrimming="CharacterEllipsis" Text="{Binding DetailText}" />
+                      <TextBlock Classes="caption" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap"
+                                 Text="{Binding FailureText}" IsVisible="{Binding HasFailure}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                      <Button Theme="{StaticResource Button.Secondary}" Command="{Binding CancelCommand}"
+                              IsVisible="{Binding CanCancel}"
+                              AutomationProperties.Name="{Binding CancelName}">
+                        <TextBlock Text="{x:Static res:AppStrings.DownloadCancel}" VerticalAlignment="Center" />
+                      </Button>
+                      <Button Theme="{StaticResource Button.Secondary}" Command="{Binding RetryCommand}"
+                              IsVisible="{Binding CanRetry}"
+                              AutomationProperties.Name="{Binding RetryName}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <ctl:LineIcon Width="16" Height="16" Data="{StaticResource Icon.Refresh}" />
+                          <TextBlock Text="{x:Static res:AppStrings.DownloadRetry}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                      <Button Theme="{StaticResource Button.Ghost}" Command="{Binding RemoveCommand}"
+                              IsVisible="{Binding CanRemove}"
+                              IsEnabled="{Binding IsRemoveEnabled}"
+                              AutomationProperties.Name="{Binding RemoveName}"
+                              AutomationProperties.HelpText="{Binding RemoveHelp}"
+                              ToolTip.ShowOnDisabled="True"
+                              ToolTip.Tip="{Binding RemoveHelp}">
+                        <TextBlock Text="{x:Static res:AppStrings.DownloadRemove}" VerticalAlignment="Center" />
+                      </Button>
+                    </StackPanel>
+                  </Grid>
+                  <Border Classes="divider rowline" Margin="76,0,0,0" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+      </Grid>
+    </ScrollViewer>
+    <Border Grid.Row="1" Classes="panel" Margin="40,0,40,40" Padding="16,14" HorizontalAlignment="Center" MaxWidth="560">
+      <Grid ColumnDefinitions="Auto,*">
+        <ctl:LineIcon Width="18" Height="18" VerticalAlignment="Top" Margin="0,1,12,0"
+                      Data="{StaticResource Icon.Shield}" Foreground="{StaticResource Brush.Success}" />
+        <TextBlock Grid.Column="1" Classes="caption secondary" LineHeight="18" TextWrapping="Wrap"
+                   Text="{x:Static res:AppStrings.DownloadsVerificationNote}" />
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

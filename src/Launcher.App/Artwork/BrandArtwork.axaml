@@ -1,0 +1,156 @@
+<!--
+  Original Cryostation brand icon. GENERATED FILE: edit tools/brand-icon and run
+  generate_brand_icon.py instead of editing this file by hand. See docs/ARTWORK.md.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Cryostation app icon: full detail, for 40 px and larger -->
+  <DrawingImage x:Key="Image.BrandIcon" Viewbox="0,0,256,256">
+    <DrawingGroup>
+      <GeometryDrawing Geometry="F1 M62,8 L194,8 A54,54 0 0 1 248,62 L248,194 A54,54 0 0 1 194,248 L62,248 A54,54 0 0 1 8,194 L8,62 A54,54 0 0 1 62,8 Z">
+        <GeometryDrawing.Brush>
+          <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+            <GradientStop Offset="0" Color="#9E9CC2FF" />
+            <GradientStop Offset="0.45" Color="#385B6CC9" />
+            <GradientStop Offset="1" Color="#6B8C6BFF" />
+          </LinearGradientBrush>
+        </GeometryDrawing.Brush>
+      </GeometryDrawing>
+      <GeometryDrawing Geometry="F1 M62,10 L194,10 A52,52 0 0 1 246,62 L246,194 A52,52 0 0 1 194,246 L62,246 A52,52 0 0 1 10,194 L10,62 A52,52 0 0 1 62,10 Z">
+        <GeometryDrawing.Brush>
+          <LinearGradientBrush StartPoint="15%,0%" EndPoint="85%,100%">
+            <GradientStop Offset="0" Color="#FF1B3170" />
+            <GradientStop Offset="0.5" Color="#FF0E1839" />
+            <GradientStop Offset="1" Color="#FF1A1046" />
+          </LinearGradientBrush>
+        </GeometryDrawing.Brush>
+      </GeometryDrawing>
+      <GeometryDrawing Geometry="F1 M62,10 L194,10 A52,52 0 0 1 246,62 L246,194 A52,52 0 0 1 194,246 L62,246 A52,52 0 0 1 10,194 L10,62 A52,52 0 0 1 62,10 Z">
+        <GeometryDrawing.Brush>
+          <RadialGradientBrush Center="86%,92%" GradientOrigin="86%,92%" RadiusX="62%" RadiusY="62%">
+            <GradientStop Offset="0" Color="#6B7A5CFF" />
+            <GradientStop Offset="1" Color="#007A5CFF" />
+          </RadialGradientBrush>
+        </GeometryDrawing.Brush>
+      </GeometryDrawing>
+      <GeometryDrawing Geometry="F1 M62,10 L194,10 A52,52 0 0 1 246,62 L246,194 A52,52 0 0 1 194,246 L62,246 A52,52 0 0 1 10,194 L10,62 A52,52 0 0 1 62,10 Z">
+        <GeometryDrawing.Brush>
+          <RadialGradientBrush Center="50%,50%" GradientOrigin="50%,50%" RadiusX="46%" RadiusY="46%">
+            <GradientStop Offset="0" Color="#573EC9FF" />
+            <GradientStop Offset="0.5" Color="#1F3EC9FF" />
+            <GradientStop Offset="1" Color="#003EC9FF" />
+          </RadialGradientBrush>
+        </GeometryDrawing.Brush>
+      </GeometryDrawing>
+      <GeometryDrawing Brush="#808FDDFF" Geometry="F1 M125.44,94.82 L125.44,53.95 130.56,53.95 130.56,94.82 Z" />
+      <GeometryDrawing Brush="#808FDDFF" Geometry="F1 M155.45,109.19 L190.85,88.76 193.41,93.19 158.01,113.63 Z" />
+      <GeometryDrawing Brush="#808FDDFF" Geometry="F1 M158.01,142.37 L193.41,162.81 190.85,167.24 155.45,146.81 Z" />
+      <GeometryDrawing Brush="#808FDDFF" Geometry="F1 M130.56,161.18 L130.56,202.05 125.44,202.05 125.44,161.18 Z" />
+      <GeometryDrawing Brush="#808FDDFF" Geometry="F1 M100.55,146.81 L65.15,167.24 62.59,162.81 97.99,142.37 Z" />
+      <GeometryDrawing Brush="#808FDDFF" Geometry="F1 M97.99,113.63 L62.59,93.19 65.15,88.76 100.55,109.19 Z" />
+      <GeometryDrawing Brush="#FF8FDBFA" Geometry="F1 M128,42.24 L202.27,85.12 192.13,90.98 128,53.95 Z" />
+      <GeometryDrawing Brush="#FF4072D8" Geometry="F1 M128,53.95 L192.13,90.98 182.76,96.38 128,64.77 Z" />
+      <GeometryDrawing Brush="#FF333A9F" Geometry="F1 M202.27,170.88 L128,213.76 128,202.05 192.13,165.02 Z" />
+      <GeometryDrawing Brush="#FFE8F8FF" Geometry="F1 M192.13,165.02 L128,202.05 128,191.23 182.76,159.62 Z" />
+      <GeometryDrawing Brush="#FF4072D8" Geometry="F1 M128,213.76 L53.73,170.88 63.87,165.02 128,202.05 Z" />
+      <GeometryDrawing Brush="#FF8FDBFA" Geometry="F1 M128,202.05 L63.87,165.02 73.24,159.62 128,191.23 Z" />
+      <GeometryDrawing Brush="#FFA2E3FD" Geometry="F1 M53.73,170.88 L53.73,85.12 63.87,90.98 63.87,165.02 Z" />
+      <GeometryDrawing Brush="#FF3E63D3" Geometry="F1 M63.87,165.02 L63.87,90.98 73.24,96.38 73.24,159.62 Z" />
+      <GeometryDrawing Brush="#FFE8F8FF" Geometry="F1 M53.73,85.12 L128,42.24 128,53.95 63.87,90.98 Z" />
+      <GeometryDrawing Brush="#FF333A9F" Geometry="F1 M63.87,90.98 L128,53.95 128,64.77 73.24,96.38 Z" />
+      <GeometryDrawing Geometry="F1 M206.8,128 L204.11,148.39 196.24,167.4 183.72,183.72 167.4,196.24 148.39,204.11 128,206.8 107.61,204.11 88.6,196.24 72.28,183.72 59.76,167.4 51.89,148.39 49.2,128 51.89,107.61 59.76,88.6 72.28,72.28 88.6,59.76 107.61,51.89 128,49.2 148.39,51.89 167.4,59.76 183.72,72.28 196.24,88.6 204.11,107.61 Z">
+        <GeometryDrawing.Brush>
+          <RadialGradientBrush Center="50%,50%" GradientOrigin="50%,50%" RadiusX="50%" RadiusY="50%">
+            <GradientStop Offset="0" Color="#805FD8FF" />
+            <GradientStop Offset="0.45" Color="#295FD8FF" />
+            <GradientStop Offset="1" Color="#005FD8FF" />
+          </RadialGradientBrush>
+        </GeometryDrawing.Brush>
+      </GeometryDrawing>
+      <GeometryDrawing Brush="#FF8FDBFA" Geometry="F1 M128,86.53 L163.92,107.26 144.52,118.46 128,108.92 Z" />
+      <GeometryDrawing Brush="#FF3E63D3" Geometry="F1 M163.92,107.26 L163.92,148.74 144.52,137.54 144.52,118.46 Z" />
+      <GeometryDrawing Brush="#FF333A9F" Geometry="F1 M163.92,148.74 L128,169.47 128,147.08 144.52,137.54 Z" />
+      <GeometryDrawing Brush="#FF4072D8" Geometry="F1 M128,169.47 L92.08,148.74 111.48,137.54 128,147.08 Z" />
+      <GeometryDrawing Brush="#FFA2E3FD" Geometry="F1 M92.08,148.74 L92.08,107.26 111.48,118.46 111.48,137.54 Z" />
+      <GeometryDrawing Brush="#FFE8F8FF" Geometry="F1 M92.08,107.26 L128,86.53 128,108.92 111.48,118.46 Z" />
+      <GeometryDrawing Geometry="F1 M128,108.92 L144.52,118.46 144.52,137.54 128,147.08 111.48,137.54 111.48,118.46 Z">
+        <GeometryDrawing.Brush>
+          <LinearGradientBrush StartPoint="20%,0%" EndPoint="80%,100%">
+            <GradientStop Offset="0" Color="#FFFFFFFF" />
+            <GradientStop Offset="1" Color="#FFB8EAFF" />
+          </LinearGradientBrush>
+        </GeometryDrawing.Brush>
+      </GeometryDrawing>
+      <GeometryDrawing Geometry="F1 M223.54,128 L222.54,135.63 219.59,142.75 214.9,148.85 208.8,153.54 201.68,156.49 194.05,157.49 186.42,156.49 179.31,153.54 173.2,148.85 168.51,142.75 165.57,135.63 164.56,128 165.57,120.37 168.51,113.25 173.2,107.15 179.31,102.46 186.42,99.51 194.05,98.51 201.68,99.51 208.8,102.46 214.9,107.15 219.59,113.25 222.54,120.37 Z">
+        <GeometryDrawing.Brush>
+          <RadialGradientBrush Center="50%,50%" GradientOrigin="50%,50%" RadiusX="50%" RadiusY="50%">
+            <GradientStop Offset="0" Color="#8CA9E9FF" />
+            <GradientStop Offset="0.45" Color="#1FA9E9FF" />
+            <GradientStop Offset="1" Color="#00A9E9FF" />
+          </RadialGradientBrush>
+        </GeometryDrawing.Brush>
+      </GeometryDrawing>
+      <GeometryDrawing Brush="#FFF4FBFF" Geometry="F1 M194.05,109.57 L196.95,125.1 212.48,128 196.95,130.9 194.05,146.43 191.16,130.9 175.62,128 191.16,125.1 Z" />
+    </DrawingGroup>
+  </DrawingImage>
+
+  <!-- Cryostation app icon: simplified, for smaller than 40 px -->
+  <DrawingImage x:Key="Image.BrandIcon.Compact" Viewbox="0,0,256,256">
+    <DrawingGroup>
+      <GeometryDrawing Geometry="F1 M62,8 L194,8 A54,54 0 0 1 248,62 L248,194 A54,54 0 0 1 194,248 L62,248 A54,54 0 0 1 8,194 L8,62 A54,54 0 0 1 62,8 Z">
+        <GeometryDrawing.Brush>
+          <LinearGradientBrush StartPoint="15%,0%" EndPoint="85%,100%">
+            <GradientStop Offset="0" Color="#FF1B3170" />
+            <GradientStop Offset="0.5" Color="#FF0E1839" />
+            <GradientStop Offset="1" Color="#FF1A1046" />
+          </LinearGradientBrush>
+        </GeometryDrawing.Brush>
+      </GeometryDrawing>
+      <GeometryDrawing Geometry="F1 M62,8 L194,8 A54,54 0 0 1 248,62 L248,194 A54,54 0 0 1 194,248 L62,248 A54,54 0 0 1 8,194 L8,62 A54,54 0 0 1 62,8 Z">
+        <GeometryDrawing.Brush>
+          <RadialGradientBrush Center="86%,92%" GradientOrigin="86%,92%" RadiusX="62%" RadiusY="62%">
+            <GradientStop Offset="0" Color="#6B7A5CFF" />
+            <GradientStop Offset="1" Color="#007A5CFF" />
+          </RadialGradientBrush>
+        </GeometryDrawing.Brush>
+      </GeometryDrawing>
+      <GeometryDrawing Geometry="F1 M62,8 L194,8 A54,54 0 0 1 248,62 L248,194 A54,54 0 0 1 194,248 L62,248 A54,54 0 0 1 8,194 L8,62 A54,54 0 0 1 62,8 Z">
+        <GeometryDrawing.Brush>
+          <RadialGradientBrush Center="50%,50%" GradientOrigin="50%,50%" RadiusX="46%" RadiusY="46%">
+            <GradientStop Offset="0" Color="#573EC9FF" />
+            <GradientStop Offset="0.5" Color="#1F3EC9FF" />
+            <GradientStop Offset="1" Color="#003EC9FF" />
+          </RadialGradientBrush>
+        </GeometryDrawing.Brush>
+      </GeometryDrawing>
+      <GeometryDrawing Brush="#FF96DEFB" Geometry="F1 M128,33.28 L210.03,80.64 182.32,96.64 128,65.28 Z" />
+      <GeometryDrawing Brush="#FF3E63D3" Geometry="F1 M210.03,175.36 L128,222.72 128,190.72 182.32,159.36 Z" />
+      <GeometryDrawing Brush="#FF459DE6" Geometry="F1 M128,222.72 L45.97,175.36 73.68,159.36 128,190.72 Z" />
+      <GeometryDrawing Brush="#FFA4E4FD" Geometry="F1 M45.97,175.36 L45.97,80.64 73.68,96.64 73.68,159.36 Z" />
+      <GeometryDrawing Brush="#FFD7F3FF" Geometry="F1 M45.97,80.64 L128,33.28 128,65.28 73.68,96.64 Z" />
+      <GeometryDrawing Geometry="F1 M208.26,128 L205.52,148.77 197.5,168.13 184.75,184.75 168.13,197.5 148.77,205.52 128,208.26 107.23,205.52 87.87,197.5 71.25,184.75 58.5,168.13 50.48,148.77 47.74,128 50.48,107.23 58.5,87.87 71.25,71.25 87.87,58.5 107.23,50.48 128,47.74 148.77,50.48 168.13,58.5 184.75,71.25 197.5,87.87 205.52,107.23 Z">
+        <GeometryDrawing.Brush>
+          <RadialGradientBrush Center="50%,50%" GradientOrigin="50%,50%" RadiusX="50%" RadiusY="50%">
+            <GradientStop Offset="0" Color="#595FD8FF" />
+            <GradientStop Offset="0.45" Color="#295FD8FF" />
+            <GradientStop Offset="1" Color="#005FD8FF" />
+          </RadialGradientBrush>
+        </GeometryDrawing.Brush>
+      </GeometryDrawing>
+      <GeometryDrawing Brush="#FF8DDAFA" Geometry="F1 M128,85.76 L164.58,106.88 146.29,117.44 128,106.88 Z" />
+      <GeometryDrawing Brush="#FF438BE0" Geometry="F1 M164.58,106.88 L164.58,149.12 146.29,138.56 146.29,117.44 Z" />
+      <GeometryDrawing Brush="#FF3E5CD1" Geometry="F1 M164.58,149.12 L128,170.24 128,149.12 146.29,138.56 Z" />
+      <GeometryDrawing Brush="#FF4496E3" Geometry="F1 M128,170.24 L91.42,149.12 109.71,138.56 128,149.12 Z" />
+      <GeometryDrawing Brush="#FF9BE0FC" Geometry="F1 M91.42,149.12 L91.42,106.88 109.71,117.44 109.71,138.56 Z" />
+      <GeometryDrawing Brush="#FFD0F2FF" Geometry="F1 M91.42,106.88 L128,85.76 128,106.88 109.71,117.44 Z" />
+      <GeometryDrawing Geometry="F1 M128,106.88 L146.29,117.44 146.29,138.56 128,149.12 109.71,138.56 109.71,117.44 Z">
+        <GeometryDrawing.Brush>
+          <LinearGradientBrush StartPoint="20%,0%" EndPoint="80%,100%">
+            <GradientStop Offset="0" Color="#FFFFFFFF" />
+            <GradientStop Offset="1" Color="#FFB8EAFF" />
+          </LinearGradientBrush>
+        </GeometryDrawing.Brush>
+      </GeometryDrawing>
+    </DrawingGroup>
+  </DrawingImage>
+</ResourceDictionary>

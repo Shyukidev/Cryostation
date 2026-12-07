@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Owner-only offline tool: creates the catalog signing key and signs catalog.json. Never shipped with the launcher. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>cryostation-catalog-signer</AssemblyName>
+    <!-- The LibraryImport stub for the file identity check (q89) uses pointers. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Launcher.CatalogSigner.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Launcher.Catalog\Launcher.Catalog.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,301 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Launcher.App.ViewModels"
+        xmlns:ctl="using:Launcher.App.Controls"
+        xmlns:views="using:Launcher.App.Views"
+        xmlns:res="using:Launcher.App.Resources"
+        x:Class="Launcher.App.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding AppName}"
+        Width="1280" Height="800"
+        MinWidth="760" MinHeight="540"
+        WindowStartupLocation="CenterScreen"
+        Icon="avares://Launcher.App/Assets/Cryostation.ico"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="{StaticResource Size.TitleBar}">
+
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Alt+Left" Command="{Binding BackCommand}" />
+    <KeyBinding Gesture="BrowserBack" Command="{Binding BackCommand}" />
+  </Window.KeyBindings>
+
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:LibraryScreenViewModel"><views:LibraryView /></DataTemplate>
+    <DataTemplate DataType="vm:GameOverviewViewModel"><views:GameOverviewView /></DataTemplate>
+    <DataTemplate DataType="vm:ModDetailsViewModel"><views:ModDetailsView /></DataTemplate>
+    <DataTemplate DataType="vm:BrowseModsScreenViewModel"><views:BrowseModsView /></DataTemplate>
+    <DataTemplate DataType="vm:DownloadsScreenViewModel"><views:DownloadsView /></DataTemplate>
+    <DataTemplate DataType="vm:InstalledModsScreenViewModel"><views:InstalledModsView /></DataTemplate>
+    <DataTemplate DataType="vm:SettingsScreenViewModel"><views:SettingsView /></DataTemplate>
+  </Window.DataTemplates>
+
+  <Window.Styles>
+    <!-- Defaults live in styles, not local values, so the container queries below can override them. -->
+    <Style Selector="Border#Sidebar">
+      <Setter Property="Width" Value="{StaticResource Size.Sidebar}" />
+    </Style>
+    <Style Selector="Border#Sidebar :is(Control).compact">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="StackPanel#Brand">
+      <Setter Property="Margin" Value="24,0,0,0" />
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="ListBox#NavigationList">
+      <Setter Property="Margin" Value="8,4,8,0" />
+    </Style>
+    <Style Selector="ListBox#GameShortcutList">
+      <Setter Property="Margin" Value="8,0" />
+    </Style>
+    <!-- Name the list items after their visible titles; without a name, UI Automation reads
+         the item view model's ToString(). -->
+    <Style Selector="ListBox#NavigationList ListBoxItem" x:DataType="vm:NavigationPage">
+      <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+    </Style>
+    <Style Selector="ListBox#GameShortcutList ListBoxItem" x:DataType="vm:GameViewModel">
+      <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+    </Style>
+    <Style Selector="Border#DetailScrim">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.25" Easing="CubicEaseOut" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border#DetailScrim.detail">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+
+    <!-- On short windows the large centred brand gives way to the compact one-line brand. -->
+    <ContainerQuery Name="Shell" Query="max-height:699">
+      <Style Selector="StackPanel#BrandLarge">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="StackPanel#Brand">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
+    </ContainerQuery>
+    <!-- Shorter still, the corner crystals would rise behind the game shortcut labels. -->
+    <ContainerQuery Name="Shell" Query="max-height:639">
+      <Style Selector="Image#SidebarCrystals">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+    </ContainerQuery>
+
+    <!-- Below 1000 px the sidebar collapses to an icon rail; labels move into tooltips. -->
+    <ContainerQuery Name="Shell" Query="max-width:1000">
+      <Style Selector="Border#Sidebar">
+        <Setter Property="Width" Value="{StaticResource Size.SidebarCompact}" />
+      </Style>
+      <Style Selector="Border#Sidebar :is(Control).wide">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="Border#Sidebar :is(Control).compact">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
+      <Style Selector="StackPanel#BrandLarge">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="StackPanel#Brand">
+        <Setter Property="IsVisible" Value="True" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0" />
+      </Style>
+      <Style Selector="Border#Sidebar ListBox">
+        <Setter Property="Margin" Value="8,0" />
+      </Style>
+      <Style Selector="Border#Sidebar ListBoxItem">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="ToolTip.Placement" Value="Right" />
+      </Style>
+      <Style Selector="ListBox#NavigationList ListBoxItem" x:DataType="vm:NavigationPage">
+        <Setter Property="ToolTip.Tip" Value="{Binding Title}" />
+      </Style>
+      <Style Selector="ListBox#GameShortcutList ListBoxItem" x:DataType="vm:GameViewModel">
+        <Setter Property="ToolTip.Tip" Value="{Binding Title}" />
+      </Style>
+    </ContainerQuery>
+  </Window.Styles>
+
+  <Grid x:Name="ShellRoot" ColumnDefinitions="Auto,*" Container.Name="Shell" Container.Sizing="WidthAndHeight">
+
+    <!-- Atmosphere ........................................................................ -->
+    <!-- The painted arctic night behind the whole shell, darkened where text sits, with crystal
+         clusters climbing the right edge. Purely decorative and never hit-tested. -->
+    <Panel x:Name="Backdrop" Grid.ColumnSpan="2" IsHitTestVisible="False" ClipToBounds="True">
+      <Border Background="{StaticResource Brush.Backdrop.Art}" />
+      <Border Background="{StaticResource Brush.Scrim.Backdrop}" />
+      <Border Background="{StaticResource Brush.Scrim.BackdropBottom}" />
+      <Border x:Name="DetailScrim" Background="{StaticResource Brush.Scrim.Detail}"
+              Classes.detail="{Binding !IsPageHeaderVisible}" />
+      <Image Source="avares://Launcher.App/Assets/Backdrop/CrystalsEdge.png"
+             Width="210" Stretch="Uniform" Margin="0,0,-18,-24"
+             HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+    </Panel>
+
+    <!-- Sidebar ........................................................................... -->
+    <Border x:Name="Sidebar" Background="{StaticResource Brush.Glass.Sidebar}" ClipToBounds="True">
+      <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+
+        <!-- Crystals gathered in the lower corner, behind the lists and the footer. -->
+        <Image x:Name="SidebarCrystals" Grid.RowSpan="5" Classes="wide" IsHitTestVisible="False"
+               Source="avares://Launcher.App/Assets/Backdrop/CrystalsCorner.png"
+               Width="196" Stretch="Uniform" Margin="-26,0,0,-18"
+               HorizontalAlignment="Left" VerticalAlignment="Bottom" />
+
+        <!-- Brand; doubles as a window drag handle. Large and centred when there is room. -->
+        <Panel Background="Transparent" MinHeight="72" WindowDecorationProperties.ElementRole="TitleBar">
+          <StackPanel x:Name="BrandLarge" HorizontalAlignment="Center" Margin="0,30,0,22">
+            <Panel Width="84" Height="84" HorizontalAlignment="Center">
+              <Ellipse Margin="-34" Fill="{StaticResource Brush.Brand.Halo}" />
+              <Image Source="{StaticResource Image.BrandIcon}" Width="84" Height="84" />
+            </Panel>
+            <TextBlock Margin="0,16,0,0" HorizontalAlignment="Center"
+                       Text="{Binding BrandWordmark}"
+                       AutomationProperties.Name="{Binding BrandName}"
+                       FontFamily="{StaticResource Font.Display}" FontSize="21" FontWeight="SemiBold"
+                       LetterSpacing="3.4" Foreground="{StaticResource Brush.Brand.Wordmark}" />
+            <TextBlock Margin="0,5,0,0" HorizontalAlignment="Center" Classes="overline"
+                       Text="{Binding BrandOverline}" FontSize="10.5" LetterSpacing="2.8"
+                       Foreground="{StaticResource Brush.Heading}" />
+          </StackPanel>
+          <StackPanel x:Name="Brand" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+            <Panel x:Name="BrandMark" Width="32" Height="32" VerticalAlignment="Center">
+              <Image Source="{StaticResource Image.BrandIcon.Compact}" Width="32" Height="32" />
+            </Panel>
+            <StackPanel Classes="wide" VerticalAlignment="Center" Spacing="1">
+              <TextBlock Classes="overline" Text="{Binding BrandOverline}" FontSize="10" LetterSpacing="2.2"
+                         Foreground="{StaticResource Brush.Heading}" />
+              <TextBlock Text="{Binding BrandName}" FontFamily="{StaticResource Font.Display}"
+                         FontSize="17" FontWeight="SemiBold" LetterSpacing="0.2"
+                         Foreground="{StaticResource Brush.Brand.Wordmark}" />
+            </StackPanel>
+          </StackPanel>
+        </Panel>
+
+        <ListBox Grid.Row="1"
+                 x:Name="NavigationList"
+                 Theme="{StaticResource ListBox.Sidebar}"
+                 ItemContainerTheme="{StaticResource ListBoxItem.Sidebar}"
+                 AutomationProperties.AutomationId="NavigationList"
+                 AutomationProperties.Name="{Binding NavigationHeading}"
+                 ItemsSource="{Binding Pages}"
+                 SelectedItem="{Binding SelectedPage, Mode=TwoWay}"
+                 SelectionMode="AlwaysSelected">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:NavigationPage">
+              <StackPanel Orientation="Horizontal" Spacing="16">
+                <ctl:LineIcon Classes="navicon" VerticalAlignment="Center"
+                              Data="{Binding Id, Converter={x:Static ctl:NavigationIconConverter.Instance}}" />
+                <TextBlock Classes="wide" Text="{Binding Title}" VerticalAlignment="Center" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <Panel Grid.Row="2" Margin="36,22,24,8">
+          <TextBlock Classes="overline wide" Text="{Binding GamesHeading}" Foreground="{StaticResource Brush.Heading}" />
+          <Border Classes="divider compact" />
+        </Panel>
+
+        <ListBox Grid.Row="3"
+                 x:Name="GameShortcutList"
+                 Theme="{StaticResource ListBox.Sidebar}"
+                 ItemContainerTheme="{StaticResource ListBoxItem.Sidebar}"
+                 AutomationProperties.AutomationId="GameShortcutList"
+                 AutomationProperties.Name="{Binding GamesHeading}"
+                 ItemsSource="{Binding Games}"
+                 SelectedItem="{Binding SelectedGame, Mode=TwoWay}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:GameViewModel">
+              <Grid ColumnDefinitions="Auto,*">
+                <Border Classes="artframe" Width="28" Height="28" CornerRadius="{StaticResource Radius.Small}">
+                  <ctl:GameArtwork Artwork="{Binding Artwork}" Slot="Icon" />
+                </Border>
+                <TextBlock Grid.Column="1" Classes="wide" Margin="14,0,0,0" VerticalAlignment="Center"
+                           Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- The scope notice, shortened to a status pill; the full sentence is in the tooltip. -->
+        <Border Grid.Row="4" x:Name="ScopeNoticePill" Classes="wide"
+                Margin="14,10,14,16" Padding="12,9"
+                CornerRadius="{StaticResource Radius.Panel}"
+                Background="{StaticResource Brush.Glass.Panel}"
+                BorderBrush="{StaticResource Brush.Glass.Edge.Lit}" BorderThickness="1"
+                ToolTip.Tip="{Binding ScopeNotice}">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Ellipse Width="8" Height="8" Margin="0,0,10,0" VerticalAlignment="Center"
+                     Fill="{StaticResource Brush.Success}" />
+            <TextBlock Grid.Column="1" Classes="caption secondary" VerticalAlignment="Center"
+                       Text="{Binding ScopeNoticeShort}" TextTrimming="CharacterEllipsis"
+                       AutomationProperties.HelpText="{Binding ScopeNotice}" />
+            <ctl:LineIcon Grid.Column="2" Width="15" Height="15" Margin="8,0,0,0" VerticalAlignment="Center"
+                          Data="{StaticResource Icon.Info}" Foreground="{StaticResource Brush.Text.Tertiary}" />
+          </Grid>
+        </Border>
+      </Grid>
+    </Border>
+    <!-- The sidebar's glowing seam, outside the clipped sidebar so its light spills onto the page. -->
+    <Border Width="1" HorizontalAlignment="Right" IsHitTestVisible="False"
+            Background="{StaticResource Brush.Sidebar.Edge}"
+            BoxShadow="{StaticResource Shadow.Glow.SidebarEdge}" />
+
+    <!-- Content ........................................................................... -->
+    <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto">
+      <StackPanel x:Name="PageHeader" Margin="40,44,40,0"
+                  IsVisible="{Binding IsPageHeaderVisible}">
+        <Grid ColumnDefinitions="Auto,*">
+          <ctl:LineIcon x:Name="PageIcon" Width="40" Height="40" Margin="0,0,18,0" StrokeThickness="1.4"
+                        VerticalAlignment="Center" Foreground="{StaticResource Brush.Accent}"
+                        Effect="{StaticResource Effect.Glow.Ice}"
+                        Data="{Binding SelectedPage.Id, Converter={x:Static ctl:NavigationIconConverter.Instance}}" />
+          <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+            <TextBlock x:Name="PageHeading"
+                       AutomationProperties.AutomationId="PageHeading"
+                       Classes="pagetitle"
+                       Text="{Binding SelectedPage.Heading}"
+                       TextWrapping="Wrap" />
+            <TextBlock Classes="body secondary" Text="{Binding SelectedPage.Description}" TextWrapping="Wrap"
+                       Effect="{StaticResource Effect.Shadow.Legibility}" />
+          </StackPanel>
+        </Grid>
+        <!-- A luminous divider with a four-point star at its centre. -->
+        <Grid Height="28" Margin="0,14,0,0" IsHitTestVisible="False">
+          <Border Height="1" VerticalAlignment="Center" Background="{StaticResource Brush.Header.Divider}" />
+          <Border Width="160" HorizontalAlignment="Center" Background="{StaticResource Brush.Header.Glow}" />
+          <ctl:LineIcon Width="18" Height="18" IsFilled="True" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Data="{StaticResource Icon.Sparkle}" Foreground="{StaticResource Brush.Text.Primary}" />
+        </Grid>
+      </StackPanel>
+
+      <TransitioningContentControl Grid.Row="1" x:Name="ScreenHost" Content="{Binding CurrentScreen}">
+        <TransitioningContentControl.PageTransition>
+          <CrossFade Duration="0:0:0.16" />
+        </TransitioningContentControl.PageTransition>
+      </TransitioningContentControl>
+
+      <StackPanel Grid.Row="2">
+        <Border x:Name="LoggingWarning"
+                AutomationProperties.AutomationId="LoggingWarning"
+                IsVisible="{Binding IsLoggingUnavailable}"
+                Margin="40,0,40,20">
+          <ctl:InfoBar Severity="Warning" Message="{Binding LoggingWarning}" />
+        </Border>
+        <Border x:Name="CrashReportingWarning"
+                AutomationProperties.AutomationId="CrashReportingWarning"
+                IsVisible="{Binding IsCrashReportingUnavailable}" Margin="40,0,40,20">
+          <ctl:InfoBar Severity="Warning" Message="{x:Static res:AppStrings.CrashReportWarning}" />
+        </Border>
+      </StackPanel>
+
+      <!-- Window drag strip across the top of the content; content keeps interactive elements below it. -->
+      <Border Grid.RowSpan="3" Height="{StaticResource Size.TitleBar}" VerticalAlignment="Top"
+              Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar" />
+    </Grid>
+  </Grid>
+</Window>

@@ -1,0 +1,35 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Launcher.App.App"
+             RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Launcher.App/Styles/Tokens.axaml" />
+        <ResourceInclude Source="avares://Launcher.App/Styles/Icons.axaml" />
+        <ResourceInclude Source="avares://Launcher.App/Styles/ControlThemes.axaml" />
+        <ResourceInclude Source="avares://Launcher.App/Styles/WindowChrome.axaml" />
+        <ResourceInclude Source="avares://Launcher.App/Artwork/PlaceholderArtwork.axaml" />
+        <ResourceInclude Source="avares://Launcher.App/Artwork/BrandArtwork.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <!-- Aligns stock Fluent controls (scroll bars, text selection) with the design tokens. -->
+        <ColorPaletteResources x:Key="Dark"
+                               Accent="#6CCBFF"
+                               RegionColor="#070B16"
+                               AltHigh="#070B16"
+                               BaseHigh="#EAF2FF"
+                               BaseMedium="#A7B7D2"
+                               BaseLow="#1C2A48"
+                               ChromeMedium="#0C1326"
+                               ChromeMediumLow="#0A1020" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="avares://Launcher.App/Styles/Styles.axaml" />
+  </Application.Styles>
+</Application>

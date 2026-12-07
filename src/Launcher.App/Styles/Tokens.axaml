@@ -1,0 +1,332 @@
+<!--
+  Design tokens. Every color, font, size and radius used by the launcher is
+  defined here; views and themes reference these keys instead of literals.
+  See docs/DESIGN_SYSTEM.md.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Midnight-navy surfaces, darkest to lightest. -->
+  <Color x:Key="Color.Canvas">#070B16</Color>
+  <Color x:Key="Color.Sidebar">#0A1020</Color>
+  <Color x:Key="Color.Surface">#0C1326</Color>
+  <Color x:Key="Color.SurfaceRaised">#111A30</Color>
+  <Color x:Key="Color.Control">#16213A</Color>
+  <Color x:Key="Color.ControlHover">#1C2A48</Color>
+  <Color x:Key="Color.ControlPressed">#223256</Color>
+  <!-- Overlays are a cold ice tint rather than white, so hover and selection stay in the palette. -->
+  <Color x:Key="Color.Overlay.Hover">#109CC8FF</Color>
+  <Color x:Key="Color.Overlay.Selected">#1C9CC8FF</Color>
+  <Color x:Key="Color.Overlay.Pressed">#249CC8FF</Color>
+  <!-- Controls placed directly on artwork. -->
+  <Color x:Key="Color.Media.Control">#990A1020</Color>
+  <Color x:Key="Color.Media.ControlHover">#CC0A1020</Color>
+
+  <Color x:Key="Color.Stroke.Subtle">#16203A</Color>
+  <Color x:Key="Color.Stroke">#1F2C4A</Color>
+  <Color x:Key="Color.Stroke.Strong">#334670</Color>
+  <Color x:Key="Color.Stroke.Artwork">#29B4DCFF</Color>
+
+  <Color x:Key="Color.Text.Primary">#EAF2FF</Color>
+  <Color x:Key="Color.Text.Secondary">#A7B7D2</Color>
+  <Color x:Key="Color.Text.Tertiary">#8495B5</Color>
+  <Color x:Key="Color.Text.Disabled">#4F5D7C</Color>
+
+  <!-- The brand accent: glacier ice. Reserved for primary actions, selection and focus. -->
+  <Color x:Key="Color.Accent">#6CCBFF</Color>
+  <Color x:Key="Color.Accent.Hover">#94DBFF</Color>
+  <Color x:Key="Color.Accent.Pressed">#4FB2EC</Color>
+  <Color x:Key="Color.Accent.Foreground">#03111F</Color>
+  <Color x:Key="Color.Accent.Subtle">#246CCBFF</Color>
+  <!-- A disabled primary action keeps a muted ice tint so it still reads as the main action. -->
+  <Color x:Key="Color.Accent.Disabled">#15243C</Color>
+  <Color x:Key="Color.Accent.DisabledForeground">#5D7A9B</Color>
+
+  <!-- Secondary brand hues. Violet tints crystalline details and gradients; cyan is the bright
+       end of glows. Neither marks an action or a state on its own. -->
+  <Color x:Key="Color.Violet">#A99CFF</Color>
+  <Color x:Key="Color.Violet.Subtle">#24A99CFF</Color>
+  <Color x:Key="Color.Cyan">#7FE6F7</Color>
+
+  <!-- Semantic status colors. Never used decoratively. -->
+  <Color x:Key="Color.Success">#52D6A0</Color>
+  <Color x:Key="Color.Success.Subtle">#2152D6A0</Color>
+  <Color x:Key="Color.Warning">#F4B860</Color>
+  <Color x:Key="Color.Warning.Subtle">#21F4B860</Color>
+  <Color x:Key="Color.Danger">#FF6B81</Color>
+  <Color x:Key="Color.Danger.Subtle">#26FF6B81</Color>
+  <Color x:Key="Color.Info">#A99CFF</Color>
+  <Color x:Key="Color.Info.Subtle">#24A99CFF</Color>
+  <Color x:Key="Color.Neutral">#8495B5</Color>
+  <Color x:Key="Color.Neutral.Subtle">#1C9CC8FF</Color>
+
+  <!-- Window caption close button, matching the Windows 11 convention. -->
+  <Color x:Key="Color.Caption.Close">#C42B1C</Color>
+  <Color x:Key="Color.Caption.ClosePressed">#B3271A</Color>
+
+  <SolidColorBrush x:Key="Brush.Canvas" Color="{StaticResource Color.Canvas}" />
+  <SolidColorBrush x:Key="Brush.Sidebar" Color="{StaticResource Color.Sidebar}" />
+  <SolidColorBrush x:Key="Brush.Surface" Color="{StaticResource Color.Surface}" />
+  <SolidColorBrush x:Key="Brush.SurfaceRaised" Color="{StaticResource Color.SurfaceRaised}" />
+  <SolidColorBrush x:Key="Brush.Control" Color="{StaticResource Color.Control}" />
+  <SolidColorBrush x:Key="Brush.ControlHover" Color="{StaticResource Color.ControlHover}" />
+  <SolidColorBrush x:Key="Brush.ControlPressed" Color="{StaticResource Color.ControlPressed}" />
+  <SolidColorBrush x:Key="Brush.Overlay.Hover" Color="{StaticResource Color.Overlay.Hover}" />
+  <SolidColorBrush x:Key="Brush.Overlay.Selected" Color="{StaticResource Color.Overlay.Selected}" />
+  <SolidColorBrush x:Key="Brush.Overlay.Pressed" Color="{StaticResource Color.Overlay.Pressed}" />
+  <SolidColorBrush x:Key="Brush.Media.Control" Color="{StaticResource Color.Media.Control}" />
+  <SolidColorBrush x:Key="Brush.Media.ControlHover" Color="{StaticResource Color.Media.ControlHover}" />
+  <SolidColorBrush x:Key="Brush.Stroke.Subtle" Color="{StaticResource Color.Stroke.Subtle}" />
+  <SolidColorBrush x:Key="Brush.Stroke" Color="{StaticResource Color.Stroke}" />
+  <SolidColorBrush x:Key="Brush.Stroke.Strong" Color="{StaticResource Color.Stroke.Strong}" />
+  <SolidColorBrush x:Key="Brush.Stroke.Artwork" Color="{StaticResource Color.Stroke.Artwork}" />
+  <SolidColorBrush x:Key="Brush.Text.Primary" Color="{StaticResource Color.Text.Primary}" />
+  <SolidColorBrush x:Key="Brush.Text.Secondary" Color="{StaticResource Color.Text.Secondary}" />
+  <SolidColorBrush x:Key="Brush.Text.Tertiary" Color="{StaticResource Color.Text.Tertiary}" />
+  <SolidColorBrush x:Key="Brush.Text.Disabled" Color="{StaticResource Color.Text.Disabled}" />
+  <SolidColorBrush x:Key="Brush.Accent" Color="{StaticResource Color.Accent}" />
+  <SolidColorBrush x:Key="Brush.Accent.Hover" Color="{StaticResource Color.Accent.Hover}" />
+  <SolidColorBrush x:Key="Brush.Accent.Pressed" Color="{StaticResource Color.Accent.Pressed}" />
+  <SolidColorBrush x:Key="Brush.Accent.Foreground" Color="{StaticResource Color.Accent.Foreground}" />
+  <SolidColorBrush x:Key="Brush.Accent.Subtle" Color="{StaticResource Color.Accent.Subtle}" />
+  <SolidColorBrush x:Key="Brush.Accent.Disabled" Color="{StaticResource Color.Accent.Disabled}" />
+  <SolidColorBrush x:Key="Brush.Accent.DisabledForeground" Color="{StaticResource Color.Accent.DisabledForeground}" />
+  <SolidColorBrush x:Key="Brush.Success" Color="{StaticResource Color.Success}" />
+  <SolidColorBrush x:Key="Brush.Success.Subtle" Color="{StaticResource Color.Success.Subtle}" />
+  <SolidColorBrush x:Key="Brush.Warning" Color="{StaticResource Color.Warning}" />
+  <SolidColorBrush x:Key="Brush.Warning.Subtle" Color="{StaticResource Color.Warning.Subtle}" />
+  <SolidColorBrush x:Key="Brush.Danger" Color="{StaticResource Color.Danger}" />
+  <SolidColorBrush x:Key="Brush.Danger.Subtle" Color="{StaticResource Color.Danger.Subtle}" />
+  <SolidColorBrush x:Key="Brush.Info" Color="{StaticResource Color.Info}" />
+  <SolidColorBrush x:Key="Brush.Info.Subtle" Color="{StaticResource Color.Info.Subtle}" />
+  <SolidColorBrush x:Key="Brush.Neutral" Color="{StaticResource Color.Neutral}" />
+  <SolidColorBrush x:Key="Brush.Neutral.Subtle" Color="{StaticResource Color.Neutral.Subtle}" />
+  <SolidColorBrush x:Key="Brush.Caption.Close" Color="{StaticResource Color.Caption.Close}" />
+  <SolidColorBrush x:Key="Brush.Caption.ClosePressed" Color="{StaticResource Color.Caption.ClosePressed}" />
+  <SolidColorBrush x:Key="Brush.Violet" Color="{StaticResource Color.Violet}" />
+  <SolidColorBrush x:Key="Brush.Violet.Subtle" Color="{StaticResource Color.Violet.Subtle}" />
+  <SolidColorBrush x:Key="Brush.Cyan" Color="{StaticResource Color.Cyan}" />
+
+  <!-- Ice gradients: the primary action, glacier light from top-left into a cold blue. -->
+  <LinearGradientBrush x:Key="Brush.Accent.Gradient" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Offset="0" Color="#8EDCFF" />
+    <GradientStop Offset="1" Color="#7AA8FF" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Brush.Accent.Gradient.Hover" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Offset="0" Color="#A6E6FF" />
+    <GradientStop Offset="1" Color="#8DB8FF" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Brush.Accent.Gradient.Pressed" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Offset="0" Color="#6CC4F5" />
+    <GradientStop Offset="1" Color="#6A93F0" />
+  </LinearGradientBrush>
+  <!-- A crisp top edge on the primary action, like light catching the rim of an ice block. -->
+  <LinearGradientBrush x:Key="Brush.Accent.Edge" StartPoint="50%,0%" EndPoint="50%,100%">
+    <GradientStop Offset="0" Color="#D9F4FBFF" />
+    <GradientStop Offset="0.5" Color="#33F4FBFF" />
+    <GradientStop Offset="1" Color="#1A3F6FD8" />
+  </LinearGradientBrush>
+
+  <!-- The wordmark: white frost cooling into ice from left to right. -->
+  <LinearGradientBrush x:Key="Brush.Brand.Wordmark" StartPoint="0%,50%" EndPoint="100%,50%">
+    <GradientStop Offset="0" Color="#F3F8FF" />
+    <GradientStop Offset="1" Color="#A9DCFF" />
+  </LinearGradientBrush>
+  <!-- A soft light behind the large brand mark. -->
+  <RadialGradientBrush x:Key="Brush.Brand.Halo" Center="50%,50%" GradientOrigin="50%,50%" RadiusX="50%" RadiusY="50%">
+    <GradientStop Offset="0" Color="#4D6CCBFF" />
+    <GradientStop Offset="0.55" Color="#146CCBFF" />
+    <GradientStop Offset="1" Color="#006CCBFF" />
+  </RadialGradientBrush>
+
+  <!-- The crystal blade behind a selected sidebar row (Controls/CrystalBlade): deep glacier blue
+       cooling into violet, with an ice rim and a soft glow. -->
+  <LinearGradientBrush x:Key="Brush.Blade.Fill" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Offset="0" Color="#B8417FE8" />
+    <GradientStop Offset="0.5" Color="#A0284CBE" />
+    <GradientStop Offset="1" Color="#B85A47CC" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Brush.Blade.Edge" StartPoint="0%,50%" EndPoint="100%,50%">
+    <GradientStop Offset="0" Color="#A6E9FF" />
+    <GradientStop Offset="0.55" Color="#7FB6FF" />
+    <GradientStop Offset="1" Color="#B9A6FF" />
+  </LinearGradientBrush>
+  <Color x:Key="Color.Blade.Glow">#5FB8FF</Color>
+
+  <!-- Page headers: a frosted title, light-blue section headings and a luminous divider. -->
+  <LinearGradientBrush x:Key="Brush.PageTitle" StartPoint="50%,0%" EndPoint="50%,100%">
+    <GradientStop Offset="0" Color="#FFFFFF" />
+    <GradientStop Offset="0.45" Color="#E6F4FF" />
+    <GradientStop Offset="1" Color="#86C3FF" />
+  </LinearGradientBrush>
+  <Color x:Key="Color.Heading">#93C9FF</Color>
+  <SolidColorBrush x:Key="Brush.Heading" Color="{StaticResource Color.Heading}" />
+  <LinearGradientBrush x:Key="Brush.Header.Divider" StartPoint="0%,50%" EndPoint="100%,50%">
+    <GradientStop Offset="0" Color="#006CCBFF" />
+    <GradientStop Offset="0.1" Color="#8C6CCBFF" />
+    <GradientStop Offset="0.5" Color="#FFB4E8FF" />
+    <GradientStop Offset="0.9" Color="#8C6CCBFF" />
+    <GradientStop Offset="1" Color="#006CCBFF" />
+  </LinearGradientBrush>
+  <RadialGradientBrush x:Key="Brush.Header.Glow" Center="50%,50%" GradientOrigin="50%,50%" RadiusX="50%" RadiusY="50%">
+    <GradientStop Offset="0" Color="#996CCBFF" />
+    <GradientStop Offset="0.45" Color="#2E6CCBFF" />
+    <GradientStop Offset="1" Color="#006CCBFF" />
+  </RadialGradientBrush>
+  <!-- The inside of a crystal frame (empty-state and brand outlines): ice into violet. -->
+  <LinearGradientBrush x:Key="Brush.Crystal.Fill" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Offset="0" Color="#2A6CCBFF" />
+    <GradientStop Offset="1" Color="#1CA99CFF" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Brush.Crystal.Edge" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Offset="0" Color="#B394DBFF" />
+    <GradientStop Offset="0.5" Color="#4D6CCBFF" />
+    <GradientStop Offset="1" Color="#80A99CFF" />
+  </LinearGradientBrush>
+
+  <!-- Glass over the painted backdrop. Surfaces are translucent navy and edge-lit: panels catch ice
+       light along the top-left and violet light at the far corner; the sidebar ends in a glowing seam. -->
+  <LinearGradientBrush x:Key="Brush.Glass.Sidebar" StartPoint="50%,0%" EndPoint="50%,100%">
+    <GradientStop Offset="0" Color="#C80A1226" />
+    <GradientStop Offset="0.6" Color="#B8081022" />
+    <GradientStop Offset="1" Color="#A8060C1C" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Brush.Sidebar.Edge" StartPoint="50%,0%" EndPoint="50%,100%">
+    <GradientStop Offset="0" Color="#996CCBFF" />
+    <GradientStop Offset="0.3" Color="#FF9BE7FF" />
+    <GradientStop Offset="0.75" Color="#D97FA8FF" />
+    <GradientStop Offset="1" Color="#99A99CFF" />
+  </LinearGradientBrush>
+  <!-- Opaque enough (94 % to 90 %) that tertiary text keeps 4.5:1 even over the painting's brightest
+       crystals and stars; the painting only shimmers through, as in the reference. -->
+  <LinearGradientBrush x:Key="Brush.Glass.Panel" StartPoint="50%,0%" EndPoint="50%,100%">
+    <GradientStop Offset="0" Color="#F00E1C3A" />
+    <GradientStop Offset="1" Color="#E60A1430" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Brush.Glass.Edge.Lit" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Offset="0" Color="#E09BE2FF" />
+    <GradientStop Offset="0.3" Color="#7A5FA4EC" />
+    <GradientStop Offset="0.65" Color="#525B80D8" />
+    <GradientStop Offset="1" Color="#B39C9CFF" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Brush.Glass.Edge" StartPoint="50%,0%" EndPoint="50%,100%">
+    <GradientStop Offset="0" Color="#3A4E7A" />
+    <GradientStop Offset="0.35" Color="#1F2C4A" />
+    <GradientStop Offset="1" Color="#18233D" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Brush.Glass.Edge.Hover" StartPoint="50%,0%" EndPoint="50%,100%">
+    <GradientStop Offset="0" Color="#5A78B0" />
+    <GradientStop Offset="0.4" Color="#2E4068" />
+    <GradientStop Offset="1" Color="#223256" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Brush.Glass.Divider" StartPoint="0%,50%" EndPoint="100%,50%">
+    <GradientStop Offset="0" Color="#005A78B0" />
+    <GradientStop Offset="0.5" Color="#805A78B0" />
+    <GradientStop Offset="1" Color="#005A78B0" />
+  </LinearGradientBrush>
+
+  <!-- Painted atmosphere behind the shell (docs/ARTWORK.md#shell-backdrop): an arctic night with a
+       castle anchored to the top-right corner, and crystal clusters that sit behind every surface.
+       Never placed behind text without a surface or scrim in between. -->
+  <ImageBrush x:Key="Brush.Backdrop.Art" Source="avares://Launcher.App/Assets/Backdrop/Backdrop.png"
+              Stretch="UniformToFill" AlignmentX="Right" AlignmentY="Top" />
+  <!-- Darkens the painting under the page header and the lower content so text keeps its contrast. -->
+  <LinearGradientBrush x:Key="Brush.Scrim.Backdrop" StartPoint="0%,0%" EndPoint="100%,0%">
+    <GradientStop Offset="0" Color="#8C050914" />
+    <GradientStop Offset="0.45" Color="#40050914" />
+    <GradientStop Offset="1" Color="#00050914" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Brush.Scrim.BackdropBottom" StartPoint="50%,0%" EndPoint="50%,100%">
+    <GradientStop Offset="0" Color="#00050914" />
+    <GradientStop Offset="0.55" Color="#00050914" />
+    <GradientStop Offset="1" Color="#99050914" />
+  </LinearGradientBrush>
+  <!-- Detail pages (a game overview, a mod's details) bring their own artwork and long content,
+       so the painting recedes behind them instead of competing with it. -->
+  <LinearGradientBrush x:Key="Brush.Scrim.Detail" StartPoint="50%,0%" EndPoint="50%,100%">
+    <GradientStop Offset="0" Color="#D6060B18" />
+    <GradientStop Offset="1" Color="#BF060B18" />
+  </LinearGradientBrush>
+
+  <!-- Scrims keep text readable over artwork. Declare them as ArtworkScrim items on the
+       artwork control so they are painted into its cached raster: see Controls/ArtworkImage.cs. -->
+  <LinearGradientBrush x:Key="Brush.Scrim.Bottom" StartPoint="50%,0%" EndPoint="50%,100%">
+    <GradientStop Offset="0" Color="#00070B16" />
+    <GradientStop Offset="0.5" Color="#33070B16" />
+    <GradientStop Offset="0.8" Color="#B3070B16" />
+    <GradientStop Offset="1" Color="#FF070B16" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Brush.Scrim.Left" StartPoint="0%,50%" EndPoint="100%,50%">
+    <GradientStop Offset="0" Color="#A6070B16" />
+    <GradientStop Offset="0.35" Color="#40070B16" />
+    <GradientStop Offset="0.65" Color="#00070B16" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Brush.Scrim.Top" StartPoint="50%,0%" EndPoint="50%,100%">
+    <GradientStop Offset="0" Color="#80070B16" />
+    <GradientStop Offset="1" Color="#00070B16" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Brush.Scrim.Cover" StartPoint="50%,0%" EndPoint="50%,100%">
+    <GradientStop Offset="0" Color="#00000000" />
+    <GradientStop Offset="0.5" Color="#00000000" />
+    <GradientStop Offset="0.78" Color="#8C050812" />
+    <GradientStop Offset="1" Color="#E6050812" />
+  </LinearGradientBrush>
+  <!-- Opacity mask that fades the last rows of a full-width hero into the backdrop behind it, so the
+       hero meets the page without a visible edge wherever the backdrop glow lies. Only alpha is used. -->
+  <LinearGradientBrush x:Key="Brush.Mask.FadeBottom" StartPoint="50%,0%" EndPoint="50%,100%">
+    <GradientStop Offset="0" Color="#FF000000" />
+    <GradientStop Offset="0.82" Color="#FF000000" />
+    <GradientStop Offset="1" Color="#00000000" />
+  </LinearGradientBrush>
+
+  <!-- Typography. Titles use the bundled Exo 2 (SIL OFL 1.1, Assets/Fonts/OFL.txt); body text uses
+       Segoe UI Variable on Windows 11 and Segoe UI on Windows 10. -->
+  <FontFamily x:Key="Font.Display">avares://Launcher.App/Assets/Fonts#Exo 2, Segoe UI Variable Display, Segoe UI</FontFamily>
+  <FontFamily x:Key="Font.Text">Segoe UI Variable Text, Segoe UI</FontFamily>
+  <x:Double x:Key="FontSize.PageTitle">40</x:Double>
+  <x:Double x:Key="FontSize.Display">44</x:Double>
+  <x:Double x:Key="FontSize.Title1">28</x:Double>
+  <x:Double x:Key="FontSize.Title2">20</x:Double>
+  <x:Double x:Key="FontSize.Title3">16</x:Double>
+  <x:Double x:Key="FontSize.Body">14</x:Double>
+  <x:Double x:Key="FontSize.Section">12.5</x:Double>
+  <x:Double x:Key="FontSize.Caption">12</x:Double>
+  <x:Double x:Key="FontSize.Overline">11</x:Double>
+
+  <!-- Layout dimensions. Spacing uses a 4 px scale: 4, 8, 12, 16, 24, 32, 40, 48, 64. -->
+  <x:Double x:Key="Size.TitleBar">40</x:Double>
+  <x:Double x:Key="Size.Sidebar">248</x:Double>
+  <x:Double x:Key="Size.SidebarCompact">72</x:Double>
+  <x:Double x:Key="Size.Control">36</x:Double>
+  <x:Double x:Key="Size.ControlLarge">48</x:Double>
+  <x:Double x:Key="Size.NavItem">42</x:Double>
+
+  <!-- Corner radii. Restrained and slightly crystalline; only status pills and the focus ring are
+       fully rounded relative to their content. -->
+  <CornerRadius x:Key="Radius.Small">4</CornerRadius>
+  <CornerRadius x:Key="Radius.Control">8</CornerRadius>
+  <!-- The artwork at the top of a card whose footer continues below it. -->
+  <CornerRadius x:Key="Radius.Control.Top">8,8,0,0</CornerRadius>
+  <CornerRadius x:Key="Radius.Panel">10</CornerRadius>
+  <CornerRadius x:Key="Radius.Pill">12</CornerRadius>
+  <!-- The focus ring sits 3 px outside a control, so it is the control radius plus 3. -->
+  <CornerRadius x:Key="Radius.Focus">11</CornerRadius>
+
+  <!-- Elevation. Shadows are deep navy rather than black; glows are ice-tinted and reserved for
+       the primary action, lit glass edges, the selection blade and hovered artwork. -->
+  <BoxShadows x:Key="Shadow.Artwork">0 8 22 0 #9902050D</BoxShadows>
+  <BoxShadows x:Key="Shadow.Artwork.Hover">0 18 40 0 #B302050D, 0 0 24 0 #3D6CCBFF</BoxShadows>
+  <BoxShadows x:Key="Shadow.Popup">0 10 30 0 #9902050D</BoxShadows>
+  <BoxShadows x:Key="Shadow.Glow.Accent">0 4 16 0 #405BB8FF</BoxShadows>
+  <BoxShadows x:Key="Shadow.Glow.Accent.Hover">0 6 26 0 #735BB8FF</BoxShadows>
+  <BoxShadows x:Key="Shadow.Glow.None">0 0 0 0 #005BB8FF</BoxShadows>
+  <BoxShadows x:Key="Shadow.Glow.Panel">0 0 16 0 #2E5BB8FF, 0 10 26 0 #8002050D</BoxShadows>
+  <BoxShadows x:Key="Shadow.Glow.SidebarEdge">0 0 10 1 #8C6CCBFF</BoxShadows>
+  <!-- Soft ice light around page-header glyphs and titles. -->
+  <DropShadowEffect x:Key="Effect.Glow.Ice" OffsetX="0" OffsetY="0" BlurRadius="14" Color="#6CCBFF" Opacity="0.6" />
+  <DropShadowEffect x:Key="Effect.Glow.Title" OffsetX="0" OffsetY="0" BlurRadius="18" Color="#5FB8FF" Opacity="0.35" />
+  <!-- A dark halo for loose text that may cross the bright parts of the painting on narrow windows. -->
+  <DropShadowEffect x:Key="Effect.Shadow.Legibility" OffsetX="0" OffsetY="0" BlurRadius="8" Color="#050914" Opacity="0.95" />
+  <BoxShadows x:Key="Shadow.Glow.Focus">0 0 12 0 #4D6CCBFF</BoxShadows>
+  <BoxShadows x:Key="Shadow.Window">0 2 12 2 #A602050D</BoxShadows>
+</ResourceDictionary>

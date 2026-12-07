@@ -1,0 +1,204 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Launcher.App.ViewModels"
+             xmlns:ctl="using:Launcher.App.Controls"
+             xmlns:res="using:Launcher.App.Resources"
+             x:Class="Launcher.App.Views.InstalledModsView"
+             x:DataType="vm:InstalledModsScreenViewModel">
+  <UserControl.Styles>
+    <Style Selector="ItemsControl#GameRows ContentPresenter:nth-last-child(1) Border.rowline">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <!-- A destructive action keeps the secondary button and takes the Danger status color for its
+         icon and label while enabled; disabled, it falls back to the theme's muted text. -->
+    <Style Selector="Button.destructive:not(:disabled)">
+      <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <!-- A capped star column keeps the content aligned with the page header instead of centring it. -->
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="1200" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Margin="40,8,40,40">
+        <ctl:InfoBar Severity="Neutral" Margin="0,0,0,28"
+                     Message="{Binding Page.NextStep}"
+                     IsVisible="{Binding !HasInstalledMods}" />
+        <ctl:InfoBar x:Name="DevelopmentPreviewBar" Severity="Info" Margin="0,0,0,28"
+                     Title="{Binding DevelopmentPreviewTitle}"
+                     Message="{Binding DevelopmentPreviewMessage}"
+                     IsVisible="{Binding IsDevelopmentPreview}"
+                     AutomationProperties.AutomationId="DevelopmentPreviewBar"
+                     AutomationProperties.AccessibilityView="Control"
+                     AutomationProperties.ControlTypeOverride="Group"
+                     AutomationProperties.Name="{Binding DevelopmentPreviewTitle}"
+                     AutomationProperties.HelpText="{Binding DevelopmentPreviewMessage}" />
+
+        <StackPanel Classes="sectionheading" Margin="0,0,0,12">
+          <ctl:LineIcon Data="{StaticResource Icon.Gamepad}" />
+          <TextBlock Text="{x:Static res:AppStrings.InstalledByGame}" />
+        </StackPanel>
+        <Border Classes="panel" ClipToBounds="True">
+          <ItemsControl x:Name="GameRows" ItemsSource="{Binding Games}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:GameViewModel">
+                <StackPanel>
+                  <Button Theme="{StaticResource Button.Row}" Padding="16,14"
+                          Command="{Binding OpenCommand}"
+                          AutomationProperties.Name="{Binding Title}">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                      <Border Classes="artframe" Width="44" Height="44">
+                        <Panel>
+                          <ctl:GameArtwork Artwork="{Binding Artwork}" Slot="Icon" />
+                          <Border Classes="artstroke" />
+                        </Panel>
+                      </Border>
+                      <StackPanel Grid.Column="1" Margin="16,0" Spacing="4" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <ctl:StatusBadge Text="{Binding InstallationShortStatus}" Tone="{Binding InstallationTone}" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="2" Classes="secondary" VerticalAlignment="Center" Margin="0,0,16,0"
+                                 Text="{Binding InstalledModsText}" />
+                      <ctl:LineIcon Grid.Column="3" Classes="chevron" Width="18" Height="18"
+                                    Data="{StaticResource Icon.ChevronRight}" />
+                    </Grid>
+                  </Button>
+                  <Border Classes="divider rowline" Margin="76,0,0,0" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+        <TextBlock x:Name="SingleProfileNote" Classes="caption tertiary" Margin="0,12,0,0"
+                   TextWrapping="Wrap" LineHeight="18"
+                   Text="{Binding SingleProfileNote}"
+                   IsVisible="{Binding ShowSingleProfileNote}"
+                   AutomationProperties.AutomationId="SingleProfileNote" />
+
+        <!-- Restore every managed game. The one destructive action on this page: a secondary
+             button in the Danger color, behind a confirmation that lists what will be removed. -->
+        <StackPanel Classes="sectionheading" Margin="0,28,0,12">
+          <ctl:LineIcon Data="{StaticResource Icon.Shield}" />
+          <TextBlock Text="{x:Static res:AppStrings.InstalledRestoreSection}" />
+        </StackPanel>
+        <Border x:Name="RemoveAllPanel" Classes="panel">
+          <StackPanel>
+            <Grid Margin="20,16" ColumnDefinitions="Auto,*,Auto">
+              <ctl:LineIcon Width="22" Height="22" Margin="2,0,18,0" VerticalAlignment="Center"
+                            Foreground="{StaticResource Brush.Heading}" Data="{StaticResource Icon.Refresh}" />
+              <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center" Margin="0,0,24,0">
+                <TextBlock FontWeight="SemiBold" Text="{x:Static res:AppStrings.RemoveAllTitle}" />
+                <TextBlock Classes="caption secondary" TextWrapping="Wrap" LineHeight="18"
+                           Text="{x:Static res:AppStrings.RemoveAllDescription}" />
+              </StackPanel>
+              <Button x:Name="RemoveAllModsButton" Grid.Column="2" Classes="destructive" VerticalAlignment="Center"
+                      Theme="{StaticResource Button.Secondary}"
+                      Command="{Binding RemoveAll.RequestCommand}"
+                      IsEnabled="{Binding RemoveAll.CanRequest}"
+                      AutomationProperties.AutomationId="RemoveAllModsButton"
+                      AutomationProperties.Name="{x:Static res:AppStrings.RemoveAllTitle}"
+                      AutomationProperties.HelpText="{Binding RemoveAll.RequestHelp}"
+                      ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding RemoveAll.RequestHelp}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <ctl:LineIcon Width="16" Height="16" VerticalAlignment="Center" Data="{StaticResource Icon.Warning}" />
+                  <TextBlock VerticalAlignment="Center" Text="{Binding RemoveAll.RequestButtonText}" />
+                </StackPanel>
+              </Button>
+            </Grid>
+
+            <StackPanel x:Name="RemoveAllConfirmation" Margin="20,0,20,16" Spacing="12"
+                        IsVisible="{Binding RemoveAll.ShowConfirmation}">
+              <ctl:InfoBar Severity="Danger"
+                           Title="{Binding RemoveAll.ConfirmationTitle}"
+                           Message="{Binding RemoveAll.ConfirmationMessage}"
+                           AutomationProperties.AutomationId="RemoveAllModsConfirmation"
+                           AutomationProperties.AccessibilityView="Control"
+                           AutomationProperties.ControlTypeOverride="Group"
+                           AutomationProperties.LiveSetting="Polite"
+                           AutomationProperties.Name="{Binding RemoveAll.ConfirmationTitle}"
+                           AutomationProperties.HelpText="{Binding RemoveAll.ConfirmationMessage}" />
+              <ItemsControl x:Name="RemoveAllConfirmationGames" ItemsSource="{Binding RemoveAll.ConfirmationGames}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:RemoveAllGameRowViewModel">
+                    <Grid Margin="0,4" ColumnDefinitions="*,Auto">
+                      <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+                      <TextBlock Grid.Column="1" Classes="caption secondary" Margin="16,0,0,0"
+                                 VerticalAlignment="Center" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="320"
+                                 Text="{Binding Detail}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
+                <Button Classes="destructive" Theme="{StaticResource Button.Secondary}"
+                        Command="{Binding RemoveAll.ConfirmCommand}"
+                        IsEnabled="{Binding RemoveAll.CanConfirm}"
+                        AutomationProperties.AutomationId="ConfirmRemoveAllModsButton"
+                        AutomationProperties.Name="{x:Static res:AppStrings.RemoveAllConfirmButton}"
+                        AutomationProperties.HelpText="{Binding RemoveAll.ConfirmHelp}"
+                        ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding RemoveAll.ConfirmBlockedReason}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ctl:LineIcon Width="16" Height="16" VerticalAlignment="Center" Data="{StaticResource Icon.Warning}" />
+                    <TextBlock VerticalAlignment="Center" Text="{x:Static res:AppStrings.RemoveAllConfirmButton}" />
+                  </StackPanel>
+                </Button>
+                <Button Theme="{StaticResource Button.Ghost}"
+                        Command="{Binding RemoveAll.CancelCommand}"
+                        AutomationProperties.AutomationId="CancelRemoveAllModsButton"
+                        AutomationProperties.Name="{x:Static res:AppStrings.RemoveAllCancel}">
+                  <TextBlock Text="{x:Static res:AppStrings.RemoveAllCancel}" />
+                </Button>
+              </WrapPanel>
+            </StackPanel>
+
+            <StackPanel x:Name="RemoveAllProgress" Margin="20,0,20,16" Spacing="10"
+                        IsVisible="{Binding RemoveAll.IsRunning}">
+              <TextBlock Classes="caption secondary" TextWrapping="Wrap"
+                         Text="{Binding RemoveAll.ProgressText}"
+                         AutomationProperties.AutomationId="RemoveAllModsProgress"
+                         AutomationProperties.LiveSetting="Polite" />
+              <ProgressBar Minimum="0" Maximum="{Binding RemoveAll.ProgressMaximum}" Value="{Binding RemoveAll.ProgressValue}" />
+              <Button Theme="{StaticResource Button.Ghost}" HorizontalAlignment="Left"
+                      Command="{Binding RemoveAll.StopCommand}"
+                      IsEnabled="{Binding RemoveAll.CanStop}"
+                      AutomationProperties.AutomationId="StopRemoveAllModsButton"
+                      AutomationProperties.Name="{x:Static res:AppStrings.RemoveAllStop}">
+                <TextBlock Text="{Binding RemoveAll.StopButtonText}" />
+              </Button>
+            </StackPanel>
+
+            <StackPanel x:Name="RemoveAllResult" Margin="20,0,20,16" Spacing="12"
+                        IsVisible="{Binding RemoveAll.HasResult}">
+              <ctl:InfoBar Severity="{Binding RemoveAll.ResultTone}"
+                           Title="{Binding RemoveAll.ResultTitle}"
+                           Message="{Binding RemoveAll.ResultMessage}"
+                           AutomationProperties.AutomationId="RemoveAllModsResult"
+                           AutomationProperties.AccessibilityView="Control"
+                           AutomationProperties.ControlTypeOverride="Group"
+                           AutomationProperties.LiveSetting="Polite"
+                           AutomationProperties.Name="{Binding RemoveAll.ResultTitle}"
+                           AutomationProperties.HelpText="{Binding RemoveAll.ResultMessage}" />
+              <StackPanel Spacing="4" IsVisible="{Binding RemoveAll.HasRemaining}">
+                <TextBlock Classes="overline" Text="{x:Static res:AppStrings.RemoveAllRemainingHeading}" />
+                <ItemsControl x:Name="RemoveAllRemainingGames" ItemsSource="{Binding RemoveAll.RemainingGames}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:RemoveAllGameRowViewModel">
+                      <Grid Margin="0,4" ColumnDefinitions="*,Auto">
+                        <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+                        <TextBlock Grid.Column="1" Classes="caption secondary" Margin="16,0,0,0"
+                                   VerticalAlignment="Center" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="320"
+                                   Text="{Binding Detail}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

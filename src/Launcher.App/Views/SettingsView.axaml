@@ -1,0 +1,188 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Launcher.App.ViewModels"
+             xmlns:ctl="using:Launcher.App.Controls"
+             xmlns:res="using:Launcher.App.Resources"
+             x:Class="Launcher.App.Views.SettingsView"
+             x:DataType="vm:SettingsScreenViewModel">
+  <UserControl.Styles>
+    <Style Selector="Grid.setting">
+      <Setter Property="Margin" Value="20,16" />
+    </Style>
+    <Style Selector="Grid.setting > ctl|LineIcon.rowicon">
+      <Setter Property="Width" Value="22" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="Margin" Value="2,0,18,0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{StaticResource Brush.Heading}" />
+    </Style>
+    <Style Selector="Grid.setting > StackPanel">
+      <Setter Property="Spacing" Value="3" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="0,0,24,0" />
+    </Style>
+    <Style Selector="Grid.setting TextBlock.name">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Grid.setting TextBlock.description">
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Secondary}" />
+      <Setter Property="FontSize" Value="{StaticResource FontSize.Caption}" />
+      <Setter Property="LineHeight" Value="18" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Grid.setting > TextBlock.value">
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Tertiary}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Grid.setting > ctl|StatusBadge">
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="StackPanel.sectionheading">
+      <Setter Property="Margin" Value="2,28,0,12" />
+    </Style>
+    <Style Selector="StackPanel.sectionheading.first">
+      <Setter Property="Margin" Value="2,8,0,12" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <!-- A capped star column keeps the content aligned with the page header instead of centring it. -->
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="1200" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Margin="40,0,40,40">
+
+        <StackPanel Classes="sectionheading first">
+          <ctl:LineIcon Data="{StaticResource Icon.Diamond}" />
+          <TextBlock Text="{x:Static res:AppStrings.SettingsDiagnostics}" />
+        </StackPanel>
+        <Border Classes="panel">
+          <StackPanel>
+            <Grid Classes="setting" ColumnDefinitions="Auto,*,Auto">
+              <ctl:LineIcon Classes="rowicon" Data="{StaticResource Icon.FileText}" />
+              <StackPanel Grid.Column="1">
+                <TextBlock Classes="name" Text="{x:Static res:AppStrings.SettingsLogging}" />
+                <TextBlock Classes="description" Text="{x:Static res:AppStrings.SettingsLoggingDescription}" />
+              </StackPanel>
+              <ctl:StatusBadge Grid.Column="2" Classes="pill"
+                               AutomationProperties.AutomationId="LoggingStatus"
+                               Text="{Binding LoggingStatusText}" Tone="{Binding LoggingTone}" />
+            </Grid>
+            <Border Classes="divider" Margin="20,0" />
+            <Grid Classes="setting" ColumnDefinitions="Auto,*,Auto">
+              <ctl:LineIcon Classes="rowicon" Data="{StaticResource Icon.FileText}" />
+              <StackPanel Grid.Column="1">
+                <TextBlock Classes="name" Text="{x:Static res:AppStrings.SettingsCrashReports}" />
+                <TextBlock Classes="description" Text="{Binding CrashReportDescription}" />
+              </StackPanel>
+              <ctl:StatusBadge Grid.Column="2" Classes="pill"
+                               AutomationProperties.AutomationId="CrashReportStatus"
+                               AutomationProperties.Name="{x:Static res:AppStrings.SettingsCrashReports}"
+                               Text="{Binding CrashReportStatusText}" Tone="{Binding CrashReportTone}" />
+            </Grid>
+            <Border Classes="divider" Margin="20,0" />
+            <Grid Classes="setting" ColumnDefinitions="Auto,*,Auto">
+              <ctl:LineIcon Classes="rowicon" Data="{StaticResource Icon.Download}" />
+              <StackPanel Grid.Column="1">
+                <TextBlock Classes="name" Text="{x:Static res:AppStrings.SettingsExportDiagnostics}" />
+                <TextBlock Classes="description" Text="{x:Static res:AppStrings.SettingsExportDiagnosticsDescription}" />
+              </StackPanel>
+              <!-- The save dialog is a view concern; the view model writes the bundle. -->
+              <Button x:Name="ExportDiagnosticsButton" Grid.Column="2" VerticalAlignment="Center"
+                      Theme="{StaticResource Button.Secondary}"
+                      Click="OnExportDiagnosticsClicked"
+                      IsEnabled="{Binding CanExportDiagnostics}"
+                      AutomationProperties.AutomationId="ExportDiagnosticsButton"
+                      AutomationProperties.Name="{x:Static res:AppStrings.SettingsExportDiagnostics}"
+                      AutomationProperties.HelpText="{Binding ExportDiagnosticsHelp}"
+                      ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding ExportDiagnosticsHelp}">
+                <TextBlock Text="{Binding ExportDiagnosticsButtonText}" />
+              </Button>
+            </Grid>
+            <ctl:InfoBar x:Name="ExportDiagnosticsResult" Margin="20,0,20,16"
+                         Severity="{Binding ExportResultTone}"
+                         Title="{Binding ExportResultTitle}"
+                         Message="{Binding ExportResultMessage}"
+                         IsVisible="{Binding HasExportResult}"
+                         AutomationProperties.AutomationId="ExportDiagnosticsResult"
+                         AutomationProperties.AccessibilityView="Control"
+                         AutomationProperties.ControlTypeOverride="Group"
+                         AutomationProperties.LiveSetting="Polite"
+                         AutomationProperties.Name="{Binding ExportResultTitle}"
+                         AutomationProperties.HelpText="{Binding ExportResultMessage}" />
+          </StackPanel>
+        </Border>
+
+        <StackPanel Classes="sectionheading">
+          <ctl:LineIcon Data="{StaticResource Icon.Lock}" />
+          <TextBlock Text="{x:Static res:AppStrings.SettingsPrivacy}" />
+        </StackPanel>
+        <Border Classes="panel">
+          <StackPanel>
+            <Grid Classes="setting" ColumnDefinitions="Auto,*,Auto">
+              <ctl:LineIcon Classes="rowicon" Data="{StaticResource Icon.Antenna}" />
+              <StackPanel Grid.Column="1">
+                <TextBlock Classes="name" Text="{x:Static res:AppStrings.SettingsTelemetry}" />
+                <TextBlock Classes="description" Text="{x:Static res:AppStrings.SettingsTelemetryDescription}" />
+              </StackPanel>
+              <ctl:StatusBadge Grid.Column="2" Classes="pill" Tone="Neutral"
+                               Text="{x:Static res:AppStrings.SettingsTelemetryOff}" />
+            </Grid>
+            <Border Classes="divider" Margin="20,0" />
+            <Grid Classes="setting" ColumnDefinitions="Auto,*,Auto">
+              <ctl:LineIcon Classes="rowicon" Data="{StaticResource Icon.Folder}" />
+              <StackPanel Grid.Column="1">
+                <TextBlock Classes="name" Text="{x:Static res:AppStrings.SettingsGameFiles}" />
+                <TextBlock Classes="description" Text="{x:Static res:AppStrings.SettingsGameFilesDescription}" />
+              </StackPanel>
+              <ctl:StatusBadge Grid.Column="2" Classes="pill" Tone="Neutral"
+                               Text="{x:Static res:AppStrings.SettingsGameFilesValue}" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <StackPanel Classes="sectionheading">
+          <ctl:LineIcon Data="{StaticResource Icon.Pencil}" />
+          <TextBlock Text="{x:Static res:AppStrings.SettingsPreferences}" />
+        </StackPanel>
+        <Border Classes="panel">
+          <Grid Classes="setting" ColumnDefinitions="Auto,*,Auto">
+            <ctl:LineIcon Classes="rowicon" Data="{StaticResource Icon.Sliders}" />
+            <StackPanel Grid.Column="1">
+              <TextBlock Classes="name" Text="{x:Static res:AppStrings.SettingsPreferencesTitle}" />
+              <TextBlock Classes="description" Text="{Binding Page.NextStep}" />
+            </StackPanel>
+            <TextBlock Grid.Column="2" Classes="value" Text="{x:Static res:AppStrings.SettingsPreferencesValue}" />
+          </Grid>
+        </Border>
+
+        <StackPanel Classes="sectionheading">
+          <ctl:LineIcon Data="{StaticResource Icon.Info}" />
+          <TextBlock Text="{x:Static res:AppStrings.SettingsAbout}" />
+        </StackPanel>
+        <Border Classes="panel">
+          <StackPanel>
+            <Grid Classes="setting" ColumnDefinitions="Auto,*">
+              <Panel Width="44" Height="44" Margin="0,0,16,0" VerticalAlignment="Center">
+                <Image Source="{StaticResource Image.BrandIcon}" Width="44" Height="44" />
+              </Panel>
+              <StackPanel Grid.Column="1">
+                <TextBlock Classes="name" Text="{x:Static res:AppStrings.AppName}" />
+                <TextBlock Classes="description" Text="{x:Static res:AppStrings.SettingsBuild}" />
+              </StackPanel>
+            </Grid>
+            <Border Classes="divider" Margin="20,0" />
+            <Grid Classes="setting" ColumnDefinitions="Auto,*">
+              <ctl:LineIcon Classes="rowicon" Data="{StaticResource Icon.Palette}" />
+              <StackPanel Grid.Column="1">
+                <TextBlock Classes="name" Text="{x:Static res:AppStrings.SettingsArtwork}" />
+                <TextBlock Classes="description" Text="{x:Static res:AppStrings.SettingsArtworkDescription}" />
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

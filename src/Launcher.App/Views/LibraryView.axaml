@@ -1,0 +1,102 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Launcher.App.ViewModels"
+             xmlns:ctl="using:Launcher.App.Controls"
+             xmlns:res="using:Launcher.App.Resources"
+             x:Class="Launcher.App.Views.LibraryView"
+             x:DataType="vm:LibraryScreenViewModel"
+             Container.Name="Library" Container.Sizing="Width">
+  <UserControl.Styles>
+    <ContainerQuery Name="Library" Query="max-width:720">
+      <Style Selector="StackPanel#Summary">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="40,8,40,40">
+
+      <!-- Toolbar: collection name and library-wide counts, on glass so they stay legible over the painting. -->
+      <Border Classes="panel" Padding="18,10" Margin="0,0,0,28">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Classes="sectionheading" VerticalAlignment="Center">
+            <ctl:LineIcon Data="{StaticResource Icon.Gamepad}" />
+            <TextBlock Text="{x:Static res:AppStrings.LibraryAllGames}" />
+            <Border Background="{StaticResource Brush.Control}" CornerRadius="{StaticResource Radius.Pill}" Padding="8,1"
+                    VerticalAlignment="Center">
+              <TextBlock Classes="caption secondary" Text="{Binding Games.Count}" FontWeight="SemiBold" />
+            </Border>
+          </StackPanel>
+          <StackPanel x:Name="Summary" Grid.Column="1" Orientation="Horizontal" Spacing="24" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="caption" FontWeight="SemiBold" Text="{Binding InstalledModCount}"
+                         IsVisible="{Binding IsInstalledModCountKnown}"
+                         AutomationProperties.AutomationId="LibraryInstalledModCount" />
+              <TextBlock Classes="caption secondary" Text="{Binding InstalledModsLabel}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="caption" FontWeight="SemiBold" Text="{Binding UpdateCount}"
+                         IsVisible="{Binding IsUpdateCountKnown}"
+                         AutomationProperties.AutomationId="LibraryUpdateCount" />
+              <TextBlock Classes="caption secondary" Text="{Binding UpdatesLabel}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="caption" FontWeight="SemiBold" Text="{Binding DetectedCount}" />
+              <TextBlock Classes="caption secondary" Text="{Binding DetectedLabel}" />
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <ctl:InfoBar Margin="0,0,0,24" Severity="Warning"
+                   Title="{Binding DiscoveryWarningTitle}"
+                   Message="{Binding DiscoveryWarningMessage}"
+                   IsVisible="{Binding HasDiscoveryWarnings}" />
+
+      <ItemsControl ItemsSource="{Binding Games}" AutomationProperties.AutomationId="LibraryGrid">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <ctl:AdaptiveGrid MaxItemWidth="320" MinColumns="2" ColumnSpacing="24" RowSpacing="32" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:GameViewModel">
+            <Button Theme="{StaticResource Button.Bare}" Classes="tile"
+                    Command="{Binding OpenCommand}"
+                    AutomationProperties.Name="{Binding Title}">
+              <!-- A glass card: the cover art with the installation status as its footer. -->
+              <Border Classes="tilelift" Background="{StaticResource Brush.Glass.Panel}">
+                <Panel>
+                  <StackPanel>
+                    <Border Classes="artframe" CornerRadius="{StaticResource Radius.Control.Top}">
+                      <Panel>
+                        <ctl:GameArtwork x:Name="Cover" Artwork="{Binding Artwork}" Slot="Cover" AspectRatio="0.6667">
+                          <ctl:GameArtwork.Scrims>
+                            <ctl:ArtworkScrim Brush="{StaticResource Brush.Scrim.Cover}" ShowWithEmbeddedTitle="False" />
+                          </ctl:GameArtwork.Scrims>
+                        </ctl:GameArtwork>
+                        <TextBlock Classes="title2 tiletitle" Margin="20,0,20,18" VerticalAlignment="Bottom"
+                                   Text="{Binding Title}" TextWrapping="Wrap" MaxLines="2"
+                                   IsVisible="{Binding !#Cover.IsTitleEmbedded}" />
+                        <ctl:StatusBadge Classes="pill" Tone="Accent" Margin="12"
+                                         HorizontalAlignment="Right" VerticalAlignment="Top"
+                                         Text="{Binding UpdatesText}" IsVisible="{Binding HasUpdates}" />
+                      </Panel>
+                    </Border>
+                    <Grid ColumnDefinitions="*,Auto" Margin="14,11,14,12">
+                      <ctl:StatusBadge Text="{Binding InstallationShortStatus}" Tone="{Binding InstallationTone}" />
+                      <TextBlock Grid.Column="1" Classes="caption secondary" VerticalAlignment="Center"
+                                 Text="{Binding InstalledModsText}" />
+                    </Grid>
+                  </StackPanel>
+                  <Border Classes="artstroke" />
+                </Panel>
+              </Border>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

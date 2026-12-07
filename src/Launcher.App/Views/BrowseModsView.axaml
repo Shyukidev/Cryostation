@@ -1,0 +1,201 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Launcher.App.ViewModels"
+             xmlns:ctl="using:Launcher.App.Controls"
+             xmlns:res="using:Launcher.App.Resources"
+             x:Class="Launcher.App.Views.BrowseModsView"
+             x:DataType="vm:BrowseModsScreenViewModel">
+  <UserControl.Styles>
+    <Style Selector="ItemsControl#ModRows ContentPresenter:nth-last-child(1) Border.rowline">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+  </UserControl.Styles>
+
+  <Panel>
+    <!-- No catalog source configured for this run. -->
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding IsNotConfigured}">
+      <StackPanel Margin="40,8,40,40">
+        <Border Classes="panel" Padding="32,48">
+          <ctl:EmptyState Icon="{StaticResource Icon.Browse}"
+                          Title="{x:Static res:AppStrings.BrowseEmptyTitle}"
+                          Description="{Binding Page.NextStep}" />
+        </Border>
+
+        <StackPanel Classes="sectionheading" Margin="0,36,0,16">
+          <ctl:LineIcon Data="{StaticResource Icon.Gamepad}" />
+          <TextBlock Text="{x:Static res:AppStrings.BrowseSupportedGames}" />
+        </StackPanel>
+        <ItemsControl ItemsSource="{Binding Games}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <ctl:AdaptiveGrid MaxItemWidth="420" MinColumns="1" ColumnSpacing="20" RowSpacing="20" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:GameViewModel">
+              <Button Theme="{StaticResource Button.Bare}" Classes="tile"
+                      Command="{Binding OpenCommand}"
+                      AutomationProperties.Name="{Binding Title}">
+                <Border Classes="tilelift" Background="{StaticResource Brush.SurfaceRaised}">
+                  <Border Classes="artframe">
+                    <Panel>
+                      <ctl:GameArtwork x:Name="Banner" Artwork="{Binding Artwork}" Slot="Banner" AspectRatio="2.14">
+                        <ctl:GameArtwork.Scrims>
+                          <ctl:ArtworkScrim Brush="{StaticResource Brush.Scrim.Cover}" />
+                        </ctl:GameArtwork.Scrims>
+                      </ctl:GameArtwork>
+                      <StackPanel Margin="18,0,18,14" VerticalAlignment="Bottom" Spacing="2">
+                        <TextBlock Classes="title3 tiletitle" Text="{Binding Title}" TextTrimming="CharacterEllipsis"
+                                   IsVisible="{Binding !#Banner.IsTitleEmbedded}" />
+                        <TextBlock Classes="caption secondary" Text="{Binding InstalledModsText}" />
+                      </StackPanel>
+                      <Border Classes="artstroke" />
+                    </Panel>
+                  </Border>
+                </Border>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- First load. -->
+    <ctl:EmptyState Margin="40" IsVisible="{Binding ShowLoading}"
+                    Icon="{StaticResource Icon.Browse}"
+                    Title="{x:Static res:AppStrings.BrowseLoadingTitle}"
+                    Description="{x:Static res:AppStrings.BrowseLoadingDescription}">
+      <ProgressBar Width="240" IsIndeterminate="{Binding ShowLoading}" />
+    </ctl:EmptyState>
+
+    <!-- Failed with no saved copy to show. -->
+    <ctl:EmptyState Margin="40" IsVisible="{Binding ShowFailure}"
+                    Icon="{StaticResource Icon.Warning}"
+                    Title="{x:Static res:AppStrings.BrowseFailedTitle}"
+                    Description="{Binding FailureText}">
+      <Button Theme="{StaticResource Button.Secondary}" Command="{Binding RefreshCommand}"
+              AutomationProperties.AutomationId="BrowseTryAgainButton">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <ctl:LineIcon Width="18" Height="18" Data="{StaticResource Icon.Refresh}" />
+          <TextBlock Text="{x:Static res:AppStrings.BrowseTryAgain}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+    </ctl:EmptyState>
+
+    <!-- The loaded catalog, or a saved copy after a failed refresh. -->
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding HasCatalog}">
+      <!-- A capped star column keeps the content aligned with the page header instead of centring it. -->
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" MaxWidth="1200" />
+        </Grid.ColumnDefinitions>
+        <StackPanel Margin="40,8,40,40">
+          <ctl:InfoBar Severity="Warning" Margin="0,0,0,16"
+                       Title="{x:Static res:AppStrings.BrowseCachedTitle}"
+                       Message="{Binding CachedMessage}"
+                       IsVisible="{Binding IsCachedAfterFailure}" />
+          <ctl:InfoBar Severity="Info" Margin="0,0,0,16"
+                       Title="{x:Static res:AppStrings.BrowseFixtureTitle}"
+                       Message="{x:Static res:AppStrings.BrowseFixtureMessage}"
+                       IsVisible="{Binding IsFixture}" />
+          <ctl:InfoBar Severity="Neutral" Margin="0,0,0,16"
+                       Title="{x:Static res:AppStrings.BrowseUnsignedTitle}"
+                       Message="{x:Static res:AppStrings.BrowseUnsignedMessage}"
+                       IsVisible="{Binding IsUnsigned}" />
+
+          <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,12">
+            <StackPanel Classes="sectionheading" VerticalAlignment="Center">
+              <ctl:LineIcon Data="{StaticResource Icon.Cube}" />
+              <TextBlock Text="{x:Static res:AppStrings.BrowseAvailableMods}" />
+            </StackPanel>
+            <Button Grid.Column="1" Theme="{StaticResource Button.Secondary}"
+                    Command="{Binding RefreshCommand}"
+                    IsEnabled="{Binding CanRefresh}"
+                    AutomationProperties.AutomationId="BrowseRefreshButton"
+                    AutomationProperties.Name="{x:Static res:AppStrings.BrowseRefreshName}"
+                    AutomationProperties.HelpText="{Binding RefreshHelp}"
+                    ToolTip.ShowOnDisabled="True"
+                    ToolTip.Tip="{Binding RefreshHelp}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <ctl:LineIcon Width="16" Height="16" Data="{StaticResource Icon.Refresh}" />
+                <TextBlock Text="{x:Static res:AppStrings.BrowseRefresh}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <ProgressBar Margin="0,0,0,12" IsIndeterminate="{Binding ShowRefreshing}" IsVisible="{Binding ShowRefreshing}" />
+
+          <Border Classes="panel" ClipToBounds="True" IsVisible="{Binding HasMods}">
+            <ItemsControl x:Name="ModRows" ItemsSource="{Binding Mods}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:CatalogModItemViewModel">
+                  <StackPanel>
+                    <Grid Margin="16,14" ColumnDefinitions="Auto,*,Auto">
+                      <Border Classes="artframe" Width="44" Height="44" VerticalAlignment="Top">
+                        <Panel>
+                          <ctl:GameArtwork Artwork="{Binding Artwork}" Slot="Icon" />
+                          <Border Classes="artstroke" />
+                        </Panel>
+                      </Border>
+                      <StackPanel Grid.Column="1" Margin="16,0" Spacing="4" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="secondary" Text="{Binding Description}" TextWrapping="Wrap"
+                                   MaxLines="2" TextTrimming="CharacterEllipsis" />
+                        <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="4" Margin="0,4,0,0">
+                          <ctl:StatusBadge Text="{Binding CompatibilityText}" Tone="{Binding CompatibilityTone}" />
+                          <ctl:StatusBadge Text="{Binding UpdateStatusText}" Tone="{Binding UpdateStatusTone}"
+                                           IsVisible="{Binding HasUpdateStatus}" />
+                          <TextBlock Classes="caption secondary" VerticalAlignment="Center" TextWrapping="Wrap"
+                                     Text="{Binding DetailsText}" />
+                        </WrapPanel>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" IsVisible="{Binding IsBlocked}">
+                          <ctl:LineIcon Width="14" Height="14" Margin="0,1,0,0" VerticalAlignment="Top"
+                                        Foreground="{StaticResource Brush.Warning}"
+                                        Data="{StaticResource Icon.Warning}" />
+                          <TextBlock Grid.Column="1" Classes="caption" Foreground="{StaticResource Brush.Warning}"
+                                     TextWrapping="Wrap" Text="{Binding BlockedReason}" />
+                        </Grid>
+                        <TextBlock Classes="caption" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap"
+                                   Text="{Binding DownloadFailureText}" IsVisible="{Binding HasDownloadFailure}" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" Spacing="6" VerticalAlignment="Center" MinWidth="148">
+                        <Button Theme="{StaticResource Button.Secondary}"
+                                Command="{Binding DownloadCommand}"
+                                IsEnabled="{Binding CanDownload}"
+                                IsVisible="{Binding HasRelease}"
+                                AutomationProperties.Name="{Binding DownloadName}"
+                                AutomationProperties.HelpText="{Binding DownloadHelp}"
+                                ToolTip.ShowOnDisabled="True"
+                                ToolTip.Tip="{Binding DownloadHelp}">
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <ctl:LineIcon Width="18" Height="18" Data="{StaticResource Icon.Download}" />
+                            <TextBlock Text="{Binding DownloadText}" VerticalAlignment="Center" />
+                          </StackPanel>
+                        </Button>
+                        <Button Theme="{StaticResource Button.Ghost}"
+                                Command="{Binding OpenDetailsCommand}"
+                                AutomationProperties.Name="{Binding DetailsName}"
+                                ToolTip.Tip="{Binding DetailsName}">
+                          <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                            <TextBlock Text="{x:Static res:AppStrings.ModDetails}" VerticalAlignment="Center" />
+                            <ctl:LineIcon Width="16" Height="16" Data="{StaticResource Icon.ChevronRight}" />
+                          </StackPanel>
+                        </Button>
+                      </StackPanel>
+                    </Grid>
+                    <Border Classes="divider rowline" Margin="76,0,0,0" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+
+          <Border Classes="panel" Padding="32,48" IsVisible="{Binding IsCatalogEmpty}">
+            <ctl:EmptyState Icon="{StaticResource Icon.Browse}"
+                            Title="{x:Static res:AppStrings.BrowseCatalogEmptyTitle}"
+                            Description="{x:Static res:AppStrings.BrowseCatalogEmptyDescription}" />
+          </Border>
+        </StackPanel>
+      </Grid>
+    </ScrollViewer>
+  </Panel>
+</UserControl>

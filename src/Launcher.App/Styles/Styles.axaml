@@ -1,0 +1,328 @@
+<!--
+  Global styles of the design system: typography classes, panels, focus and tooltip treatment,
+  and the shared artwork-tile interaction. Tokens live in Tokens.axaml; reusable control
+  variants live in ControlThemes.axaml.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctl="using:Launcher.App.Controls">
+
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{DynamicResource Brush.Canvas}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Text}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.Body}" />
+  </Style>
+
+  <!-- Typography scale ........................................................................ -->
+  <!-- The page title: Exo 2 in a frosted white-to-ice gradient, as on a painted title card. -->
+  <Style Selector="TextBlock.pagetitle">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Display}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.PageTitle}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="0.4" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.PageTitle}" />
+    <Setter Property="Effect" Value="{DynamicResource Effect.Glow.Title}" />
+  </Style>
+  <Style Selector="TextBlock.display">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Display}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.Display}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="-0.6" />
+  </Style>
+  <Style Selector="TextBlock.title1">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Display}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.Title1}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="-0.3" />
+  </Style>
+  <Style Selector="TextBlock.title2">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Display}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.Title2}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.title3">
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.Title3}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.body">
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.Body}" />
+    <Setter Property="LineHeight" Value="21" />
+  </Style>
+  <Style Selector="TextBlock.caption">
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.Caption}" />
+  </Style>
+  <Style Selector="TextBlock.overline">
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.Overline}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="1.4" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Tertiary}" />
+  </Style>
+  <Style Selector="TextBlock.secondary">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+  </Style>
+  <Style Selector="TextBlock.tertiary">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Tertiary}" />
+  </Style>
+  <Style Selector="TextBlock.numeral">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Display}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.Title2}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- Section headings: an ice icon and an uppercase light-blue label above a group of panels.
+       Usage: <StackPanel Classes="sectionheading"><ctl:LineIcon Data="..." /><TextBlock Text="..." /></StackPanel> -->
+  <Style Selector="StackPanel.sectionheading">
+    <Setter Property="Orientation" Value="Horizontal" />
+    <Setter Property="Spacing" Value="10" />
+  </Style>
+  <Style Selector="StackPanel.sectionheading > ctl|LineIcon">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+  </Style>
+  <Style Selector="StackPanel.sectionheading > TextBlock">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Display}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.Section}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="1.6" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Heading}" />
+  </Style>
+
+  <!-- Surfaces ................................................................................ -->
+  <!-- Panels are translucent glass over the painted backdrop: a navy body, an edge lit with ice
+       at the top-left and violet at the far corner, and a faint ice glow. -->
+  <Style Selector="Border.panel">
+    <Setter Property="Background" Value="{DynamicResource Brush.Glass.Panel}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Glass.Edge.Lit}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Panel}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource Shadow.Glow.Panel}" />
+  </Style>
+  <Style Selector="Border.divider">
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource Brush.Stroke.Subtle}" />
+  </Style>
+  <Style Selector="Border.artframe">
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Control}" />
+    <Setter Property="ClipToBounds" Value="True" />
+    <Setter Property="Background" Value="{DynamicResource Brush.SurfaceRaised}" />
+  </Style>
+  <Style Selector="Border.artstroke">
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Control}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Stroke.Artwork}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+
+  <!-- Focus and tooltips ...................................................................... -->
+  <Style Selector="Button, ListBoxItem, CheckBox">
+    <Setter Property="FocusAdorner">
+      <FocusAdornerTemplate>
+        <Border Margin="-3" BorderThickness="2" CornerRadius="{DynamicResource Radius.Focus}"
+                BorderBrush="{DynamicResource Brush.Accent}"
+                BoxShadow="{DynamicResource Shadow.Glow.Focus}" />
+      </FocusAdornerTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ToolTip">
+    <Setter Property="Background" Value="{DynamicResource Brush.SurfaceRaised}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Glass.Edge.Hover}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Control}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.Caption}" />
+    <Setter Property="Padding" Value="10,7" />
+    <Setter Property="MaxWidth" Value="300" />
+  </Style>
+
+  <!-- Form controls ........................................................................... -->
+  <!-- A labelled field: fieldlabel, the control, then optional fieldhelp. -->
+  <Style Selector="StackPanel.field">
+    <Setter Property="Spacing" Value="6" />
+  </Style>
+  <Style Selector="TextBlock.fieldlabel">
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.Caption}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+  </Style>
+  <Style Selector="TextBlock.fieldhelp">
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.Caption}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Tertiary}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="LineHeight" Value="18" />
+  </Style>
+
+  <!-- Text boxes match secondary buttons at rest; focus is shown by the accent border because the
+       Fluent text box has no focus adorner. State styles target the template border, which the
+       Fluent theme also styles per state. -->
+  <Style Selector="TextBox">
+    <Setter Property="Background" Value="{DynamicResource Brush.Control}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Stroke}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Control}" />
+    <Setter Property="MinHeight" Value="{DynamicResource Size.Control}" />
+    <Setter Property="Padding" Value="12,8" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.Body}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="PlaceholderForeground" Value="{DynamicResource Brush.Text.Tertiary}" />
+    <Setter Property="CaretBrush" Value="{DynamicResource Brush.Text.Primary}" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource Brush.Accent}" />
+    <Setter Property="SelectionForegroundBrush" Value="{DynamicResource Brush.Accent.Foreground}" />
+  </Style>
+  <Style Selector="TextBox.multiline">
+    <Setter Property="MinHeight" Value="88" />
+    <Setter Property="VerticalContentAlignment" Value="Top" />
+  </Style>
+  <Style Selector="TextBox:pointerover, TextBox:focus">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+  </Style>
+  <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource Brush.ControlHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Stroke.Strong}" />
+  </Style>
+  <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource Brush.Control}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="TextBox:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Disabled}" />
+  </Style>
+  <Style Selector="TextBox:disabled /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Stroke.Subtle}" />
+  </Style>
+
+  <!-- Check boxes: the box uses the control surface and fills with the accent when checked. The
+       Fluent template sets the box brushes as template values, so each style here is state-based. -->
+  <Style Selector="CheckBox">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSize.Body}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Small}" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="CheckBox:pointerover /template/ ContentPresenter#PART_ContentPresenter, CheckBox:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+  </Style>
+  <Style Selector="CheckBox:unchecked /template/ Border#NormalRectangle">
+    <Setter Property="Background" Value="{DynamicResource Brush.Control}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Stroke.Strong}" />
+  </Style>
+  <Style Selector="CheckBox:unchecked:pointerover /template/ Border#NormalRectangle">
+    <Setter Property="Background" Value="{DynamicResource Brush.ControlHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Text.Tertiary}" />
+  </Style>
+  <Style Selector="CheckBox:unchecked:pressed /template/ Border#NormalRectangle">
+    <Setter Property="Background" Value="{DynamicResource Brush.ControlPressed}" />
+  </Style>
+  <Style Selector="CheckBox:checked /template/ Border#NormalRectangle">
+    <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+  </Style>
+  <Style Selector="CheckBox:checked:pointerover /template/ Border#NormalRectangle">
+    <Setter Property="Background" Value="{DynamicResource Brush.Accent.Hover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Hover}" />
+  </Style>
+  <Style Selector="CheckBox:checked:pressed /template/ Border#NormalRectangle">
+    <Setter Property="Background" Value="{DynamicResource Brush.Accent.Pressed}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Pressed}" />
+  </Style>
+  <Style Selector="CheckBox:checked /template/ Path#CheckGlyph">
+    <Setter Property="Fill" Value="{DynamicResource Brush.Accent.Foreground}" />
+  </Style>
+  <Style Selector="CheckBox:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Disabled}" />
+  </Style>
+  <Style Selector="CheckBox:unchecked:disabled /template/ Border#NormalRectangle">
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Stroke.Subtle}" />
+  </Style>
+  <Style Selector="CheckBox:checked:disabled /template/ Border#NormalRectangle">
+    <Setter Property="Background" Value="{DynamicResource Brush.Accent.Disabled}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent.Disabled}" />
+  </Style>
+  <Style Selector="CheckBox:checked:disabled /template/ Path#CheckGlyph">
+    <Setter Property="Fill" Value="{DynamicResource Brush.Accent.DisabledForeground}" />
+  </Style>
+
+  <!-- Sidebar list icons follow the selection state; the selected icon sits on the lit blade. -->
+  <Style Selector="ListBoxItem ctl|LineIcon.navicon">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Heading}" />
+  </Style>
+  <Style Selector="ListBoxItem:pointerover ctl|LineIcon.navicon">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+  </Style>
+  <Style Selector="ListBoxItem:selected ctl|LineIcon.navicon">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+  </Style>
+
+  <!-- Artwork tiles: lift, deepen the shadow and slowly push into the art on hover. -->
+  <Style Selector="Button.tile Border.tilelift">
+    <Setter Property="BoxShadow" Value="{DynamicResource Shadow.Artwork}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Control}" />
+    <Setter Property="RenderTransform" Value="translateY(0px)" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="CubicEaseOut" />
+        <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.18" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.tile:pointerover Border.tilelift">
+    <Setter Property="RenderTransform" Value="translateY(-4px)" />
+    <Setter Property="BoxShadow" Value="{DynamicResource Shadow.Artwork.Hover}" />
+  </Style>
+  <Style Selector="Button.tile:pressed Border.tilelift">
+    <Setter Property="RenderTransform" Value="translateY(-1px)" />
+  </Style>
+  <Style Selector="Button.tile ctl|GameArtwork">
+    <Setter Property="RenderTransform" Value="scale(1)" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.4" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.tile:pointerover ctl|GameArtwork">
+    <Setter Property="RenderTransform" Value="scale(1.035)" />
+  </Style>
+  <Style Selector="Button.tile Border.artstroke">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.18" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.tile:pointerover Border.artstroke">
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Crystal.Edge}" />
+  </Style>
+  <Style Selector="Button.tile TextBlock.tiletitle">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Foreground" Duration="0:0:0.18" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.tile:pointerover TextBlock.tiletitle">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent.Hover}" />
+  </Style>
+
+  <!-- List rows: the trailing chevron nudges right on hover. -->
+  <Style Selector="Button ctl|LineIcon.chevron">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Tertiary}" />
+    <Setter Property="RenderTransform" Value="translateX(0px)" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button:pointerover ctl|LineIcon.chevron">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+    <Setter Property="RenderTransform" Value="translateX(3px)" />
+  </Style>
+</Styles>

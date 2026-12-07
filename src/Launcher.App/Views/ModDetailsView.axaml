@@ -1,0 +1,279 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Launcher.App.ViewModels"
+             xmlns:ctl="using:Launcher.App.Controls"
+             xmlns:res="using:Launcher.App.Resources"
+             x:Class="Launcher.App.Views.ModDetailsView"
+             x:DataType="vm:ModDetailsViewModel">
+  <UserControl.Styles>
+    <Style Selector="ItemsControl.detailrows ContentPresenter:nth-last-child(1) Border.rowline">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.Resources>
+    <!-- One line of a details section: name, optional supporting text and badge, optional notes. -->
+    <DataTemplate x:Key="DetailRowTemplate" x:DataType="vm:DetailRow">
+      <StackPanel>
+        <Grid Margin="20,14" ColumnDefinitions="*,Auto" ColumnSpacing="16">
+          <StackPanel Spacing="3" VerticalAlignment="Center">
+            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Classes="caption secondary" Text="{Binding Detail}" TextWrapping="Wrap"
+                       IsVisible="{Binding HasDetail}" />
+            <TextBlock Classes="caption tertiary" Text="{Binding Notes}" TextWrapping="Wrap" LineHeight="18"
+                       IsVisible="{Binding HasNotes}" />
+          </StackPanel>
+          <ctl:StatusBadge Grid.Column="1" VerticalAlignment="Top"
+                           Text="{Binding BadgeText}" Tone="{Binding BadgeTone}"
+                           IsVisible="{Binding HasBadge}" />
+        </Grid>
+        <Border Classes="divider rowline" />
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <!-- A capped star column keeps the content aligned with the page header instead of centring it. -->
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="1040" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Margin="40,52,40,48" Spacing="24">
+
+        <Button x:Name="ModDetailsBackButton" Theme="{StaticResource Button.Ghost}" HorizontalAlignment="Left"
+                Padding="10,0,14,0"
+                Command="{Binding BackCommand}"
+                AutomationProperties.AutomationId="ModDetailsBackButton"
+                AutomationProperties.Name="{Binding BackName}"
+                ToolTip.Tip="{Binding BackName}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <ctl:LineIcon Width="18" Height="18" Data="{StaticResource Icon.ArrowLeft}" />
+            <TextBlock Text="{Binding BackText}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+
+        <!-- Header ......................................................................... -->
+        <Grid ColumnDefinitions="Auto,*">
+          <Border Classes="artframe" Width="72" Height="72" VerticalAlignment="Top">
+            <Panel>
+              <ctl:GameArtwork Artwork="{Binding Artwork}" Slot="Icon" />
+              <Border Classes="artstroke" />
+            </Panel>
+          </Border>
+          <StackPanel Grid.Column="1" Margin="20,0,0,0" Spacing="6" VerticalAlignment="Center">
+            <TextBlock x:Name="ModDetailsTitle" Classes="title1" Text="{Binding Title}" TextWrapping="Wrap"
+                       AutomationProperties.AutomationId="ModDetailsTitle" />
+            <TextBlock Classes="secondary" Text="{Binding MetadataText}" TextWrapping="Wrap" />
+            <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="4" Margin="0,4,0,0">
+              <ctl:StatusBadge Text="{Binding Row.CompatibilityText}" Tone="{Binding Row.CompatibilityTone}" />
+              <ctl:StatusBadge Text="{Binding Row.UpdateStatusText}" Tone="{Binding Row.UpdateStatusTone}"
+                               IsVisible="{Binding Row.HasUpdateStatus}" />
+            </WrapPanel>
+          </StackPanel>
+        </Grid>
+
+        <!-- Download ....................................................................... -->
+        <StackPanel Spacing="10" IsVisible="{Binding Row.HasRelease}">
+          <Button x:Name="ModDetailsDownloadButton" Theme="{StaticResource Button.Primary}" Classes="large"
+                  HorizontalAlignment="Left" MinWidth="200"
+                  Command="{Binding Row.DownloadCommand}"
+                  IsEnabled="{Binding Row.CanDownload}"
+                  AutomationProperties.AutomationId="ModDetailsDownloadButton"
+                  AutomationProperties.Name="{Binding Row.DownloadName}"
+                  AutomationProperties.HelpText="{Binding Row.DownloadHelp}"
+                  ToolTip.ShowOnDisabled="True"
+                  ToolTip.Tip="{Binding Row.DownloadHelp}">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <ctl:LineIcon Width="18" Height="18" Data="{StaticResource Icon.Download}" />
+              <TextBlock Text="{Binding Row.DownloadText}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <TextBlock Classes="caption tertiary" TextWrapping="Wrap" LineHeight="18"
+                     Text="{x:Static res:AppStrings.ModDownloadOnlyNote}" />
+        </StackPanel>
+
+        <StackPanel Spacing="12" IsVisible="{Binding HasInstallPanel}">
+          <StackPanel Classes="sectionheading">
+            <ctl:LineIcon Data="{StaticResource Icon.Installed}" />
+            <TextBlock Text="{x:Static res:AppStrings.InstallationActionsSection}" />
+          </StackPanel>
+          <Border x:Name="ModDetailsInstallPanel" Classes="panel" Padding="20,18">
+            <StackPanel Spacing="12">
+              <TextBlock Classes="caption secondary" Text="{Binding InstallTargetText}" />
+              <TextBlock Classes="caption tertiary" TextWrapping="Wrap" LineHeight="18"
+                         Text="{Binding InstallHelp}" />
+              <!-- ADR 0015, section 9: only for a package whose checked manifest has preloader patcher files. -->
+              <ctl:InfoBar x:Name="PreloaderPatcherNotice" Severity="Warning"
+                           Title="{x:Static res:AppStrings.PreloaderPatcherNoticeTitle}"
+                           Message="{Binding PreloaderPatcherNoticeText}"
+                           IsVisible="{Binding HasPreloaderPatcherNotice}"
+                           AutomationProperties.AutomationId="PreloaderPatcherNotice"
+                           AutomationProperties.AccessibilityView="Control"
+                           AutomationProperties.ControlTypeOverride="Group"
+                           AutomationProperties.Name="{x:Static res:AppStrings.PreloaderPatcherNoticeTitle}"
+                           AutomationProperties.HelpText="{Binding PreloaderPatcherNoticeText}" />
+              <TextBlock x:Name="UnmanagedPatcherNote" Classes="caption secondary" TextWrapping="Wrap" LineHeight="18"
+                         Text="{Binding UnmanagedPatcherNoteText}"
+                         IsVisible="{Binding HasUnmanagedPatcherNote}"
+                         AutomationProperties.AutomationId="UnmanagedPatcherNote" />
+              <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="8">
+                <Button Theme="{StaticResource Button.Secondary}" Command="{Binding RequestInstallCommand}"
+                        IsEnabled="{Binding CanRequestInstall}"
+                        IsVisible="{Binding !IsInstallRequestOpen}"
+                        AutomationProperties.AutomationId="ModDetailsInstallButton"
+                        AutomationProperties.Name="{Binding InstallText}"
+                        AutomationProperties.HelpText="{Binding InstallHelp}"
+                        ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding InstallHelp}">
+                  <TextBlock Text="{Binding InstallText}" />
+                </Button>
+                <Button Theme="{StaticResource Button.Secondary}" Command="{Binding ConfirmInstallCommand}"
+                        IsVisible="{Binding ShowInstallConfirmation}"
+                        AutomationProperties.AutomationId="ModDetailsConfirmInstallButton"
+                        AutomationProperties.Name="{Binding ConfirmInstallText}">
+                  <TextBlock Text="{Binding ConfirmInstallText}" />
+                </Button>
+                <Button Theme="{StaticResource Button.Ghost}" Command="{Binding CancelInstallCommand}"
+                        IsVisible="{Binding ShowCancelInstall}"
+                        AutomationProperties.AutomationId="ModDetailsCancelInstallButton"
+                        AutomationProperties.Name="{x:Static res:AppStrings.ModCancelInstall}">
+                  <TextBlock Text="{x:Static res:AppStrings.ModCancelInstall}" />
+                </Button>
+              </WrapPanel>
+              <TextBlock Classes="caption secondary" TextWrapping="Wrap" Text="{x:Static res:AppStrings.InstallationChecking}"
+                         IsVisible="{Binding IsCheckingInstall}"
+                         AutomationProperties.AutomationId="ModDetailsInstallCheckInProgress" />
+              <TextBlock Classes="caption secondary" Text="{x:Static res:AppStrings.InstallationInProgress}"
+                         IsVisible="{Binding IsInstallationBusy}" />
+              <TextBlock x:Name="ModDetailsInstallationResult" Classes="caption secondary" TextWrapping="Wrap" LineHeight="18"
+                         Text="{Binding InstallationResultText}"
+                         IsVisible="{Binding HasInstallationResult}"
+                         AutomationProperties.AutomationId="ModDetailsInstallationResult" />
+              <!-- What stood in the way: the relative path (patcher paths labelled) and the kind, as in the Verify report. -->
+              <ItemsControl x:Name="ModDetailsInstallationConflicts" ItemsSource="{Binding InstallationConflicts}"
+                            IsVisible="{Binding HasInstallationConflicts}"
+                            Grid.IsSharedSizeScope="True"
+                            AutomationProperties.AutomationId="ModDetailsInstallationConflicts">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:VerificationFindingRow">
+                    <!-- The root label is its own element, so no path text can imitate it (q78 L3). -->
+                    <Grid Margin="0,3">
+                      <!-- The label column is shared by the rows of this list (q92), so every path starts at the same x. -->
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="PathRootLabel" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Classes="caption secondary" Margin="0,0,6,0" Text="{Binding RootLabel}"
+                                 IsVisible="{Binding HasRootLabel}" />
+                      <!-- A row without a label (the loader's) spans the label column and starts at the left edge. -->
+                      <TextBlock Grid.Column="{Binding PathColumn}" Grid.ColumnSpan="{Binding PathColumnSpan}"
+                                 Classes="caption" TextWrapping="Wrap" Text="{Binding Path}" />
+                      <ctl:StatusBadge Grid.Column="2" Margin="16,0,0,0" VerticalAlignment="Top"
+                                       Text="{Binding StateText}" Tone="{Binding Tone}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Classes="caption tertiary" Text="{Binding MoreInstallationConflictsText}"
+                         IsVisible="{Binding HasMoreInstallationConflicts}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <ctl:InfoBar x:Name="ModBlockedBar" Severity="Warning"
+                     Title="{x:Static res:AppStrings.ModBlockedTitle}"
+                     Message="{Binding Row.BlockedReason}"
+                     IsVisible="{Binding Row.IsBlocked}"
+                     AutomationProperties.AutomationId="ModBlockedBar"
+                     AutomationProperties.AccessibilityView="Control"
+                     AutomationProperties.ControlTypeOverride="Group"
+                     AutomationProperties.Name="{x:Static res:AppStrings.ModBlockedTitle}"
+                     AutomationProperties.HelpText="{Binding Row.BlockedReason}" />
+
+        <ctl:InfoBar Severity="Danger"
+                     Message="{Binding Row.DownloadFailureText}"
+                     IsVisible="{Binding Row.HasDownloadFailure}" />
+
+        <!-- About .......................................................................... -->
+        <StackPanel Spacing="12">
+          <StackPanel Classes="sectionheading">
+            <ctl:LineIcon Data="{StaticResource Icon.Info}" />
+            <TextBlock Text="{x:Static res:AppStrings.ModSectionAbout}" />
+          </StackPanel>
+          <Border Classes="panel" Padding="20,18">
+            <TextBlock Classes="body" Text="{Binding Description}" TextWrapping="Wrap" LineHeight="22" />
+          </Border>
+        </StackPanel>
+
+        <!-- Requirements ................................................................... -->
+        <StackPanel Spacing="12" IsVisible="{Binding Row.HasRelease}">
+          <StackPanel Classes="sectionheading">
+            <ctl:LineIcon Data="{StaticResource Icon.Gamepad}" />
+            <TextBlock Text="{x:Static res:AppStrings.ModSectionRequirements}" />
+          </StackPanel>
+          <Border Classes="panel" ClipToBounds="True">
+            <Panel>
+              <ItemsControl x:Name="ModRequiredGames" Classes="detailrows"
+                            ItemsSource="{Binding RequiredGames}"
+                            ItemTemplate="{StaticResource DetailRowTemplate}"
+                            IsVisible="{Binding HasRequiredGames}" />
+              <TextBlock Classes="secondary" Margin="20,18" TextWrapping="Wrap"
+                         Text="{x:Static res:AppStrings.ModNoRequiredGames}"
+                         IsVisible="{Binding HasNoRequiredGames}" />
+            </Panel>
+          </Border>
+        </StackPanel>
+
+        <StackPanel Spacing="12" IsVisible="{Binding Row.HasRelease}">
+          <StackPanel Classes="sectionheading">
+            <ctl:LineIcon Data="{StaticResource Icon.Layers}" />
+            <TextBlock Text="{x:Static res:AppStrings.ModSectionDependencies}" />
+          </StackPanel>
+          <Border Classes="panel" ClipToBounds="True">
+            <Panel>
+              <ItemsControl x:Name="ModDependencies" Classes="detailrows"
+                            ItemsSource="{Binding Dependencies}"
+                            ItemTemplate="{StaticResource DetailRowTemplate}"
+                            IsVisible="{Binding HasDependencies}" />
+              <TextBlock Classes="secondary" Margin="20,18" TextWrapping="Wrap"
+                         Text="{x:Static res:AppStrings.ModNoDependencies}"
+                         IsVisible="{Binding !HasDependencies}" />
+            </Panel>
+          </Border>
+        </StackPanel>
+
+        <!-- Compatibility .................................................................. -->
+        <StackPanel Spacing="12" IsVisible="{Binding Row.HasRelease}">
+          <StackPanel Classes="sectionheading">
+            <ctl:LineIcon Data="{StaticResource Icon.CheckCircle}" />
+            <TextBlock Text="{x:Static res:AppStrings.ModSectionCompatibility}" />
+          </StackPanel>
+          <Border Classes="panel" ClipToBounds="True">
+            <ItemsControl x:Name="ModCompatibility" Classes="detailrows"
+                          ItemsSource="{Binding Compatibility}"
+                          ItemTemplate="{StaticResource DetailRowTemplate}" />
+          </Border>
+        </StackPanel>
+
+        <!-- Releases ....................................................................... -->
+        <StackPanel Spacing="12" IsVisible="{Binding Row.HasRelease}">
+          <StackPanel Classes="sectionheading">
+            <ctl:LineIcon Data="{StaticResource Icon.Download}" />
+            <TextBlock Text="{x:Static res:AppStrings.ModSectionReleases}" />
+          </StackPanel>
+          <Border Classes="panel" ClipToBounds="True">
+            <StackPanel>
+              <ItemsControl x:Name="ModReleases" Classes="detailrows"
+                            ItemsSource="{Binding Releases}"
+                            ItemTemplate="{StaticResource DetailRowTemplate}" />
+              <Border Classes="divider" IsVisible="{Binding HasOlderReleases}" />
+              <TextBlock Classes="caption tertiary" Margin="20,12" TextWrapping="Wrap"
+                         Text="{Binding OlderReleasesText}"
+                         IsVisible="{Binding HasOlderReleases}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

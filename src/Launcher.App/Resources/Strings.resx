@@ -1,0 +1,877 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="AppName" xml:space="preserve"><value>Cryostation</value></data>
+  <data name="AppSubtitle" xml:space="preserve"><value>A home for your mods</value></data>
+  <data name="BrandOverline" xml:space="preserve"><value>MOD LAUNCHER</value></data>
+  <data name="BrandName" xml:space="preserve"><value>Cryostation</value></data>
+  <data name="BrandWordmark" xml:space="preserve"><value>CRYOSTATION</value></data>
+  <data name="NavigationHeading" xml:space="preserve"><value>Main navigation</value></data>
+  <data name="GamesHeading" xml:space="preserve"><value>GAMES</value></data>
+  <data name="ScopeNotice" xml:space="preserve"><value>Game discovery is read-only. Mod actions require confirmation and change only declared files recorded as launcher-owned.</value></data>
+  <data name="ScopeNoticeShort" xml:space="preserve"><value>Game discovery is read-only.</value></data>
+  <data name="LoggingWarning" xml:space="preserve"><value>Local logging reported an error. Check permissions and available disk space; diagnostics may be incomplete.</value></data>
+  <data name="Library" xml:space="preserve"><value>Library</value></data>
+  <data name="LibraryHeading" xml:space="preserve"><value>Library</value></data>
+  <data name="LibraryDescription" xml:space="preserve"><value>Steam installations and the game folders you have selected for this launcher.</value></data>
+  <data name="LibraryNextStep" xml:space="preserve"><value>Discovery and folder registration do not install mods. Games start only when you choose Launch Game.</value></data>
+  <data name="Browse" xml:space="preserve"><value>Browse Mods</value></data>
+  <data name="BrowseHeading" xml:space="preserve"><value>Browse mods</value></data>
+  <data name="BrowseDescription" xml:space="preserve"><value>Find mods published for your games.</value></data>
+  <data name="BrowseNextStep" xml:space="preserve"><value>No mod catalog is connected in this session: the catalog option Cryostation was started with is not valid. Start Cryostation without it to use the published catalog.</value></data>
+  <data name="Downloads" xml:space="preserve"><value>Downloads</value></data>
+  <data name="DownloadsHeading" xml:space="preserve"><value>Downloads</value></data>
+  <data name="DownloadsDescription" xml:space="preserve"><value>Download progress and package verification.</value></data>
+  <data name="DownloadsNextStep" xml:space="preserve"><value>Packages you download from Browse Mods appear here during this session.</value></data>
+  <data name="Installed" xml:space="preserve"><value>Installed Mods</value></data>
+  <data name="InstalledHeading" xml:space="preserve"><value>Installed mods</value></data>
+  <data name="InstalledDescription" xml:space="preserve"><value>Mods installed through the launcher, grouped by game.</value></data>
+  <data name="InstalledNextStep" xml:space="preserve"><value>Only supported Inscryption and Skul mods from a current signed catalog can be installed.</value></data>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="SettingsHeading" xml:space="preserve"><value>Settings</value></data>
+  <data name="SettingsDescription" xml:space="preserve"><value>Launcher diagnostics, privacy and information.</value></data>
+  <data name="SettingsNextStep" xml:space="preserve"><value>Editable preferences arrive with local settings storage in a later milestone.</value></data>
+  <data name="GameCountOne" xml:space="preserve"><value>{0} game</value></data>
+  <data name="GameCountMany" xml:space="preserve"><value>{0} games</value></data>
+  <data name="ModCountZero" xml:space="preserve"><value>No mods</value></data>
+  <data name="ModCountUnknown" xml:space="preserve"><value>Mods unknown</value></data>
+  <data name="ModCountOne" xml:space="preserve"><value>1 mod</value></data>
+  <data name="ModCountMany" xml:space="preserve"><value>{0} mods</value></data>
+  <data name="UpdateCountZero" xml:space="preserve"><value>No updates</value></data>
+  <data name="UpdateCountOne" xml:space="preserve"><value>1 update</value></data>
+  <data name="UpdateCountMany" xml:space="preserve"><value>{0} updates</value></data>
+  <data name="LibraryAllGames" xml:space="preserve"><value>ALL GAMES</value></data>
+  <data name="LibraryInstalledModsLabel" xml:space="preserve"><value>installed mods</value></data>
+  <data name="LibraryUpdatesLabel" xml:space="preserve"><value>updates available</value></data>
+  <data name="LibraryDetectedLabel" xml:space="preserve"><value>installations detected</value></data>
+  <data name="LibraryInstalledModsLabelOne" xml:space="preserve"><value>installed mod</value></data>
+  <data name="LibraryUpdatesLabelOne" xml:space="preserve"><value>update available</value></data>
+  <data name="LibraryDetectedLabelOne" xml:space="preserve"><value>installation detected</value></data>
+  <data name="LibraryUpdatesChecking" xml:space="preserve"><value>checking for updates</value></data>
+  <data name="LibraryUpdatesUnknown" xml:space="preserve"><value>update status unknown</value></data>
+  <data name="LibraryInstalledModsUnknown" xml:space="preserve"><value>installed mods unknown</value></data>
+  <data name="InstallationNotDetectedShort" xml:space="preserve"><value>Not detected</value></data>
+  <data name="InstallationNotDetected" xml:space="preserve"><value>Installation not detected</value></data>
+  <data name="InstallationNotDetectedExplanation" xml:space="preserve"><value>No Steam installation was found. You can select a folder; its game identity will remain unverified.</value></data>
+  <data name="InstallationSteamDetectedShort" xml:space="preserve"><value>Found in Steam</value></data>
+  <data name="InstallationSteamDetected" xml:space="preserve"><value>Steam installation found</value></data>
+  <data name="InstallationSteamDetectedExplanation" xml:space="preserve"><value>A matching Steam app manifest and installation folder were found. The game's usual executable is used automatically when it is present in that folder. This does not verify mod compatibility.</value></data>
+  <data name="InstallationManualPathShort" xml:space="preserve"><value>Manually selected</value></data>
+  <data name="InstallationManualPath" xml:space="preserve"><value>Path selected · unverified</value></data>
+  <data name="InstallationManualPathExplanation" xml:space="preserve"><value>This path was selected by you and saved locally. The launcher has not verified game identity or mod compatibility.</value></data>
+  <data name="InstallationManualPathUnavailableShort" xml:space="preserve"><value>Folder unavailable</value></data>
+  <data name="InstallationManualPathUnavailable" xml:space="preserve"><value>Saved folder is unavailable</value></data>
+  <data name="InstallationManualPathUnavailableExplanation" xml:space="preserve"><value>The saved folder no longer exists or cannot be reached. Select a new folder or remove this registration.</value></data>
+  <data name="LibrarySteamWarningTitle" xml:space="preserve"><value>Some Steam library data could not be read</value></data>
+  <data name="LibrarySteamWarningMessage" xml:space="preserve"><value>Discovery skipped one or more inaccessible or malformed Steam entries. No game files were changed.</value></data>
+  <data name="GamePathErrorUnknownGame" xml:space="preserve"><value>This game is not supported by the current library.</value></data>
+  <data name="GamePathErrorInvalid" xml:space="preserve"><value>Select a valid absolute game folder.</value></data>
+  <data name="GamePathErrorMissing" xml:space="preserve"><value>The selected folder is no longer available. Choose an existing folder.</value></data>
+  <data name="GamePathErrorPersistence" xml:space="preserve"><value>The folder could not be saved or removed from launcher data. No game files were changed.</value></data>
+  <data name="GamePathErrorNoRegistration" xml:space="preserve"><value>There is no manually selected folder to remove.</value></data>
+  <data name="GamePathErrorTitle" xml:space="preserve"><value>Path registration failed</value></data>
+  <data name="GamePathErrorInvalidExecutable" xml:space="preserve"><value>Select an absolute path to a Windows executable file.</value></data>
+  <data name="GamePathErrorExecutableMissing" xml:space="preserve"><value>The selected executable is no longer available. Choose an existing file.</value></data>
+  <data name="GamePathErrorExecutableNotSupported" xml:space="preserve"><value>This game uses folder registration only.</value></data>
+  <data name="GamePathErrorDiscImageNotSupported" xml:space="preserve"><value>This game is not registered by a disc image.</value></data>
+  <data name="GamePathErrorInvalidDiscImage" xml:space="preserve"><value>Select a .chd or .iso disc image on a local drive.</value></data>
+  <data name="GamePathErrorDiscImageNotOnFixedDrive" xml:space="preserve"><value>PCSX2 is started only with a disc image on a fixed local drive, not on a network, removable or optical drive. Copy the image to a local drive and choose it there.</value></data>
+  <data name="GamePathErrorDiscImageInDriveRoot" xml:space="preserve"><value>The disc image's folder becomes the game's folder, so the image cannot be directly in the top level of a drive. Move it into a folder and choose it there.</value></data>
+  <data name="GamePathErrorDiscImageMissing" xml:space="preserve"><value>The selected disc image is no longer available or is empty. Choose an existing file.</value></data>
+  <data name="GamePathPickerFailed" xml:space="preserve"><value>The folder picker could not access that location. Check permissions and try again.</value></data>
+  <data name="GamePathPickerNoLocalPath" xml:space="preserve"><value>The selected folder does not provide a local filesystem path.</value></data>
+  <data name="GamePathPickerUnavailable" xml:space="preserve"><value>The folder picker is unavailable in this window.</value></data>
+  <data name="SelectGameFolderTitle" xml:space="preserve"><value>Select a game folder</value></data>
+  <data name="SelectGameExecutable" xml:space="preserve"><value>Select Executable</value></data>
+  <data name="SelectGameExecutableTitle" xml:space="preserve"><value>Select the game's executable</value></data>
+  <data name="SelectGameExecutableHelp" xml:space="preserve"><value>Choose the program that Launch Game starts. The file is not modified.</value></data>
+  <data name="WindowsExecutableFileType" xml:space="preserve"><value>Windows executable</value></data>
+  <data name="RemoveGamePath" xml:space="preserve"><value>Forget Path</value></data>
+  <data name="RemoveGamePathName" xml:space="preserve"><value>Remove the saved path registration. Game files will not be deleted.</value></data>
+  <data name="ExecutableLocationLabel" xml:space="preserve"><value>Executable</value></data>
+  <data name="ExecutableDetectedNote" xml:space="preserve"><value>Found automatically in the game's folder. Select a different executable to override it.</value></data>
+  <data name="BackToLibrary" xml:space="preserve"><value>Library</value></data>
+  <data name="BackToLibraryName" xml:space="preserve"><value>Back to library</value></data>
+  <data name="LaunchGame" xml:space="preserve"><value>Launch Game</value></data>
+  <data name="LaunchUnavailable" xml:space="preserve"><value>Game launching is not available in this session.</value></data>
+  <data name="LaunchGameHelp" xml:space="preserve"><value>Starts the selected executable directly with the saved launch options.</value></data>
+  <data name="LaunchGameStarting" xml:space="preserve"><value>Starting…</value></data>
+  <data name="LaunchUnavailableNotSupported" xml:space="preserve"><value>Launching this game from the launcher is not supported.</value></data>
+  <data name="LaunchUnavailableNoInstallation" xml:space="preserve"><value>Locate the game folder to enable launching.</value></data>
+  <data name="LaunchUnavailableFolderUnavailable" xml:space="preserve"><value>The saved game folder is unavailable. Select it again to enable launching.</value></data>
+  <data name="LaunchUnavailableNoExecutable" xml:space="preserve"><value>The game's usual executable was not found in its folder. Select the executable to enable launching.</value></data>
+  <data name="LaunchUnavailableStarting" xml:space="preserve"><value>The game is starting.</value></data>
+  <data name="LaunchUnavailableRunning" xml:space="preserve"><value>The game is already running. Allow more than one instance in the launch options to start another.</value></data>
+  <data name="RunStatusStopped" xml:space="preserve"><value>Stopped</value></data>
+  <data name="RunStatusStarting" xml:space="preserve"><value>Starting…</value></data>
+  <data name="RunStatusRunning" xml:space="preserve"><value>Running</value></data>
+  <data name="RunStatusRunningInstances" xml:space="preserve"><value>Running · {0} instances</value></data>
+  <data name="RunStatusExited" xml:space="preserve"><value>Exited (code {0})</value></data>
+  <data name="RunStatusExitedUnknown" xml:space="preserve"><value>Exited (code unavailable)</value></data>
+  <data name="RunStatusFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="RunStatusScope" xml:space="preserve"><value>Status covers games started from this launcher. Closing the launcher does not close the game.</value></data>
+  <data name="QuickExitTitle" xml:space="preserve"><value>The game closed shortly after starting</value></data>
+  <data name="QuickExitMessage" xml:space="preserve"><value>Some games hand off to Steam or their own launcher and close the first process immediately. The game may still be starting.</value></data>
+  <data name="LaunchErrorTitle" xml:space="preserve"><value>Could not launch the game</value></data>
+  <data name="LaunchErrorUnknownGame" xml:space="preserve"><value>This game is not part of the launcher library.</value></data>
+  <data name="LaunchErrorNotSupported" xml:space="preserve"><value>Launching this game from the launcher is not supported.</value></data>
+  <data name="LaunchErrorGameNotAvailable" xml:space="preserve"><value>The game folder or its selected executable could not be found. Locate the game and try again.</value></data>
+  <data name="LaunchErrorInvalidGameFolder" xml:space="preserve"><value>The game folder is not a usable local folder. Select the game folder again.</value></data>
+  <data name="LaunchErrorExecutableNotConfigured" xml:space="preserve"><value>No executable is selected for this game. Select the game's executable first.</value></data>
+  <data name="LaunchErrorInvalidExecutablePath" xml:space="preserve"><value>The saved executable path is not valid. Select the executable again.</value></data>
+  <data name="LaunchErrorUnsupportedExecutableType" xml:space="preserve"><value>Only .exe programs can be launched. Select the game's executable.</value></data>
+  <data name="LaunchErrorExecutableNotFound" xml:space="preserve"><value>The selected executable no longer exists. Select it again.</value></data>
+  <data name="LaunchErrorExecutableNotAllowed" xml:space="preserve"><value>The selected executable cannot be launched. It must be a regular local file, not a link or network file.</value></data>
+  <data name="LaunchErrorExecutableOutsideGameRoot" xml:space="preserve"><value>The selected executable is outside the game folder. Select an executable inside the game folder.</value></data>
+  <data name="LaunchErrorExecutableInUse" xml:space="preserve"><value>The executable is locked by another program. Try again in a moment.</value></data>
+  <data name="LaunchErrorInvalidWorkingDirectory" xml:space="preserve"><value>The working folder is not a valid local folder path.</value></data>
+  <data name="LaunchErrorWorkingDirectoryNotFound" xml:space="preserve"><value>The working folder does not exist. Choose an existing folder or clear the setting.</value></data>
+  <data name="LaunchErrorWorkingDirectoryOutsideGameRoot" xml:space="preserve"><value>The working folder must be inside the game folder.</value></data>
+  <data name="LaunchErrorInvalidArguments" xml:space="preserve"><value>The launch arguments are not valid. Use at most {0} arguments of up to {1} characters each, without control characters.</value></data>
+  <data name="LaunchErrorInvalidProfile" xml:space="preserve"><value>The saved launch options are damaged and were not used. Review them and save again, or reset them.</value></data>
+  <data name="LaunchErrorProfileUnavailable" xml:space="preserve"><value>Launch options could not be read or saved. Check launcher data permissions and disk space.</value></data>
+  <data name="LaunchErrorLauncherElevated" xml:space="preserve"><value>The launcher is running as administrator, so it does not start games. Restart the launcher normally.</value></data>
+  <data name="LaunchErrorPrivilegeCheckFailed" xml:space="preserve"><value>The launcher could not confirm that it runs without administrator rights, so the game was not started.</value></data>
+  <data name="LaunchErrorAlreadyRunning" xml:space="preserve"><value>The game is already running. Allow more than one instance in the launch options to start another.</value></data>
+  <data name="LaunchErrorLaunchInProgress" xml:space="preserve"><value>The game is already starting.</value></data>
+  <data name="LaunchErrorElevationRequired" xml:space="preserve"><value>This executable requires administrator rights. The launcher never starts games as administrator.</value></data>
+  <data name="LaunchErrorAccessDenied" xml:space="preserve"><value>Windows denied access to the executable or the working folder.</value></data>
+  <data name="LaunchErrorBlockedByPolicy" xml:space="preserve"><value>Windows or security software blocked this executable.</value></data>
+  <data name="LaunchErrorBadExecutableFormat" xml:space="preserve"><value>The selected file is not a valid Windows program for this computer.</value></data>
+  <data name="LaunchErrorStartFailed" xml:space="preserve"><value>The game could not be started. The error code was written to the log.</value></data>
+  <data name="LaunchErrorCancelled" xml:space="preserve"><value>The launch was cancelled before the game started.</value></data>
+  <data name="LaunchOptionsSection" xml:space="preserve"><value>LAUNCH OPTIONS</value></data>
+  <data name="LaunchArgumentsLabel" xml:space="preserve"><value>Arguments</value></data>
+  <data name="LaunchArgumentsPlaceholder" xml:space="preserve"><value>No arguments</value></data>
+  <data name="LaunchArgumentsHelp" xml:space="preserve"><value>One argument per line, passed exactly as written. Quotes and variables are not interpreted. Up to {0} arguments of {1} characters.</value></data>
+  <data name="WorkingDirectoryLabel" xml:space="preserve"><value>Working folder</value></data>
+  <data name="WorkingDirectoryPlaceholder" xml:space="preserve"><value>Executable folder (default)</value></data>
+  <data name="WorkingDirectoryHelp" xml:space="preserve"><value>Must be inside the game folder. Leave empty to use the executable's folder.</value></data>
+  <data name="BrowseWorkingDirectoryName" xml:space="preserve"><value>Choose the working folder</value></data>
+  <data name="SelectWorkingDirectoryTitle" xml:space="preserve"><value>Select the working folder</value></data>
+  <data name="AllowMultipleInstances" xml:space="preserve"><value>Allow more than one instance</value></data>
+  <data name="AllowMultipleInstancesHelp" xml:space="preserve"><value>When off, Launch Game is unavailable while the game is running.</value></data>
+  <data name="SaveLaunchOptions" xml:space="preserve"><value>Save</value></data>
+  <data name="SaveLaunchOptionsName" xml:space="preserve"><value>Save launch options</value></data>
+  <data name="ResetLaunchOptions" xml:space="preserve"><value>Reset</value></data>
+  <data name="ResetLaunchOptionsName" xml:space="preserve"><value>Reset launch options to the defaults</value></data>
+  <data name="LaunchOptionsSavedTitle" xml:space="preserve"><value>Launch options saved</value></data>
+  <data name="LaunchOptionsSavedMessage" xml:space="preserve"><value>They apply the next time you launch the game.</value></data>
+  <data name="LaunchOptionsResetTitle" xml:space="preserve"><value>Launch options reset</value></data>
+  <data name="LaunchOptionsResetMessage" xml:space="preserve"><value>The game starts from its executable folder without arguments.</value></data>
+  <data name="LaunchOptionsNotSavedTitle" xml:space="preserve"><value>Launch options were not saved</value></data>
+  <data name="LaunchOptionsNotResetTitle" xml:space="preserve"><value>Launch options were not reset</value></data>
+  <data name="LaunchOptionsDamagedTitle" xml:space="preserve"><value>Saved launch options are damaged</value></data>
+  <data name="LaunchOptionsUnavailableTitle" xml:space="preserve"><value>Launch options are unavailable</value></data>
+  <data name="LaunchOptionsPickerFailedTitle" xml:space="preserve"><value>Folder could not be selected</value></data>
+  <data name="BrowseModsAction" xml:space="preserve"><value>Browse Mods</value></data>
+  <data name="CheckForUpdates" xml:space="preserve"><value>Check for Updates</value></data>
+  <data name="CheckForUpdatesUnavailable" xml:space="preserve"><value>Update checks need installed mods.</value></data>
+  <data name="LocateGame" xml:space="preserve"><value>Locate Game</value></data>
+  <data name="LocateGameUnavailable" xml:space="preserve"><value>Select or change the folder used for this game. The folder is not modified.</value></data>
+  <data name="OverviewNoticeTitle" xml:space="preserve"><value>Mod files are managed cautiously</value></data>
+  <data name="OverviewNoticeMessage" xml:space="preserve"><value>Install and uninstall require confirmation. Only declared files recorded as launcher-owned may be changed; modified and unowned files are left untouched.</value></data>
+  <data name="InstalledModsSection" xml:space="preserve"><value>INSTALLED MODS</value></data>
+  <data name="InstalledModsEmptyTitle" xml:space="preserve"><value>No mods installed</value></data>
+  <data name="InstalledModsEmptyDescription" xml:space="preserve"><value>Mods you install for {0} will be listed here with their version and status.</value></data>
+  <data name="InstalledModsUnavailableTitle" xml:space="preserve"><value>Installation records unavailable</value></data>
+  <data name="InstalledModsUnavailableDescription" xml:space="preserve"><value>Install and uninstall are disabled to protect existing files.</value></data>
+  <data name="InstallationActionsSection" xml:space="preserve"><value>INSTALLATION</value></data>
+  <data name="InstallationActionsUnavailable" xml:space="preserve"><value>Mod installation is unavailable in this launcher session.</value></data>
+  <data name="InstallationRecordsUnavailable" xml:space="preserve"><value>Installation records are unavailable. Install and uninstall are disabled to protect existing files.</value></data>
+  <data name="InstallationPreviewReadOnly" xml:space="preserve"><value>Development installed-state data is a preview only. Install and uninstall are disabled.</value></data>
+  <data name="InstallationUnsupportedGame" xml:space="preserve"><value>The BepInEx 5 adapter supports Inscryption and Skul only.</value></data>
+  <data name="InstallationGameUnavailable" xml:space="preserve"><value>Register an available game folder before installing or uninstalling mods.</value></data>
+  <data name="InstallationGameAssessmentMismatch" xml:space="preserve"><value>This release has not been assessed for the selected game's compatibility. No install action is available.</value></data>
+  <data name="InstallationSignedCatalogRequired" xml:space="preserve"><value>Install and update require a current signed catalog. Fixture and unsigned catalogs cannot authorize game changes.</value></data>
+  <data name="InstallationDownloadRequired" xml:space="preserve"><value>Download and verify the signed release before installing it.</value></data>
+  <data name="InstallationAlreadyCurrent" xml:space="preserve"><value>This version is already installed; no update is available.</value></data>
+  <data name="InstallationInProgress" xml:space="preserve"><value>Applying a journaled file transaction…</value></data>
+  <data name="InstallationOperationFailed" xml:space="preserve"><value>The mod operation failed unexpectedly. Check installed-mod status before retrying.</value></data>
+  <data name="LoaderSection" xml:space="preserve"><value>BEPINEX 5 LOADER</value></data>
+  <data name="LoaderStatusChecking" xml:space="preserve"><value>Checking…</value></data>
+  <data name="LoaderStatusInstalling" xml:space="preserve"><value>Installing…</value></data>
+  <data name="LoaderStatusRemoving" xml:space="preserve"><value>Removing…</value></data>
+  <data name="LoaderStatusUnsupported" xml:space="preserve"><value>Not supported</value></data>
+  <data name="LoaderStatusUnavailable" xml:space="preserve"><value>Status unavailable</value></data>
+  <data name="LoaderStatusNotInstalled" xml:space="preserve"><value>Not installed</value></data>
+  <data name="LoaderStatusExternal" xml:space="preserve"><value>Installed outside Cryostation</value></data>
+  <data name="LoaderStatusManaged" xml:space="preserve"><value>Installed by Cryostation</value></data>
+  <data name="LoaderStatusManagedIncompatible" xml:space="preserve"><value>Managed loader incompatible</value></data>
+  <data name="LoaderStatusModified" xml:space="preserve"><value>Changed files detected</value></data>
+  <data name="LoaderStatusIncompatible" xml:space="preserve"><value>Not compatible</value></data>
+  <data name="LoaderStatusRecovery" xml:space="preserve"><value>Recovery required</value></data>
+  <data name="LoaderDescription" xml:space="preserve"><value>Cryostation downloads the pinned, architecture-matched official Windows release. Regular single-link files at loader destinations are backed up and restored on uninstall while Cryostation's loader files remain unchanged. Unsafe paths are left untouched.</value></data>
+  <data name="LoaderExternalDescription" xml:space="preserve"><value>This BepInEx 5 installation is used as-is. Cryostation has not adopted it and will not remove it.</value></data>
+  <data name="LoaderManagedDescription" xml:space="preserve"><value>Uninstall removes only unchanged Cryostation-owned files and restores verified pre-existing files. Loader directories are left in place.</value></data>
+  <data name="LoaderManagedIncompatibleDescription" xml:space="preserve"><value>This Cryostation-managed loader uses a different pinned architecture. Uninstall it before installing the matching release. Cryostation stops if an owned file or verified backup has changed.</value></data>
+  <data name="LoaderModifiedDescription" xml:space="preserve"><value>A recorded loader file or original-file backup is missing or changed. Uninstall is disabled to preserve user data.</value></data>
+  <data name="LoaderIncompatibleDescription" xml:space="preserve"><value>This folder is not a supported Windows Unity Mono game or contains an incompatible loader.</value></data>
+  <data name="LoaderRecoveryDescription" xml:space="preserve"><value>An interrupted loader or mod transaction must be recovered before this game can be changed.</value></data>
+  <data name="LoaderUnavailableDescription" xml:space="preserve"><value>Cryostation could not safely read loader status. No loader action is available.</value></data>
+  <data name="LoaderGameUnavailable" xml:space="preserve"><value>Register an available Inscryption or Skul game folder before managing its loader.</value></data>
+  <data name="LoaderInstall" xml:space="preserve"><value>Install BepInEx 5</value></data>
+  <data name="LoaderUninstall" xml:space="preserve"><value>Uninstall loader</value></data>
+  <data name="LoaderInstallConfirmation" xml:space="preserve"><value>Download and install the pinned official BepInEx 5.4.23.6 release? Regular single-link files at loader destinations will be backed up first and restored on uninstall if the Cryostation-installed files remain unchanged. Unsafe paths are rejected.</value></data>
+  <data name="LoaderUninstallConfirmation" xml:space="preserve"><value>Remove unchanged Cryostation-installed loader files and restore any verified files that existed before installation. If a loader file or backup has changed, it will be preserved and uninstall will stop.</value></data>
+  <data name="LoaderConfirmInstall" xml:space="preserve"><value>Confirm install</value></data>
+  <data name="LoaderConfirmUninstall" xml:space="preserve"><value>Confirm uninstall</value></data>
+  <data name="LoaderCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="LoaderOperationFailed" xml:space="preserve"><value>The loader operation failed unexpectedly. Check loader status before retrying.</value></data>
+  <data name="UpdatesSection" xml:space="preserve"><value>UPDATES</value></data>
+  <data name="UpdatesEmptyTitle" xml:space="preserve"><value>Nothing to update</value></data>
+  <data name="UpdatesEmptyDescription" xml:space="preserve"><value>When a newer version of an installed mod is published, it will appear here.</value></data>
+  <data name="InstallationSection" xml:space="preserve"><value>INSTALLATION</value></data>
+  <data name="StatusLabel" xml:space="preserve"><value>Status</value></data>
+  <data name="LocationLabel" xml:space="preserve"><value>Location</value></data>
+  <data name="LocationUnknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="AboutGameSection" xml:space="preserve"><value>ABOUT</value></data>
+  <data name="DeveloperLabel" xml:space="preserve"><value>Developer</value></data>
+  <data name="ReleasedLabel" xml:space="preserve"><value>Released</value></data>
+  <data name="ArtworkLabel" xml:space="preserve"><value>Artwork</value></data>
+  <data name="ArtworkPlaceholderCredit" xml:space="preserve"><value>Original placeholder</value></data>
+  <data name="BrowseEmptyTitle" xml:space="preserve"><value>Mod catalog not connected</value></data>
+  <data name="BrowseSupportedGames" xml:space="preserve"><value>SUPPORTED GAMES</value></data>
+  <data name="DownloadsEmptyTitle" xml:space="preserve"><value>No downloads</value></data>
+  <data name="DownloadsVerificationNote" xml:space="preserve"><value>Every package is checked against its published size and SHA-256 checksum before it is kept. Downloading never installs anything.</value></data>
+  <data name="InstalledByGame" xml:space="preserve"><value>BY GAME</value></data>
+  <data name="SettingsDiagnostics" xml:space="preserve"><value>DIAGNOSTICS</value></data>
+  <data name="SettingsLogging" xml:space="preserve"><value>Local logging</value></data>
+  <data name="SettingsLoggingDescription" xml:space="preserve"><value>Logs are written as JSON lines to %LOCALAPPDATA%\UniversalModLauncher\logs. The seven most recent files are kept.</value></data>
+  <data name="SettingsLoggingActive" xml:space="preserve"><value>Active</value></data>
+  <data name="SettingsLoggingUnavailable" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="SettingsPrivacy" xml:space="preserve"><value>PRIVACY</value></data>
+  <data name="SettingsTelemetry" xml:space="preserve"><value>Telemetry</value></data>
+  <data name="SettingsTelemetryDescription" xml:space="preserve"><value>The launcher does not collect or send telemetry or usage data.</value></data>
+  <data name="SettingsTelemetryOff" xml:space="preserve"><value>Off</value></data>
+  <data name="SettingsGameFiles" xml:space="preserve"><value>Game files</value></data>
+  <data name="SettingsGameFilesDescription" xml:space="preserve"><value>Steam metadata is read-only; paths and launch options are stored by the launcher. Mod actions change only declared, launcher-owned game files; originals they replace are backed up and restored on uninstall. Games start only when you choose Launch Game.</value></data>
+  <data name="SettingsGameFilesValue" xml:space="preserve"><value>Owned files only</value></data>
+  <data name="SettingsPreferences" xml:space="preserve"><value>PREFERENCES</value></data>
+  <data name="SettingsPreferencesTitle" xml:space="preserve"><value>Launcher preferences</value></data>
+  <data name="SettingsPreferencesValue" xml:space="preserve"><value>Not available yet</value></data>
+  <data name="SettingsAbout" xml:space="preserve"><value>ABOUT</value></data>
+  <data name="SettingsBuild" xml:space="preserve"><value>Phase 5 game launching</value></data>
+  <data name="SettingsArtwork" xml:space="preserve"><value>Artwork</value></data>
+  <data name="SettingsArtworkDescription" xml:space="preserve"><value>Game artwork is original placeholder art made for the launcher. It contains no official art, logos or characters.</value></data>
+  <data name="BrowseLoadingTitle" xml:space="preserve"><value>Loading the mod catalog</value></data>
+  <data name="BrowseLoadingDescription" xml:space="preserve"><value>Retrieving the list of published mods.</value></data>
+  <data name="BrowseFailedTitle" xml:space="preserve"><value>The mod catalog could not be loaded</value></data>
+  <data name="BrowseTryAgain" xml:space="preserve"><value>Try again</value></data>
+  <data name="BrowseRefresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="BrowseRefreshName" xml:space="preserve"><value>Refresh the mod catalog</value></data>
+  <data name="BrowseCachedTitle" xml:space="preserve"><value>Showing a saved copy of the catalog</value></data>
+  <data name="BrowseCachedMessage" xml:space="preserve"><value>{0} This list was retrieved {1}.</value></data>
+  <data name="BrowseAvailableMods" xml:space="preserve"><value>AVAILABLE MODS</value></data>
+  <data name="BrowseCatalogEmptyTitle" xml:space="preserve"><value>No mods published yet</value></data>
+  <data name="BrowseCatalogEmptyDescription" xml:space="preserve"><value>The catalog does not list any mods. Published mods will appear here.</value></data>
+  <data name="BrowseFixtureTitle" xml:space="preserve"><value>Development test catalog</value></data>
+  <data name="BrowseFixtureMessage" xml:space="preserve"><value>These entries come from local test fixtures, not from a published catalog. Some are intentionally broken to exercise error handling.</value></data>
+  <data name="BrowseUnsignedTitle" xml:space="preserve"><value>This catalog is not signed</value></data>
+  <data name="BrowseUnsignedMessage" xml:space="preserve"><value>Packages are verified against the checksums this catalog publishes, but the catalog itself is not signed. Mods can be downloaded, but not installed.</value></data>
+  <data name="ModVersion" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="ModNoRelease" xml:space="preserve"><value>No release yet</value></data>
+  <data name="ModDownload" xml:space="preserve"><value>Download</value></data>
+  <data name="ModRetryDownload" xml:space="preserve"><value>Retry download</value></data>
+  <data name="ModDownloadName" xml:space="preserve"><value>Download {0}</value></data>
+  <data name="ModDownloadHelp" xml:space="preserve"><value>Downloads the package and verifies its size and checksum. Nothing is installed.</value></data>
+  <data name="ModDownloadActiveHelp" xml:space="preserve"><value>This package is downloading. Follow its progress on the Downloads page.</value></data>
+  <data name="ModDownloadedHelp" xml:space="preserve"><value>This package was downloaded and verified. It is listed on the Downloads page.</value></data>
+  <data name="CompatibilityVerified" xml:space="preserve"><value>Verified compatible</value></data>
+  <data name="CompatibilityIncompatible" xml:space="preserve"><value>Not compatible</value></data>
+  <data name="CompatibilityUnknown" xml:space="preserve"><value>Compatibility unknown</value></data>
+  <data name="MetadataSeparator" xml:space="preserve"><value> · </value></data>
+  <data name="DownloadQueued" xml:space="preserve"><value>Queued</value></data>
+  <data name="DownloadDownloading" xml:space="preserve"><value>Downloading</value></data>
+  <data name="DownloadVerifying" xml:space="preserve"><value>Verifying</value></data>
+  <data name="DownloadCompleted" xml:space="preserve"><value>Downloaded</value></data>
+  <data name="DownloadFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="DownloadCancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="DownloadCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="DownloadCancelName" xml:space="preserve"><value>Cancel downloading {0}</value></data>
+  <data name="DownloadRetry" xml:space="preserve"><value>Retry</value></data>
+  <data name="DownloadRetryName" xml:space="preserve"><value>Retry downloading {0}</value></data>
+  <data name="DownloadRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="DownloadRemoveName" xml:space="preserve"><value>Remove {0} from the list</value></data>
+  <data name="DownloadRemoveHelp" xml:space="preserve"><value>Removes this entry from the list. A downloaded package stays in the launcher download cache.</value></data>
+  <data name="DownloadProgress" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="DownloadFailedNetwork" xml:space="preserve"><value>The download server could not be reached. Check your connection and try again.</value></data>
+  <data name="DownloadFailedTimeout" xml:space="preserve"><value>The download timed out. Try again later.</value></data>
+  <data name="DownloadFailedHttpStatus" xml:space="preserve"><value>The server did not provide the package. It may have been moved or removed.</value></data>
+  <data name="DownloadFailedRateLimited" xml:space="preserve"><value>The server is limiting requests. Wait a moment and try again.</value></data>
+  <data name="DownloadFailedRedirectRejected" xml:space="preserve"><value>The download was stopped because the server redirected it to an address that is not allowed.</value></data>
+  <data name="DownloadFailedSizeMismatch" xml:space="preserve"><value>The package size does not match the catalog, so it was discarded.</value></data>
+  <data name="DownloadFailedTooLarge" xml:space="preserve"><value>The package is larger than allowed, so it was discarded.</value></data>
+  <data name="DownloadFailedHashMismatch" xml:space="preserve"><value>The package checksum does not match the catalog, so it was discarded.</value></data>
+  <data name="DownloadFailedInvalidPackage" xml:space="preserve"><value>The package is not a valid mod package, so it was discarded.</value></data>
+  <data name="DownloadFailedStorage" xml:space="preserve"><value>The package could not be saved. Check disk space and folder permissions.</value></data>
+  <data name="DownloadFailedUnexpected" xml:space="preserve"><value>The download failed unexpectedly. Details were written to the log.</value></data>
+  <data name="SizeBytes" xml:space="preserve"><value>{0} B</value></data>
+  <data name="SizeKilobytes" xml:space="preserve"><value>{0:0.#} KB</value></data>
+  <data name="SizeMegabytes" xml:space="preserve"><value>{0:0.#} MB</value></data>
+  <data name="SizeGigabytes" xml:space="preserve"><value>{0:0.##} GB</value></data>
+  <data name="CatalogFailedNetwork" xml:space="preserve"><value>The catalog server could not be reached. Check your connection and try again.</value></data>
+  <data name="CatalogFailedTimeout" xml:space="preserve"><value>The catalog server did not respond in time.</value></data>
+  <data name="CatalogFailedHttpStatus" xml:space="preserve"><value>The catalog server returned an error.</value></data>
+  <data name="CatalogFailedRateLimited" xml:space="preserve"><value>The catalog server is limiting requests. Wait a moment and try again.</value></data>
+  <data name="CatalogFailedRedirectRejected" xml:space="preserve"><value>The catalog server redirected to an address that is not allowed.</value></data>
+  <data name="CatalogFailedTooLarge" xml:space="preserve"><value>The catalog is larger than allowed.</value></data>
+  <data name="CatalogFailedInvalidDocument" xml:space="preserve"><value>The catalog is not valid.</value></data>
+  <data name="CatalogFailedRollback" xml:space="preserve"><value>The catalog is older than one already received, so it was rejected.</value></data>
+  <data name="CatalogFailedSignatureInvalid" xml:space="preserve"><value>The catalog's signature could not be verified, so it was rejected.</value></data>
+  <data name="CatalogFailedSignatureRequired" xml:space="preserve"><value>This catalog was signed before, but the new version is not, so it was rejected.</value></data>
+  <data name="CatalogFailedStorage" xml:space="preserve"><value>Cryostation could not read or save its catalog records on this computer, so the catalog was not updated. If another Cryostation window is open, close it and try again. If this keeps happening, a record file may be damaged: close Cryostation and move the catalog\signed-revisions folder out of its data folder, keeping it as a backup. Until Cryostation loads a current catalog again, this lets it accept older catalogs, so do it only while you are online and open Cryostation right after. Details were written to the log.</value></data>
+  <data name="CatalogFailedUnexpected" xml:space="preserve"><value>The catalog could not be loaded because of an unexpected error. Details were written to the log.</value></data>
+  <data name="ModBlockedTitle" xml:space="preserve"><value>Download unavailable</value></data>
+  <data name="ModBlockedUnchecked" xml:space="preserve"><value>This mod's requirements could not be checked, so it cannot be downloaded.</value></data>
+  <data name="ModBlockedRequiredMissing" xml:space="preserve"><value>Requires {0}, which was not found on this PC.</value></data>
+  <data name="ModBlockedRequiredUnverifiable" xml:space="preserve"><value>Requires {0}, which could not be checked on this PC.</value></data>
+  <data name="ModBlockedGameNotSupported" xml:space="preserve"><value>This mod does not support {0}.</value></data>
+  <data name="ModBlockedIncompatible" xml:space="preserve"><value>This release is marked as not compatible with {0}.</value></data>
+  <data name="ModBlockedDependencyMissing" xml:space="preserve"><value>Needs {0}, which is not in the catalog.</value></data>
+  <data name="ModBlockedDependencyUnsupported" xml:space="preserve"><value>Needs {0}, which does not support this game.</value></data>
+  <data name="ModBlockedDependencyNoRelease" xml:space="preserve"><value>No release of {0} matches {1}.</value></data>
+  <data name="ModBlockedDependencyConflict" xml:space="preserve"><value>Conflicting versions of {0}: {1} was chosen, but {2} needs {3}.</value></data>
+  <data name="ModBlockedDependencyCycle" xml:space="preserve"><value>{0} is part of a dependency cycle.</value></data>
+  <data name="ModBlockedDependencyLimit" xml:space="preserve"><value>This mod has too many dependencies to check.</value></data>
+  <data name="ModAnyVersion" xml:space="preserve"><value>Any version</value></data>
+  <data name="RequiredGameFound" xml:space="preserve"><value>Found</value></data>
+  <data name="RequiredGameNotFound" xml:space="preserve"><value>Not found</value></data>
+  <data name="RequiredGameCannotBeChecked" xml:space="preserve"><value>Cannot be checked</value></data>
+  <data name="ModUpdateAvailable" xml:space="preserve"><value>Update available</value></data>
+  <data name="ModUpToDate" xml:space="preserve"><value>Up to date</value></data>
+  <data name="ModNewerThanCatalog" xml:space="preserve"><value>Newer than catalog</value></data>
+  <data name="ModUpdateUnknown" xml:space="preserve"><value>Update status unknown</value></data>
+  <data name="DependencyIncluded" xml:space="preserve"><value>Included</value></data>
+  <data name="DependencyNotInstalled" xml:space="preserve"><value>Not installed</value></data>
+  <data name="DependencyInstalled" xml:space="preserve"><value>Installed</value></data>
+  <data name="DependencyUpdateRequired" xml:space="preserve"><value>Update required</value></data>
+  <data name="ModVersionChange" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="ModDetails" xml:space="preserve"><value>Details</value></data>
+  <data name="ModDetailsName" xml:space="preserve"><value>Show details for {0}</value></data>
+  <data name="ModInstalledVersion" xml:space="preserve"><value>Installed {0}</value></data>
+  <data name="UpdatesChecking" xml:space="preserve"><value>Checking updates</value></data>
+  <data name="UpdatesUnknown" xml:space="preserve"><value>Updates unknown</value></data>
+  <data name="GameUpdatesChecking" xml:space="preserve"><value>Checking for updates…</value></data>
+  <data name="GameUpdatesUnavailable" xml:space="preserve"><value>Update status is unavailable because the mod catalog is not loaded.</value></data>
+  <data name="GameUpdatesNone" xml:space="preserve"><value>No updates are available.</value></data>
+  <data name="CheckForUpdatesHelp" xml:space="preserve"><value>Checks the mod catalog for newer versions of the mods installed for {0}.</value></data>
+  <data name="CheckForUpdatesNeedsCatalog" xml:space="preserve"><value>The mod catalog is not available or is still loading.</value></data>
+  <data name="InstalledPrerequisiteTitle" xml:space="preserve"><value>Required game not available</value></data>
+  <data name="InstalledPrerequisiteMissing" xml:space="preserve"><value>{0} requires {1}, which was not found on this PC. Launching is not blocked, but the mod may not work.</value></data>
+  <data name="InstalledPrerequisiteUnverifiable" xml:space="preserve"><value>{0} requires {1}, which could not be checked on this PC. Launching is not blocked, but the mod may not work.</value></data>
+  <data name="DevelopmentPreviewTitle" xml:space="preserve"><value>Development preview</value></data>
+  <data name="DevelopmentPreviewMessage" xml:space="preserve"><value>The installed mods and update status shown here come from a local test file, not from mods installed by the launcher.</value></data>
+  <data name="SingleProfileNote" xml:space="preserve"><value>Each game has one active set of installed mods. Where a game supports named profiles, save and switch sets on its page.</value></data>
+  <data name="BackToName" xml:space="preserve"><value>Back to {0}</value></data>
+  <data name="ModSectionAbout" xml:space="preserve"><value>ABOUT</value></data>
+  <data name="ModSectionRequirements" xml:space="preserve"><value>REQUIRED GAMES</value></data>
+  <data name="ModSectionDependencies" xml:space="preserve"><value>DEPENDENCIES</value></data>
+  <data name="ModSectionCompatibility" xml:space="preserve"><value>COMPATIBILITY</value></data>
+  <data name="ModSectionReleases" xml:space="preserve"><value>RELEASE HISTORY</value></data>
+  <data name="ModNoRequiredGames" xml:space="preserve"><value>This mod does not require any other game.</value></data>
+  <data name="ModNoDependencies" xml:space="preserve"><value>This mod has no dependencies.</value></data>
+  <data name="DependencyBundledDetail" xml:space="preserve"><value>Included in this mod's package</value></data>
+  <data name="DependencyUses" xml:space="preserve"><value>Uses {0}</value></data>
+  <data name="DependencyRequiredBy" xml:space="preserve"><value>Needed by {0}</value></data>
+  <data name="DependencyUnresolved" xml:space="preserve"><value>Unresolved</value></data>
+  <data name="ModGameVersion" xml:space="preserve"><value>Game version {0}</value></data>
+  <data name="ModGameVersionUnchecked" xml:space="preserve"><value>The launcher cannot read the installed game version, so this range is not checked.</value></data>
+  <data name="ModInstalledBadge" xml:space="preserve"><value>Installed</value></data>
+  <data name="ModLatestBadge" xml:space="preserve"><value>Latest</value></data>
+  <data name="ModPrereleaseBadge" xml:space="preserve"><value>Pre-release</value></data>
+  <data name="ModReleasePublished" xml:space="preserve"><value>Published {0}</value></data>
+  <data name="ModChangelogNone" xml:space="preserve"><value>No changelog was published.</value></data>
+  <data name="ModOlderReleasesOne" xml:space="preserve"><value>1 older release is not shown.</value></data>
+  <data name="ModOlderReleasesMany" xml:space="preserve"><value>{0} older releases are not shown.</value></data>
+  <data name="ModDownloadOnlyNote" xml:space="preserve"><value>Downloads stay in launcher-owned storage. Installation is a separate, confirmed action and is available only for signed releases.</value></data>
+  <data name="ModInstall" xml:space="preserve"><value>Install</value></data>
+  <data name="ModUpdate" xml:space="preserve"><value>Update</value></data>
+  <data name="ModConfirmInstall" xml:space="preserve"><value>Confirm install</value></data>
+  <data name="ModConfirmUpdate" xml:space="preserve"><value>Confirm update</value></data>
+  <data name="ModCancelInstall" xml:space="preserve"><value>Cancel</value></data>
+  <data name="ModInstallTarget" xml:space="preserve"><value>Target game: {0}</value></data>
+  <data name="ModInstallHelp" xml:space="preserve"><value>Only the files a signed release declares are installed. Existing and unowned files are not adopted.</value></data>
+  <data name="InstallationCheckOutdated" xml:space="preserve"><value>The release, the download or the game folder changed after the check, so nothing was installed. Choose Install again to check it once more.</value></data>
+  <data name="InstallationChecking" xml:space="preserve"><value>Checking the package and the game folder before you confirm…</value></data>
+  <data name="PreloaderPatcherNoticeTitle" xml:space="preserve"><value>Preloader patcher</value></data>
+  <data name="PreloaderPatcherNotice" xml:space="preserve"><value>This mod includes a preloader patcher. BepInEx runs it before the game's code loads, and it changes that code in memory each time the game starts. Game files on disk are not changed. Uninstalling the mod removes it.</value></data>
+  <data name="PreloaderPatcherUnmanagedOne" xml:space="preserve"><value>BepInEx\patchers also contains {0} file that Cryostation does not manage. It runs as well and may conflict with this mod.</value></data>
+  <data name="PreloaderPatcherUnmanagedMany" xml:space="preserve"><value>BepInEx\patchers also contains {0} files that Cryostation does not manage. They run as well and may conflict with this mod.</value></data>
+  <data name="PreloaderPatcherPath" xml:space="preserve"><value>Preloader patcher: {0}</value></data>
+  <data name="PathRootPreloaderPatcher" xml:space="preserve"><value>Preloader patcher:</value></data>
+  <data name="PathRootPlugin" xml:space="preserve"><value>Plugin:</value></data>
+  <data name="InstallationUnmanagedPatcherReminderOne" xml:space="preserve"><value>BepInEx\patchers still contains {0} file that Cryostation does not manage. It runs together with this mod.</value></data>
+  <data name="InstallationUnmanagedPatcherReminderMany" xml:space="preserve"><value>BepInEx\patchers still contains {0} files that Cryostation does not manage. They run together with this mod.</value></data>
+  <data name="ConflictUnmanagedPatcherFolder" xml:space="preserve"><value>BepInEx\patchers already has a folder for this mod that Cryostation did not create. Remove the earlier copy of the mod first.</value></data>
+  <data name="ConflictDuplicatePatcherElsewhere" xml:space="preserve"><value>BepInEx\patchers already contains a file with the same name as this mod's preloader patcher, and BepInEx would load both. Give the other copy an extension that does not start with "dll" (for example .old), or move it out of BepInEx\patchers.</value></data>
+  <data name="ConflictKindUnmanagedFile" xml:space="preserve"><value>Not Cryostation's</value></data>
+  <data name="ConflictKindOwnedByOtherMod" xml:space="preserve"><value>Another mod's file</value></data>
+  <data name="ConflictKindModifiedOwnedFile" xml:space="preserve"><value>Changed</value></data>
+  <data name="ConflictKindMissingOwnedFile" xml:space="preserve"><value>Missing</value></data>
+  <data name="ConflictKindReparsePoint" xml:space="preserve"><value>Link</value></data>
+  <data name="ConflictKindUnexpectedDirectory" xml:space="preserve"><value>Unexpected folder</value></data>
+  <data name="ConflictKindUnexpectedFile" xml:space="preserve"><value>Unexpected file</value></data>
+  <data name="ConflictKindHardLinkedFile" xml:space="preserve"><value>Hard-linked</value></data>
+  <data name="ConflictKindInUse" xml:space="preserve"><value>In use</value></data>
+  <data name="ConflictKindDuplicateDestinationInBatch" xml:space="preserve"><value>Placed twice</value></data>
+  <data name="ConflictKindPathKindChangeInBatch" xml:space="preserve"><value>File and folder swap</value></data>
+  <data name="ConflictKindUnmanagedPatcherFolder" xml:space="preserve"><value>Folder not Cryostation's</value></data>
+  <data name="ConflictKindDuplicatePatcherElsewhere" xml:space="preserve"><value>Same name elsewhere</value></data>
+  <data name="InstallationConflictsMoreOne" xml:space="preserve"><value>and {0} more</value></data>
+  <data name="InstallationConflictsMoreMany" xml:space="preserve"><value>and {0} more</value></data>
+  <data name="ModUninstall" xml:space="preserve"><value>Uninstall</value></data>
+  <data name="ModConfirmUninstall" xml:space="preserve"><value>Confirm uninstall</value></data>
+  <data name="ModUninstallConfirmation" xml:space="preserve"><value>Cryostation removes only unchanged files recorded as its own and leaves modified, shared, or unowned files untouched.</value></data>
+  <data name="ModUninstallHelp" xml:space="preserve"><value>Uninstall removes only unchanged files recorded as owned by Cryostation. Changed or unowned files are left untouched.</value></data>
+  <data name="SettingsCrashReports" xml:space="preserve"><value>Local crash reports</value></data>
+  <data name="SettingsCrashReportsLocal" xml:space="preserve"><value>Local only</value></data>
+  <data name="SettingsCrashReportsNotConfigured" xml:space="preserve"><value>Not configured</value></data>
+  <data name="SettingsCrashReportsDescription" xml:space="preserve"><value>Path-free diagnostics stay on this device. Nothing is sent. Review reports in %LOCALAPPDATA%\UniversalModLauncher\crashes and share one only if you choose.</value></data>
+  <data name="SettingsCrashReportsUnavailable" xml:space="preserve"><value>Report storage is unavailable or a report could not be saved this session. Check free space and folder permissions, or remove old reports from %LOCALAPPDATA%\UniversalModLauncher\crashes if its 20-file limit is reached. Nothing is sent.</value></data>
+  <data name="CrashReportSaved" xml:space="preserve"><value>Cryostation encountered an unexpected error and must close. A path-free report was saved in %LOCALAPPDATA%\UniversalModLauncher\crashes. Nothing was sent. You may review and share the report yourself.</value></data>
+  <data name="CrashReportFailed" xml:space="preserve"><value>Cryostation encountered an unexpected error and must close. A crash report could not be saved. Check free space, folder permissions and the 20-file limit in %LOCALAPPDATA%\UniversalModLauncher\crashes. Nothing was sent.</value></data>
+  <data name="CrashReportWarning" xml:space="preserve"><value>Local crash-report storage is unavailable or a report could not be saved. See Settings for details. Nothing is sent.</value></data>
+  <data name="InstalledRestoreSection" xml:space="preserve"><value>RESTORE ORIGINAL GAMES</value></data>
+  <data name="RemoveAllTitle" xml:space="preserve"><value>Remove all mods</value></data>
+  <data name="RemoveAllDescription" xml:space="preserve"><value>Uninstalls every mod and BepInEx loader that Cryostation installed, game by game, and puts back the original files it replaced. Files it does not own stay untouched.</value></data>
+  <data name="RemoveAllButton" xml:space="preserve"><value>Remove all mods</value></data>
+  <data name="RemoveAllChecking" xml:space="preserve"><value>Checking…</value></data>
+  <data name="RemoveAllRunning" xml:space="preserve"><value>Removing…</value></data>
+  <data name="RemoveAllConfirmTitle" xml:space="preserve"><value>Remove everything Cryostation installed in {0}?</value></data>
+  <data name="RemoveAllConfirmMessage" xml:space="preserve"><value>The items below are uninstalled one after another, and the run stops at the first problem. Only unchanged files recorded as Cryostation's own are removed. To get a mod back, install it again from a signed catalog.</value></data>
+  <data name="RemoveAllConfirmButton" xml:space="preserve"><value>Remove all</value></data>
+  <data name="RemoveAllCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="RemoveAllGameModsAndLoader" xml:space="preserve"><value>{0} and the BepInEx loader</value></data>
+  <data name="RemoveAllGameLoaderOnly" xml:space="preserve"><value>BepInEx loader</value></data>
+  <data name="RemoveAllGameNeedsRecovery" xml:space="preserve"><value>{0}; an interrupted operation is recorded, and the BepInEx loader may be removed</value></data>
+  <data name="RemoveAllGameLoaderUnknown" xml:space="preserve"><value>{0}; the BepInEx loader state could not be read, and the run stops here if it stays unreadable</value></data>
+  <data name="RemoveAllBlocksActions" xml:space="preserve"><value>Unavailable while Remove all mods is running.</value></data>
+  <data name="RemoveAllBlockedByGameOperation" xml:space="preserve"><value>Unavailable while a mod or a loader is being installed or removed.</value></data>
+  <data name="RemoveAllProgressMod" xml:space="preserve"><value>Removing {0} from {1} (step {2} of {3})</value></data>
+  <data name="RemoveAllProgressLoader" xml:space="preserve"><value>Removing the BepInEx loader from {0} (step {1} of {2})</value></data>
+  <data name="RemoveAllStop" xml:space="preserve"><value>Stop after this step</value></data>
+  <data name="RemoveAllStopping" xml:space="preserve"><value>Stopping…</value></data>
+  <data name="RemoveAllRemovedCounts" xml:space="preserve"><value>{0} and {1}</value></data>
+  <data name="LoaderCountZero" xml:space="preserve"><value>no loader</value></data>
+  <data name="LoaderCountOne" xml:space="preserve"><value>1 loader</value></data>
+  <data name="LoaderCountMany" xml:space="preserve"><value>{0} loaders</value></data>
+  <data name="RemoveAllCompletedTitle" xml:space="preserve"><value>All mods removed</value></data>
+  <data name="RemoveAllCompletedMessage" xml:space="preserve"><value>Removed: {0}. The original files Cryostation had replaced are back in place, and files it does not own were left untouched.</value></data>
+  <data name="RemoveAllNothingTitle" xml:space="preserve"><value>Nothing to remove</value></data>
+  <data name="RemoveAllNothingMessage" xml:space="preserve"><value>Cryostation has no mod or loader installed in any registered game.</value></data>
+  <data name="RemoveAllCancelledTitle" xml:space="preserve"><value>Stopped before finishing</value></data>
+  <data name="RemoveAllCancelledMessage" xml:space="preserve"><value>Removed: {0}. Everything listed below is still installed.</value></data>
+  <data name="RemoveAllCancelledUnknownMessage" xml:space="preserve"><value>Removed: {0}. The installation records could not be read afterwards. Open each game to check what is still installed.</value></data>
+  <data name="RemoveAllChangedTitle" xml:space="preserve"><value>The installed mods changed</value></data>
+  <data name="RemoveAllChangedMessage" xml:space="preserve"><value>The installed mods, a loader or a game folder no longer match the list you confirmed, so nothing was removed. Review the current list and confirm again.</value></data>
+  <data name="RemoveAllChangedDuringRunMessage" xml:space="preserve"><value>Removed: {0}. Then the installed mods or a loader no longer matched the list you confirmed, so the run stopped and removed nothing else. Everything listed below is still installed.</value></data>
+  <data name="RemoveAllChangedDuringRunUnknownMessage" xml:space="preserve"><value>Removed: {0}. Then the installed mods or a loader no longer matched the list you confirmed, so the run stopped and removed nothing else. The installation records could not be read afterwards. Open each game to check what is still installed.</value></data>
+  <data name="RemoveAllUnavailableTitle" xml:space="preserve"><value>Installation records unavailable</value></data>
+  <data name="RemoveAllFailedTitle" xml:space="preserve"><value>Stopped at {0}</value></data>
+  <data name="RemoveAllFailedMod" xml:space="preserve"><value>{0} could not be uninstalled: {1}</value></data>
+  <data name="RemoveAllFailedLoader" xml:space="preserve"><value>The BepInEx loader could not be removed: {0}</value></data>
+  <data name="RemoveAllFailedMessage" xml:space="preserve"><value>{0} Removed before that: {1}. Nothing was forced and nothing after it was changed; everything listed below is still installed.</value></data>
+  <data name="RemoveAllFailedUnknownMessage" xml:space="preserve"><value>{0} Removed before that: {1}. Nothing was forced and nothing after it was changed. The installation records could not be read afterwards. Open each game to check what is still installed.</value></data>
+  <data name="RemoveAllFailedGenericTitle" xml:space="preserve"><value>Remove all mods failed</value></data>
+  <data name="RemoveAllFailedGenericMessage" xml:space="preserve"><value>The run failed unexpectedly. Removed before that: {0}. Open each game to check what is still installed.</value></data>
+  <data name="RemoveAllRemainingHeading" xml:space="preserve"><value>STILL INSTALLED</value></data>
+  <data name="SettingsExportDiagnostics" xml:space="preserve"><value>Export diagnostics</value></data>
+  <data name="SettingsExportDiagnosticsDescription" xml:space="preserve"><value>Saves one zip file where you choose, with the launcher's logs, crash reports, version details and installed mod list. The paths, user name and PC name it recognises are replaced with placeholders; this is best effort, so review the file before sharing. Nothing is sent.</value></data>
+  <data name="SettingsExportButton" xml:space="preserve"><value>Export…</value></data>
+  <data name="SettingsExportBusy" xml:space="preserve"><value>Exporting…</value></data>
+  <data name="SettingsExportUnavailable" xml:space="preserve"><value>Diagnostics export is not available in this launcher session.</value></data>
+  <data name="SettingsExportSucceededTitle" xml:space="preserve"><value>Diagnostics saved</value></data>
+  <data name="SettingsExportSucceeded" xml:space="preserve"><value>{0} contains {1}. Review it before you share it; nothing was sent.</value></data>
+  <data name="SettingsExportSucceededOmitted" xml:space="preserve"><value>{0} contains {1}; {2} left out and listed in its manifest. Review it before you share it; nothing was sent.</value></data>
+  <data name="DiagnosticsFileCountZero" xml:space="preserve"><value>no log or crash-report files</value></data>
+  <data name="DiagnosticsFileCountOne" xml:space="preserve"><value>1 log or crash-report file</value></data>
+  <data name="DiagnosticsFileCountMany" xml:space="preserve"><value>{0} log and crash-report files</value></data>
+  <data name="DiagnosticsOmittedCountOne" xml:space="preserve"><value>1 file was</value></data>
+  <data name="DiagnosticsOmittedCountMany" xml:space="preserve"><value>{0} files were</value></data>
+  <data name="SettingsExportFailedTitle" xml:space="preserve"><value>Diagnostics not saved</value></data>
+  <data name="SettingsExportExists" xml:space="preserve"><value>The chosen file already exists and was not replaced.</value></data>
+  <data name="SettingsExportDestinationUnavailable" xml:space="preserve"><value>That location cannot be used. Choose a file in an existing folder outside Cryostation's own data folder.</value></data>
+  <data name="SettingsExportFailed" xml:space="preserve"><value>The file could not be written. No partial file was left behind.</value></data>
+  <data name="SettingsExportPickerFailed" xml:space="preserve"><value>The save dialog could not be opened.</value></data>
+  <data name="SettingsExportPickerNoLocalPath" xml:space="preserve"><value>The chosen location is not a local file path.</value></data>
+  <data name="SettingsExportPickerUnavailable" xml:space="preserve"><value>The save dialog is unavailable in this window.</value></data>
+  <data name="SelectDiagnosticsFileTitle" xml:space="preserve"><value>Save diagnostics bundle</value></data>
+  <data name="DiagnosticsZipFileType" xml:space="preserve"><value>ZIP archive</value></data>
+  <data name="ModVerifyFiles" xml:space="preserve"><value>Verify files</value></data>
+  <data name="ModVerifyFilesName" xml:space="preserve"><value>Verify the files of {0}</value></data>
+  <data name="ModVerifyFilesHelp" xml:space="preserve"><value>Compares this mod's files in the game folder with what Cryostation installed. Nothing is changed.</value></data>
+  <data name="LoaderVerifyFilesName" xml:space="preserve"><value>Verify the loader files</value></data>
+  <data name="LoaderVerifyFilesHelp" xml:space="preserve"><value>Compares the loader's files in the game folder with what Cryostation installed. Nothing is changed.</value></data>
+  <data name="VerifyUnavailable" xml:space="preserve"><value>Verifying files is unavailable in this launcher session.</value></data>
+  <data name="VerifyBusyHelp" xml:space="preserve"><value>Wait until the current operation has finished.</value></data>
+  <data name="VerifyChecking" xml:space="preserve"><value>Checking files…</value></data>
+  <data name="IntegrityHeading" xml:space="preserve"><value>FILE CHECK</value></data>
+  <data name="IntegrityClose" xml:space="preserve"><value>Close</value></data>
+  <data name="IntegrityCloseName" xml:space="preserve"><value>Close the file check</value></data>
+  <data name="RepairBlocksActions" xml:space="preserve"><value>Unavailable while a mod is being repaired.</value></data>
+  <data name="RepairBlockedByGameOperation" xml:space="preserve"><value>Unavailable while a mod or a loader is being installed, removed or verified.</value></data>
+  <data name="VerifyIntactTitle" xml:space="preserve"><value>All files are intact</value></data>
+  <data name="VerifyIntactMessage" xml:space="preserve"><value>Checked {0}. Everything matches what Cryostation installed.</value></data>
+  <data name="VerifyIntactFoldersMessage" xml:space="preserve"><value>Checked {0} and {1}. Everything matches what Cryostation installed.</value></data>
+  <data name="VerifyIntactLoaderMessage" xml:space="preserve"><value>Checked {0} and {1}. Everything matches what Cryostation installed.</value></data>
+  <data name="VerifyFileCountOne" xml:space="preserve"><value>{0} file</value></data>
+  <data name="VerifyFileCountMany" xml:space="preserve"><value>{0} files</value></data>
+  <data name="VerifyFolderCountOne" xml:space="preserve"><value>{0} created folder</value></data>
+  <data name="VerifyFolderCountMany" xml:space="preserve"><value>{0} created folders</value></data>
+  <data name="VerifyBackupCountOne" xml:space="preserve"><value>{0} saved original game file</value></data>
+  <data name="VerifyBackupCountMany" xml:space="preserve"><value>{0} saved original game files</value></data>
+  <data name="VerifyDamagedTitle" xml:space="preserve"><value>Some files differ from what Cryostation installed</value></data>
+  <data name="VerifyDamagedMessage" xml:space="preserve"><value>{0} of {1} recorded items are not intact. The check changed nothing.</value></data>
+  <data name="VerifyNothingTitle" xml:space="preserve"><value>Nothing to verify</value></data>
+  <data name="VerifyNotInstalledMessage" xml:space="preserve"><value>Cryostation has no record of this mod for this game folder.</value></data>
+  <data name="VerifyLoaderNotManagedMessage" xml:space="preserve"><value>Cryostation did not install this loader, so it has no record to compare with.</value></data>
+  <data name="VerifyBusyTitle" xml:space="preserve"><value>The game is in use by another operation</value></data>
+  <data name="VerifyBusyMessage" xml:space="preserve"><value>Another installation operation is using this game. Verify again when it has finished.</value></data>
+  <data name="VerifyRecoveryTitle" xml:space="preserve"><value>An interrupted operation is recorded</value></data>
+  <data name="VerifyRecoveryAfterRepairMessage" xml:space="preserve"><value>The repair of {0} stopped during an installation step, which is still recorded. Install {0} again from its Details page: the install first completes or rolls back the recorded step. Then verify the files again. The check changed nothing.</value></data>
+  <data name="VerifyRecoveryMessage" xml:space="preserve"><value>An earlier installation was interrupted. The next install or uninstall for this game completes it or rolls it back; verify the files after that. The check changed nothing.</value></data>
+  <data name="VerifyTargetRejectedTitle" xml:space="preserve"><value>The game folder was not read</value></data>
+  <data name="VerifyTargetRejectedMessage" xml:space="preserve"><value>The folder is not the registered game folder, or it is a link or junction. Nothing was read or changed.</value></data>
+  <data name="VerifyCancelledTitle" xml:space="preserve"><value>The check was cancelled</value></data>
+  <data name="VerifyNothingChangedMessage" xml:space="preserve"><value>Nothing was changed.</value></data>
+  <data name="VerifyUnavailableTitle" xml:space="preserve"><value>The files could not be verified</value></data>
+  <data name="VerifyUnavailableMessage" xml:space="preserve"><value>The installation records or the game folder could not be read. Nothing was changed.</value></data>
+  <data name="VerifyCountIntact" xml:space="preserve"><value>Intact: {0}</value></data>
+  <data name="VerifyCountModified" xml:space="preserve"><value>Changed: {0}</value></data>
+  <data name="VerifyCountMissing" xml:space="preserve"><value>Missing: {0}</value></data>
+  <data name="VerifyCountUnexpected" xml:space="preserve"><value>Unexpected: {0}</value></data>
+  <data name="VerifyCountFoldersMissing" xml:space="preserve"><value>Folders missing: {0}</value></data>
+  <data name="VerifyCountFoldersUnexpected" xml:space="preserve"><value>Folders unexpected: {0}</value></data>
+  <data name="VerifyCountBackupsNotIntact" xml:space="preserve"><value>Saved originals not intact: {0}</value></data>
+  <data name="VerifyStateMissing" xml:space="preserve"><value>Missing</value></data>
+  <data name="VerifyStateFolderMissing" xml:space="preserve"><value>Folder missing</value></data>
+  <data name="VerifyStateChanged" xml:space="preserve"><value>Changed</value></data>
+  <data name="VerifyStateReplaced" xml:space="preserve"><value>Replaced by another file</value></data>
+  <data name="VerifyStateLink" xml:space="preserve"><value>Link, not read</value></data>
+  <data name="VerifyStateHardLinked" xml:space="preserve"><value>Has a second hard link</value></data>
+  <data name="VerifyStateInUse" xml:space="preserve"><value>In use</value></data>
+  <data name="VerifyStateFolderReplaced" xml:space="preserve"><value>Another folder</value></data>
+  <data name="VerifyStateFileInPlaceOfFolder" xml:space="preserve"><value>A file, not a folder</value></data>
+  <data name="VerifyStateFolderInPlaceOfFile" xml:space="preserve"><value>A folder, not a file</value></data>
+  <data name="VerifyStateUnreadable" xml:space="preserve"><value>Not readable</value></data>
+  <data name="VerifyStateSavedOriginal" xml:space="preserve"><value>Saved original: {0}</value></data>
+  <data name="VerifyMoreFindingsOne" xml:space="preserve"><value>and {0} more</value></data>
+  <data name="VerifyMoreFindingsMany" xml:space="preserve"><value>and {0} more</value></data>
+  <data name="ModRepair" xml:space="preserve"><value>Repair</value></data>
+  <data name="ModRepairName" xml:space="preserve"><value>Repair {0}</value></data>
+  <data name="ModRepairConfirm" xml:space="preserve"><value>Repair now</value></data>
+  <data name="ModRepairCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="RepairHelp" xml:space="preserve"><value>Repair installs the same version again from the signed catalog, as one change that either completes or is undone. It puts missing files back and never overwrites a file you changed.</value></data>
+  <data name="RepairNotCheckedHelp" xml:space="preserve"><value>Verify the files again to see whether a repair is possible.</value></data>
+  <data name="RepairConfirmation" xml:space="preserve"><value>Repair installs {0} {1} in {2} again from the signed catalog, with the same checks as a normal installation, as one change: it either completes or is undone. Missing files are put back. A file you changed is never overwritten: if one is found, the repair stops before anything is changed. If anything fails, every step is undone and the mod stays installed as it is now.</value></data>
+  <data name="RepairConfirmationDownload" xml:space="preserve"><value>The package of this version is downloaded and verified first.</value></data>
+  <data name="RepairStepChecking" xml:space="preserve"><value>Checking the files and the signed catalog…</value></data>
+  <data name="RepairStepFetching" xml:space="preserve"><value>Getting the verified package of this version…</value></data>
+  <data name="RepairStepVerifying" xml:space="preserve"><value>Verifying the files…</value></data>
+  <data name="RepairDoneTitle" xml:space="preserve"><value>The mod was repaired</value></data>
+  <data name="RepairDoneMessage" xml:space="preserve"><value>{0} {1} was installed again as one change. Every file is intact.</value></data>
+  <data name="RepairDoneWithFindingsTitle" xml:space="preserve"><value>Installed again, but not everything is intact</value></data>
+  <data name="RepairDoneWithFindingsMessage" xml:space="preserve"><value>The mod was installed again, but the check still reports differences. See the list below.</value></data>
+  <data name="RepairNotStartedTitle" xml:space="preserve"><value>The repair did not start</value></data>
+  <data name="RepairNothingChanged" xml:space="preserve"><value>{0} Nothing was changed.</value></data>
+  <data name="RepairPackageUnavailable" xml:space="preserve"><value>The verified package of version {0} could not be obtained. Nothing was changed. Check the Downloads page and try again.</value></data>
+  <data name="RepairCancelledTitle" xml:space="preserve"><value>The repair was cancelled</value></data>
+  <data name="RepairCancelledMessage" xml:space="preserve"><value>It stopped before any file of the game was changed.</value></data>
+  <data name="RepairBlockedTitle" xml:space="preserve"><value>The repair stopped: changed files</value></data>
+  <data name="RepairBlockedMessage" xml:space="preserve"><value>The repair refused because of the files listed below. Nothing was changed. Cryostation never overwrites or deletes a file that was changed. If you do not need your changes, delete those files yourself, then verify and repair again.</value></data>
+  <data name="RepairFailedTitle" xml:space="preserve"><value>The repair failed unexpectedly</value></data>
+  <data name="RepairFailedMessage" xml:space="preserve"><value>Verify the files again to see the mod's current state.</value></data>
+  <data name="RepairNothingToRepair" xml:space="preserve"><value>Every file is intact, so there is nothing to repair.</value></data>
+  <data name="RepairNotVerified" xml:space="preserve"><value>The files could not be compared, so a repair cannot be offered.</value></data>
+  <data name="RepairBlockedByChangedFiles" xml:space="preserve"><value>Repair is not possible while the files listed below are changed. Cryostation never overwrites or deletes a file that was changed. If you do not need your changes, delete those files yourself and verify again; Repair then puts the original files back.</value></data>
+  <data name="RepairSignedCatalogRequired" xml:space="preserve"><value>Repair needs a signed catalog that this session has already loaded. Open Browse Mods to load it, then verify again.</value></data>
+  <data name="RepairVersionNotInCatalog" xml:space="preserve"><value>The signed catalog does not list version {0} of this mod for this game, so it cannot be installed again. Repair is not offered.</value></data>
+  <data name="RepairPackageDiffers" xml:space="preserve"><value>The signed catalog lists version {0} with a different package than the one that was installed. Repair is not offered.</value></data>
+  <data name="RepairNotEligible" xml:space="preserve"><value>This version may not be installed on this game right now (the mod's page says why), so Repair is not offered.</value></data>
+  <data name="RepairInstalledVersionChanged" xml:space="preserve"><value>The installed version or package of this mod is no longer the one that was verified. Verify the files again.</value></data>
+  <data name="RepairCatalogChanged" xml:space="preserve"><value>The signed catalog changed while the repair was being prepared. Verify the files again.</value></data>
+  <data name="RepairReinstallWouldFail" xml:space="preserve"><value>Cryostation checked the repair in advance, and it would not succeed: {0} The mod was left as it is.</value></data>
+  <data name="RepairDoneUnconfirmedTitle" xml:space="preserve"><value>Installed again; the files could not be checked afterwards</value></data>
+  <data name="RepairDoneUnconfirmedMessage" xml:space="preserve"><value>{0} {1} was installed again, but the final check could not compare the files, so nothing is said about them. Verify the files again.</value></data>
+  <data name="RepairInTheWay" xml:space="preserve"><value>In the way:{0}</value></data>
+  <data name="RepairCleanupPending" xml:space="preserve"><value>Temporary files of the operation could not be removed yet. The next change to this game tries again first and is refused until that works.</value></data>
+  <data name="ProfilesSection" xml:space="preserve"><value>PROFILES</value></data>
+  <data name="ProfilesSaveAsNew" xml:space="preserve"><value>Save as new profile…</value></data>
+  <data name="ProfilesSaveAsNewHelp" xml:space="preserve"><value>Saves the mods installed now as a profile, to switch back to them later.</value></data>
+  <data name="ProfilesEmptyTitle" xml:space="preserve"><value>No profiles yet</value></data>
+  <data name="ProfilesEmptyMessage" xml:space="preserve"><value>Save the mods installed now as a profile to switch back to them later.</value></data>
+  <data name="ProfilesCurrentMatch" xml:space="preserve"><value>Current mods match: {0}</value></data>
+  <data name="ProfilesCurrentNoMatch" xml:space="preserve"><value>Current mods match no profile</value></data>
+  <data name="ProfilesUnreadableTitle" xml:space="preserve"><value>Profiles could not be read</value></data>
+  <data name="ProfilesUnreadableMessage" xml:space="preserve"><value>The profiles file is damaged or cannot be opened. Installing, uninstalling and repairing mods are not affected. Cryostation does not change or delete the file by itself.</value></data>
+  <data name="ProfilesNewerTitle" xml:space="preserve"><value>Profiles were saved by a newer Cryostation</value></data>
+  <data name="ProfilesNewerMessage" xml:space="preserve"><value>This version leaves the profiles file alone. Update Cryostation to use them.</value></data>
+  <data name="ProfilesResetAction" xml:space="preserve"><value>Start with empty profiles</value></data>
+  <data name="ProfilesResetConfirmTitle" xml:space="preserve"><value>Start with empty profiles?</value></data>
+  <data name="ProfilesResetConfirmMessage" xml:space="preserve"><value>The damaged file is renamed and kept beside the new one; its profiles are no longer listed. Installed mods are not changed.</value></data>
+  <data name="ProfilesResetConfirm" xml:space="preserve"><value>Start empty</value></data>
+  <data name="ProfilesResetFailed" xml:space="preserve"><value>The profiles file could not be renamed. Nothing was changed.</value></data>
+  <data name="ProfileCurrentBadge" xml:space="preserve"><value>Current</value></data>
+  <data name="ProfileDetail" xml:space="preserve"><value>{0} · updated {1}</value></data>
+  <data name="ProfileModCountZero" xml:space="preserve"><value>No mods</value></data>
+  <data name="ProfileModCountOne" xml:space="preserve"><value>1 mod</value></data>
+  <data name="ProfileModCountMany" xml:space="preserve"><value>{0} mods</value></data>
+  <data name="ProfileDamagedName" xml:space="preserve"><value>Profile that could not be read</value></data>
+  <data name="ProfileDamagedDetail" xml:space="preserve"><value>Its saved data failed the checks. It can only be deleted.</value></data>
+  <data name="ProfileSwitch" xml:space="preserve"><value>Switch…</value></data>
+  <data name="ProfileSwitchName" xml:space="preserve"><value>Switch to {0}</value></data>
+  <data name="ProfileSwitchHelp" xml:space="preserve"><value>Shows every change before anything is changed.</value></data>
+  <data name="ProfileRename" xml:space="preserve"><value>Rename</value></data>
+  <data name="ProfileSaveCurrent" xml:space="preserve"><value>Save current mods</value></data>
+  <data name="ProfileSaveCurrentHelp" xml:space="preserve"><value>Replaces this profile's mods with the mods installed now.</value></data>
+  <data name="ProfileDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="ProfileDeleteName" xml:space="preserve"><value>Delete {0}</value></data>
+  <data name="ProfileDeleteConfirmTitle" xml:space="preserve"><value>Delete "{0}"?</value></data>
+  <data name="ProfileDeleteConfirmMessage" xml:space="preserve"><value>Installed mods are not changed.</value></data>
+  <data name="ProfileDeleteConfirm" xml:space="preserve"><value>Delete profile</value></data>
+  <data name="ProfileEditHelp" xml:space="preserve"><value>Profiles are saved on this PC only. Installed mods are not changed.</value></data>
+  <data name="ProfileBusyHelp" xml:space="preserve"><value>Wait until the current profile action has finished.</value></data>
+  <data name="ProfileNameLabel" xml:space="preserve"><value>Profile name</value></data>
+  <data name="ProfileNameHelp" xml:space="preserve"><value>1 to 40 characters: letters, digits, single spaces and - _ . , ' ( ) &amp; + ! #</value></data>
+  <data name="ProfileNameEmpty" xml:space="preserve"><value>Enter a name.</value></data>
+  <data name="ProfileNameTooLong" xml:space="preserve"><value>Use at most 40 characters.</value></data>
+  <data name="ProfileNameInvalidCharacter" xml:space="preserve"><value>Use only letters, digits, spaces and - _ . , ' ( ) &amp; + ! #</value></data>
+  <data name="ProfileNameDoubleSpace" xml:space="preserve"><value>Use single spaces between words.</value></data>
+  <data name="ProfileNameTaken" xml:space="preserve"><value>This game already has a profile with this name.</value></data>
+  <data name="ProfileSave" xml:space="preserve"><value>Save</value></data>
+  <data name="ProfileCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="ProfileClose" xml:space="preserve"><value>Close</value></data>
+  <data name="ProfileLimitReached" xml:space="preserve"><value>This game has the most profiles allowed (20). Delete one first.</value></data>
+  <data name="ProfileConflict" xml:space="preserve"><value>This profile was changed in another window. The list was read again.</value></data>
+  <data name="ProfileNotFound" xml:space="preserve"><value>This profile no longer exists. The list was read again.</value></data>
+  <data name="ProfileStoreWriteFailed" xml:space="preserve"><value>The profiles file could not be written. Nothing was saved.</value></data>
+  <data name="ProfileRecordsUnavailableWrite" xml:space="preserve"><value>The installation records could not be read, so the current mods are not known. Nothing was saved.</value></data>
+  <data name="ProfileInvalidEntries" xml:space="preserve"><value>The current mods cannot be saved as a profile: a profile holds at most 64 mods with valid records.</value></data>
+  <data name="ProfileSwitchBlocksActions" xml:space="preserve"><value>A profile switch is running. Other changes to games wait until it has finished.</value></data>
+  <data name="ProfileSwitchRunningElsewhere" xml:space="preserve"><value>A profile switch is running in another Cryostation window. Wait until it has finished.</value></data>
+  <data name="ProfileSwitchLaunchBlocked" xml:space="preserve"><value>A profile switch of this game is running. Launch the game when the switch has finished.</value></data>
+  <data name="ProfileSwitchGameRunning" xml:space="preserve"><value>The game is running. Close it before switching profiles.</value></data>
+  <data name="ProfileSwitchBlockedByOperation" xml:space="preserve"><value>Another change to a game is in progress. Switch when it has finished.</value></data>
+  <data name="ProfileConfirmTitle" xml:space="preserve"><value>Switch {0} to "{1}"?</value></data>
+  <data name="ProfileFinishConfirmTitle" xml:space="preserve"><value>Finish the switch of {0} to "{1}"?</value></data>
+  <data name="ProfileUndoConfirmTitle" xml:space="preserve"><value>Undo the switch of {0} to "{1}"?</value></data>
+  <data name="ProfileConfirmMessage" xml:space="preserve"><value>These changes are made together, as one change, with the checks of the normal uninstall and install and the signed catalog. Changed files are never overwritten. If anything refuses, nothing is changed, and if Cryostation is closed meanwhile, it finishes or undoes the switch before the next change to this game.</value></data>
+  <data name="ProfileAlreadyMatchesTitle" xml:space="preserve"><value>The mods already match "{0}"</value></data>
+  <data name="ProfilePlanBlockedTitle" xml:space="preserve"><value>This switch cannot start</value></data>
+  <data name="ProfileNothingToChange" xml:space="preserve"><value>The installed mods already match. Nothing would change.</value></data>
+  <data name="ProfileInvalidTarget" xml:space="preserve"><value>This profile's data failed the checks. Delete it and save it again.</value></data>
+  <data name="ProfileGameUnavailable" xml:space="preserve"><value>The game folder is not registered or not available.</value></data>
+  <data name="ProfileSignedCatalogRequired" xml:space="preserve"><value>This switch installs mods, which needs a current signed catalog, and none is available. Fixture and unsigned catalogs cannot authorize game changes.</value></data>
+  <data name="ProfileCatalogLoadFailed" xml:space="preserve"><value>This switch installs mods, which needs the signed catalog, and Cryostation could not load it: {0} Check for Updates tries to load it again.</value></data>
+  <data name="ProfileProgressLoadingCatalog" xml:space="preserve"><value>Loading the signed catalog…</value></data>
+  <data name="ProfileNotVerified" xml:space="preserve"><value>The files of {0} could not be compared with the records. Try again when no other operation is running.</value></data>
+  <data name="ProfileBlockedByFiles" xml:space="preserve"><value>Files of {0} were changed, are missing or are unexpected, and changed files are never overwritten. Use Verify files on that mod: delete a changed file and run Repair, or uninstall the mod.</value></data>
+  <data name="ProfileBlockedLine" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="ProfileBlockedFilesLine" xml:space="preserve"><value>{0}:</value></data>
+  <data name="ProfileBlockedNotCompared" xml:space="preserve"><value>not compared</value></data>
+  <data name="ProfileReleasesUnavailable" xml:space="preserve"><value>These releases are not available exactly as saved, and nothing is substituted: {0}. Save the profile again with the mods you want.</value></data>
+  <data name="ProfileUnavailableNotListed" xml:space="preserve"><value>{0} {1} (not in the signed catalog)</value></data>
+  <data name="ProfileUnavailablePackage" xml:space="preserve"><value>{0} {1} (the signed catalog lists another package)</value></data>
+  <data name="ProfileUnavailableNotEligible" xml:space="preserve"><value>{0} {1} (not eligible here, for example a required game is missing)</value></data>
+  <data name="ProfileInstallCheckFailed" xml:space="preserve"><value>Cryostation checked the installation of {0} in advance, and it would not succeed: {1}</value></data>
+  <data name="ProfileChangeRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="ProfileChangeInstall" xml:space="preserve"><value>Install</value></data>
+  <data name="ProfileChangeUpdate" xml:space="preserve"><value>Update to {0}</value></data>
+  <data name="ProfileChangeDowngrade" xml:space="preserve"><value>Older version {0}</value></data>
+  <data name="ProfileChangeReplace" xml:space="preserve"><value>Other package of {0}</value></data>
+  <data name="ProfileChangeFromTo" xml:space="preserve"><value>Version {0} to {1}</value></data>
+  <data name="ProfileUnchangedOne" xml:space="preserve"><value>1 mod stays as it is.</value></data>
+  <data name="ProfileUnchangedMany" xml:space="preserve"><value>{0} mods stay as they are.</value></data>
+  <data name="ProfileDownloadOne" xml:space="preserve"><value>1 package ({1}) is downloaded and verified first.</value></data>
+  <data name="ProfileDownloadMany" xml:space="preserve"><value>{0} packages ({1}) are downloaded and verified first.</value></data>
+  <data name="ProfileSizeMegabytes" xml:space="preserve"><value>{0} MB</value></data>
+  <data name="ProfileSizeKilobytes" xml:space="preserve"><value>{0} KB</value></data>
+  <data name="ProfileNotRestorable" xml:space="preserve"><value>An undo could not put back {0}: the signed catalog does not list these exact releases.</value></data>
+  <data name="ProfileEntryName" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="ProfileModNameWithId" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="ProfilePlanningCancelHelp" xml:space="preserve"><value>Stops checking this switch. Nothing has been changed.</value></data>
+  <data name="ProfileSwitchNow" xml:space="preserve"><value>Switch now</value></data>
+  <data name="ProfileProgressChecking" xml:space="preserve"><value>Checking again before anything is changed…</value></data>
+  <data name="ProfileProgressDownloading" xml:space="preserve"><value>Getting the verified packages…</value></data>
+  <data name="ProfileProgressVerifying" xml:space="preserve"><value>Checking the files of the changed mods…</value></data>
+  <data name="ProfileProgressSummary" xml:space="preserve"><value>{0} of {1} changes were made. Done: {2}. Not done: {3}.</value></data>
+  <data name="ProfileNone" xml:space="preserve"><value>none</value></data>
+  <data name="ProfileEarlierMods" xml:space="preserve"><value>the earlier mods</value></data>
+  <data name="ProfileNothingChanged" xml:space="preserve"><value>Nothing was changed.</value></data>
+  <data name="ProfilePlanFailed" xml:space="preserve"><value>Checking the switch failed unexpectedly. Nothing was changed.</value></data>
+  <data name="ProfileSwitchFailedUnexpectedly" xml:space="preserve"><value>The switch failed unexpectedly. Open the game again to see what is installed now.</value></data>
+  <data name="ProfileResultSwitchedTitle" xml:space="preserve"><value>Switched to "{0}"</value></data>
+  <data name="ProfileResultSwitched" xml:space="preserve"><value>Every change was made, and the files of the changed mods were checked.</value></data>
+  <data name="ProfileResultUnconfirmed" xml:space="preserve"><value>Every change was made, but the files could not be checked. Verify the files of the changed mods.</value></data>
+  <data name="ProfileResultFindingsTitle" xml:space="preserve"><value>Switched to "{0}", with differences</value></data>
+  <data name="ProfileResultFindings" xml:space="preserve"><value>Every change was made, but the file check found differences in: {0}. Use Verify files on these mods.</value></data>
+  <data name="ProfileResultCancelledTitle" xml:space="preserve"><value>Switch cancelled</value></data>
+  <data name="ProfileResultNotStartedTitle" xml:space="preserve"><value>The switch did not start</value></data>
+  <data name="ProfileResultNotFinishedTitle" xml:space="preserve"><value>The switch was not finished</value></data>
+  <data name="ProfileResultPackages" xml:space="preserve"><value>A package could not be downloaded and verified. Nothing was changed.</value></data>
+  <data name="ProfileResultRecordUnavailable" xml:space="preserve"><value>The switch could not be recorded in the profiles file, so nothing was changed.</value></data>
+  <data name="ProfileResultPlanChanged" xml:space="preserve"><value>The installed mods, the game folder or the catalog changed after the confirmation. Nothing was changed; check the switch again.</value></data>
+  <data name="ProfileRecordNotClosed" xml:space="preserve"><value>The end of the switch could not be recorded.</value></data>
+  <data name="ProfileStepConflicts" xml:space="preserve"><value>In the way:{0}</value></data>
+  <data name="ProfileOpenInterruptedTitle" xml:space="preserve"><value>The switch to "{0}" was interrupted</value></data>
+  <data name="ProfileOpenStoppedTitle" xml:space="preserve"><value>The switch to "{0}" was stopped</value></data>
+  <data name="ProfileOpenFailedTitle" xml:space="preserve"><value>The switch to "{0}" was not finished</value></data>
+  <data name="ProfileOpenElsewhereTitle" xml:space="preserve"><value>A profile switch is running in another Cryostation window</value></data>
+  <data name="ProfileOpenElsewhereMessage" xml:space="preserve"><value>Wait until it has finished. This window shows what is installed when the game is opened again.</value></data>
+  <data name="ProfileOpenDamagedTitle" xml:space="preserve"><value>An unfinished switch could not be read</value></data>
+  <data name="ProfileOpenDamagedMessage" xml:space="preserve"><value>Its record failed the checks. Keep current mods closes it; nothing in the game is changed.</value></data>
+  <data name="ProfileFinish" xml:space="preserve"><value>Finish switch</value></data>
+  <data name="ProfileUndo" xml:space="preserve"><value>Undo</value></data>
+  <data name="ProfileKeep" xml:space="preserve"><value>Keep current mods</value></data>
+  <data name="ProfilesInUseTitle" xml:space="preserve"><value>The profiles file is in use</value></data>
+  <data name="ProfilesInUseMessage" xml:space="preserve"><value>Another program or Cryostation window is using the profiles file right now. Open the game again in a moment to try again. Nothing was changed.</value></data>
+  <data name="ProfilesRefusedTitle" xml:space="preserve"><value>The profiles file cannot be used here</value></data>
+  <data name="ProfilesRefusedMessage" xml:space="preserve"><value>The profiles folder or file is a link, has a second hard link, or has leftover database files beside it, so Cryostation does not open or change it. Installing, uninstalling and repairing mods are not affected.</value></data>
+  <data name="ProfileKeepRefused" xml:space="preserve"><value>A profile switch of this game is running, in this or another Cryostation window. Its record was not closed.</value></data>
+  <data name="ProfileNameNeedsLetterOrDigit" xml:space="preserve"><value>Use at least one letter or digit.</value></data>
+  <data name="ProfileSwitchLaunchBlockedElsewhere" xml:space="preserve"><value>A profile switch of this game is running in another Cryostation window. Launch the game when it has finished.</value></data>
+  <data name="GameOperationLaunchBlocked" xml:space="preserve"><value>Cryostation is changing or checking the mods of this game in this window. Launch the game when that has finished.</value></data>
+  <data name="ProfileProgressChangingOne" xml:space="preserve"><value>Making the change…</value></data>
+  <data name="ProfileProgressChangingMany" xml:space="preserve"><value>Making all {0} changes together…</value></data>
+  <data name="ProfileResultNotAppliedTitle" xml:space="preserve"><value>The switch was not made</value></data>
+  <data name="ProfileResultRolledBack" xml:space="preserve"><value>{0} The mods are installed as they were before the switch.</value></data>
+  <data name="ProfileResultRefused" xml:space="preserve"><value>{0} Nothing was changed.</value></data>
+  <data name="ProfileResultRecoveryRequired" xml:space="preserve"><value>{0} Use Recover now on this page.</value></data>
+  <data name="ProfileResultFailedUnknown" xml:space="preserve"><value>The switch failed unexpectedly. It is one change, so the game is never left half switched: Cryostation finishes or undoes it before the next change to this game (or with Recover now, when this page shows it).</value></data>
+  <data name="ProfileResultChangedAfterTitle" xml:space="preserve"><value>Switched to "{0}", then changed again</value></data>
+  <data name="ProfileResultChangedAfter" xml:space="preserve"><value>Every change was made, but the mods of this game were changed again afterwards, by another Cryostation window or another program. {0}</value></data>
+  <data name="ProfileResultAlsoInstalled" xml:space="preserve"><value>Also installed now: {0}.</value></data>
+  <data name="ProfileBatchCheckFailed" xml:space="preserve"><value>Cryostation checked the whole switch in advance, and it would not succeed: {0}</value></data>
+  <data name="ProfileOpenOneTransactionMessage" xml:space="preserve"><value>The switch is one change, so the game is never left half switched: Cryostation finishes or undoes it before the next change to this game (or with Recover now, when this page shows it). By the records now: {0}</value></data>
+  <data name="ProfileDismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="ProfileDismissHelp" xml:space="preserve"><value>Closes this note. Nothing in the game is changed.</value></data>
+  <data name="InterruptedRepairTitle" xml:space="preserve"><value>Repair interrupted</value></data>
+  <data name="InterruptedRepairMessage" xml:space="preserve"><value>Cryostation was closed while it was repairing {0} {1}, between removing the mod and installing it again. The mod may no longer be installed. Verify its files to see what is installed now.</value></data>
+  <data name="InterruptedRepairDamagedMessage" xml:space="preserve"><value>Cryostation was closed while it was repairing a mod of this game, but its note about the repair could not be read, so it cannot say which mod. Verify the files of this game's mods.</value></data>
+  <data name="InterruptedRepairVerifyHelp" xml:space="preserve"><value>Compares the mod's files with Cryostation's records and shows what is installed now. Nothing is changed.</value></data>
+  <data name="InterruptedRepairDismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="InterruptedRepairDismissHelp" xml:space="preserve"><value>Removes this message. No game file is changed.</value></data>
+  <data name="InterruptedRepairDismissFailed" xml:space="preserve"><value>The message could not be removed: a repair of this mod is running again, or Cryostation's data folder could not be changed.</value></data>
+  <data name="RepairRecordUnavailable" xml:space="preserve"><value>Cryostation could not write its note about the repair to its data folder, so nothing was changed. Without the note, an interrupted repair could go unnoticed at the next start. Try again; if this keeps happening, check that Cryostation's data folder can be written.</value></data>
+  <data name="RepairRunningElsewhere" xml:space="preserve"><value>This mod is being repaired in another Cryostation window. Nothing was changed here.</value></data>
+  <data name="RepairRecordLeft" xml:space="preserve"><value>Cryostation could not remove its note about this repair, so the next start may report it as interrupted although it finished.</value></data>
+  <data name="LaunchGameSteamHelp" xml:space="preserve"><value>Asks Steam to start the game with the saved launch options. Steam starts the installation it manages.</value></data>
+  <data name="RunStatusStartingSteam" xml:space="preserve"><value>Starting through Steam…</value></data>
+  <data name="RunStatusHandedOff" xml:space="preserve"><value>Handed to Steam</value></data>
+  <data name="LaunchThroughSteam" xml:space="preserve"><value>Launch through Steam</value></data>
+  <data name="LaunchThroughSteamHelp" xml:space="preserve"><value>Steam starts the game, with its overlay, achievements and cloud saves. Mods that Cryostation installed in this folder are loaded when Steam starts the game from this folder. Launch options set inside Steam are added by Steam and are not visible to Cryostation.</value></data>
+  <data name="LaunchThroughSteamNeedsSteamInstallation" xml:space="preserve"><value>Only the installation that Steam manages can be started through Steam. This game is registered from a folder you chose, which Steam would not start.</value></data>
+  <data name="WorkingDirectorySteamHelp" xml:space="preserve"><value>Not used when the game is launched through Steam: Steam starts it in its own folder.</value></data>
+  <data name="LaunchArgumentsSteamHelp" xml:space="preserve"><value>One argument per line, up to {0} arguments of {1} characters. Through Steam only letters, digits and - _ . , : = + / \ @ # % are allowed, without spaces or quotes.</value></data>
+  <data name="LaunchErrorSteamNotSupported" xml:space="preserve"><value>This game cannot be started through Steam.</value></data>
+  <data name="LaunchErrorSteamNotFound" xml:space="preserve"><value>Steam was not found on this PC. Install or repair Steam, or turn off "Launch through Steam" in the launch options.</value></data>
+  <data name="LaunchErrorInvalidSteamArguments" xml:space="preserve"><value>An argument cannot be passed through Steam. Use at most {0} arguments of up to {1} characters, with only letters, digits and - _ . , : = + / \ @ # %, and no spaces or quotes.</value></data>
+  <data name="SteamWaitingTitle" xml:space="preserve"><value>Starting through Steam</value></data>
+  <data name="SteamWaitingMessage" xml:space="preserve"><value>Steam is starting the game. If Steam was not running, it starts first and may ask you to sign in or install an update; the game starts afterwards.</value></data>
+  <data name="HandedOffTitle" xml:space="preserve"><value>Handed to Steam</value></data>
+  <data name="HandedOffMessage" xml:space="preserve"><value>Cryostation asked Steam to start the game but did not see it start within two minutes. If the game is running, Steam started it, and Cryostation does not track it.</value></data>
+  <data name="RepairLaunchBlocked" xml:space="preserve"><value>A repair of a mod of this game is running. Launch the game when it has finished.</value></data>
+  <data name="RemoveAllLaunchBlocked" xml:space="preserve"><value>"Remove all mods" is running. Launch the game when it has finished.</value></data>
+  <data name="RepairLaunchBlockedElsewhere" xml:space="preserve"><value>A mod of this game is being repaired in another Cryostation window. Launch the game when the repair has finished.</value></data>
+  <data name="RepairBlockedWhileGameRuns" xml:space="preserve"><value>The game is starting or running. Close it before repairing a mod, because its files are in use.</value></data>
+  <data name="InterruptedRepairUnexpectedEntryMessage" xml:space="preserve"><value>An unexpected entry is in Cryostation's repairs folder, where only Cryostation's own repair notes belong, so Cryostation cannot tell whether a repair of this game was interrupted. Verify the files of this game's mods. Dismiss hides this message until Cryostation is started again.</value></data>
+  <data name="LaunchErrorSteamBusy" xml:space="preserve"><value>Steam is busy, for example while it updates itself. Try again in a moment.</value></data>
+  <data name="LaunchErrorMethodNotSupported" xml:space="preserve"><value>This game cannot be started this way. Reset the launch options to use the game's own launch method.</value></data>
+  <data name="LaunchErrorEmulatorNotConfigured" xml:space="preserve"><value>Not configured: choose PCSX2 (pcsx2-qt.exe) in the launch options.</value></data>
+  <data name="LaunchErrorEmulatorNotFound" xml:space="preserve"><value>The chosen PCSX2 program is no longer there. Choose pcsx2-qt.exe again in the launch options.</value></data>
+  <data name="LaunchErrorEmulatorNotAllowed" xml:space="preserve"><value>The chosen PCSX2 program cannot be started safely: it must be a file named pcsx2-qt.exe on a fixed drive, not a link and without a second hard link. Choose it again in the launch options.</value></data>
+  <data name="LaunchErrorPcsx2Busy" xml:space="preserve"><value>PCSX2 is in use, for example while it updates itself. Try again in a moment.</value></data>
+  <data name="LaunchErrorEmulatorAlreadyRunning" xml:space="preserve"><value>PCSX2 is already running. Close it, then launch the game from here.</value></data>
+  <data name="LaunchErrorDiscImageNotConfigured" xml:space="preserve"><value>Not configured: choose the disc image to launch this game.</value></data>
+  <data name="LaunchErrorInvalidDiscImagePath" xml:space="preserve"><value>The disc image path is not a local drive path the launcher accepts. Choose the disc image again.</value></data>
+  <data name="LaunchErrorUnsupportedDiscImageType" xml:space="preserve"><value>Only .chd and .iso disc images can be started. Choose a .chd or .iso file.</value></data>
+  <data name="LaunchErrorDiscImageNotFound" xml:space="preserve"><value>The disc image is no longer there. Choose it again.</value></data>
+  <data name="LaunchErrorDiscImageNotAllowed" xml:space="preserve"><value>The disc image cannot be used: it must be a regular, non-empty file on a fixed drive and not a link. Choose another file.</value></data>
+  <data name="LaunchErrorDiscImageInUse" xml:space="preserve"><value>Another program is writing to the disc image. Wait until it has finished, then try again.</value></data>
+  <data name="LaunchErrorEmulatorLaunchInProgress" xml:space="preserve"><value>Another Cryostation window is starting PCSX2 right now. Wait a moment, then try again.</value></data>
+  <data name="LaunchErrorSteamClientNotAllowed" xml:space="preserve"><value>The Steam program that was found cannot be started safely: it is a link, has a second hard link, is not on a fixed drive or is outside its Steam folder. Reinstall or repair Steam, or turn off "Launch through Steam".</value></data>
+  <data name="RepairStepApplying" xml:space="preserve"><value>Repairing the mod as one change…</value></data>
+  <data name="RepairNotAppliedTitle" xml:space="preserve"><value>The repair did not complete</value></data>
+  <data name="RepairRolledBackMessage" xml:space="preserve"><value>{0} Every step was undone; the mod is installed as it was before the repair.</value></data>
+  <data name="RepairRefusedMessage" xml:space="preserve"><value>{0} Nothing was changed.</value></data>
+  <data name="RepairRecoveryRequiredMessage" xml:space="preserve"><value>{0} Cryostation could not undo every step safely, so it changes nothing more in this game until the interrupted change is recovered. Use Recover now on this page.</value></data>
+  <data name="InterruptedRepairOneTransactionMessage" xml:space="preserve"><value>Cryostation was closed while it was repairing {0} {1}. The repair was one change, so the mod is never left half repaired: Cryostation finishes or undoes it before the next change to this game, or now with Recover now. Verify its files to see what is installed now.</value></data>
+  <data name="VerifyRecoveryAfterOneTransactionRepairMessage" xml:space="preserve"><value>The repair of {0} is still recorded as an interrupted change. Use Recover now on this page to finish or undo it, then verify the files again. The check changed nothing.</value></data>
+  <data name="InstallationPlanChanged" xml:space="preserve"><value>The installed mods changed since this change was planned. Nothing was changed; check the installed mods and try again.</value></data>
+  <data name="RecoveryNoticeTitle" xml:space="preserve"><value>An interrupted change is recorded</value></data>
+  <data name="RecoveryNoticeMessage" xml:space="preserve"><value>Cryostation stopped while it was changing the mods of {0}. Until that change is recovered, the game folder may be partly changed, so Launch waits for it. Recover now undoes the change, or finishes it if it was already recorded as complete.</value></data>
+  <data name="RecoverNow" xml:space="preserve"><value>Recover now</value></data>
+  <data name="RecoverNowHelp" xml:space="preserve"><value>Finishes or undoes the interrupted change from Cryostation's records. Only files that Cryostation can prove it placed or saved are touched.</value></data>
+  <data name="RecoverNowRunning" xml:space="preserve"><value>Recovering the interrupted change…</value></data>
+  <data name="RecoveryBlockedWhileGameRuns" xml:space="preserve"><value>The game is starting or running. Close it before recovering, because its files are in use.</value></data>
+  <data name="RecoveryDoneTitle" xml:space="preserve"><value>The interrupted change was recovered</value></data>
+  <data name="RecoveryDoneMessage" xml:space="preserve"><value>The recorded change was finished or undone, and Launch is available again. Verify the files of this game's mods to see what is installed now.</value></data>
+  <data name="RecoveryFailedTitle" xml:space="preserve"><value>The interrupted change could not be recovered safely</value></data>
+  <data name="RecoveryFailedMessage" xml:space="preserve"><value>Cryostation could not prove every step it would have to undo, so it changed nothing it could not prove and keeps Launch and mod changes of this game waiting. A file in the game folder or in Cryostation's temporary folder may have been changed. Close programs that use the game, then try Recover now again.</value></data>
+  <data name="RecoveryNotDoneTitle" xml:space="preserve"><value>Nothing was recovered</value></data>
+  <data name="RecoveryNotDoneMessage" xml:space="preserve"><value>{0} Nothing was changed. Try Recover now again.</value></data>
+  <data name="RecoveryUnexpectedMessage" xml:space="preserve"><value>The recovery failed unexpectedly. Nothing is known about its state; open this game again to check.</value></data>
+  <data name="RecoveryLaunchBlocked" xml:space="preserve"><value>An interrupted change of this game's mods is recorded. Recover it on this page before launching.</value></data>
+  <data name="RecoveryLaunchChecking" xml:space="preserve"><value>Cryostation is checking whether an interrupted change of this game's mods is recorded. Launch is available as soon as that is known.</value></data>
+  <data name="RecoveryLaunchUncertain" xml:space="preserve"><value>Cryostation could not check whether an interrupted change of this game's mods is recorded, so Launch waits. See the notice on this page.</value></data>
+  <data name="RecoveryUncertainTitle" xml:space="preserve"><value>Cryostation could not check this game's records</value></data>
+  <data name="RecoveryUncertainMessage" xml:space="preserve"><value>It is not known whether an interrupted change of the mods of {0} is recorded: another Cryostation window may be changing the game, or the records could not be read. Launch waits until this is known. Cryostation checks again when this window's changes of games end; to check now, use Check again.</value></data>
+  <data name="RecoveryBlocksActions" xml:space="preserve"><value>Unavailable while an interrupted change of this game is being recovered.</value></data>
+  <data name="RecoveryCheckAgain" xml:space="preserve"><value>Check again</value></data>
+  <data name="RecoveryCheckAgainHelp" xml:space="preserve"><value>Reads Cryostation's records for this game once more. Changes nothing.</value></data>
+  <data name="RecoveryCheckAgainRunning" xml:space="preserve"><value>Checking the records again…</value></data>
+  <data name="RecoveryCheckAgainWaits" xml:space="preserve"><value>Available when Cryostation has finished changing or checking games in this window.</value></data>
+  <data name="ChooseDiscImage" xml:space="preserve"><value>Choose Disc Image…</value></data>
+  <data name="ChooseDiscImageTitle" xml:space="preserve"><value>Choose the PS2 disc image</value></data>
+  <data name="ChooseDiscImageHelp" xml:space="preserve"><value>Choose the image you play, for example your translated CHD. Cryostation never reads or changes it.</value></data>
+  <data name="DiscImageFileType" xml:space="preserve"><value>PS2 disc images (*.chd, *.iso)</value></data>
+  <data name="DiscImageLabel" xml:space="preserve"><value>Disc image</value></data>
+  <data name="DiscImageNotChosen" xml:space="preserve"><value>Not chosen</value></data>
+  <data name="DiscImageChecking" xml:space="preserve"><value>Checking the chosen disc image. Wait until the check has finished.</value></data>
+  <data name="DiscImageFolderOnlyNote" xml:space="preserve"><value>Choose the disc image to launch this game. The saved folder alone cannot be started.</value></data>
+  <data name="ChangeDiscImage" xml:space="preserve"><value>Change…</value></data>
+  <data name="ChangeDiscImageName" xml:space="preserve"><value>Change the disc image</value></data>
+  <data name="InstallationDiscImageNotDetectedExplanation" xml:space="preserve"><value>Choose the disc image you play, for example your translated CHD. Its game identity is not verified.</value></data>
+  <data name="InstallationDiscImageExplanation" xml:space="preserve"><value>You chose this disc image and it is saved locally. Cryostation never reads, hashes or changes it, and has not verified the game's identity.</value></data>
+  <data name="InstallationDiscImageUnavailableShort" xml:space="preserve"><value>Image unavailable</value></data>
+  <data name="InstallationDiscImageUnavailable" xml:space="preserve"><value>Saved disc image is unavailable</value></data>
+  <data name="InstallationDiscImageUnavailableExplanation" xml:space="preserve"><value>The saved disc image no longer exists, or its drive is not a fixed local drive. Choose the image again or remove this registration.</value></data>
+  <data name="LaunchMethodPcsx2" xml:space="preserve"><value>Starts in PCSX2</value></data>
+  <data name="Pcsx2ProgramLabel" xml:space="preserve"><value>PCSX2 program</value></data>
+  <data name="Pcsx2ProgramNotChosen" xml:space="preserve"><value>Not chosen</value></data>
+  <data name="ChoosePcsx2" xml:space="preserve"><value>Choose…</value></data>
+  <data name="ChoosePcsx2Name" xml:space="preserve"><value>Choose the PCSX2 program</value></data>
+  <data name="ChoosePcsx2Title" xml:space="preserve"><value>Choose PCSX2 (pcsx2-qt.exe)</value></data>
+  <data name="Pcsx2FileType" xml:space="preserve"><value>PCSX2 (pcsx2-qt.exe)</value></data>
+  <data name="Pcsx2ProgramHelp" xml:space="preserve"><value>The pcsx2-qt.exe you normally start, in its own folder on a fixed local drive. Save to keep it.</value></data>
+  <data name="StartFullscreen" xml:space="preserve"><value>Start in full screen</value></data>
+  <data name="StartFullscreenHelp" xml:space="preserve"><value>Off uses PCSX2's own setting.</value></data>
+  <data name="ExitWithGame" xml:space="preserve"><value>Close PCSX2 when the game shuts down</value></data>
+  <data name="ExitWithGameHelp" xml:space="preserve"><value>On: PCSX2 closes with the game, so the status shows when you stop playing. Off: PCSX2 stays open and the status stays Running until you close PCSX2.</value></data>
+  <data name="Pcsx2ProfileNoticeTitle" xml:space="preserve"><value>Your PCSX2 settings are used</value></data>
+  <data name="Pcsx2ProfileNoticeMessage" xml:space="preserve"><value>PCSX2 uses your normal PCSX2 settings, memory cards and save states. Cryostation does not change them.</value></data>
+  <data name="LaunchGamePcsx2Help" xml:space="preserve"><value>Starts the disc image in PCSX2 with the saved launch options.</value></data>
+  <data name="RunStatusStartingPcsx2" xml:space="preserve"><value>Starting PCSX2…</value></data>
+  <data name="RunStatusRunningPcsx2" xml:space="preserve"><value>Running in PCSX2</value></data>
+  <data name="RunStatusNotConfiguredDiscImage" xml:space="preserve"><value>Not configured: choose the disc image</value></data>
+  <data name="RunStatusNotConfiguredPcsx2" xml:space="preserve"><value>Not configured: choose PCSX2</value></data>
+  <data name="LaunchUnavailableNoDiscImage" xml:space="preserve"><value>Choose the disc image to enable launching.</value></data>
+  <data name="LaunchUnavailableDiscImageUnavailable" xml:space="preserve"><value>The saved disc image is unavailable. Choose it again to enable launching.</value></data>
+  <data name="LaunchUnavailableChooseDiscImage" xml:space="preserve"><value>Not configured: choose the disc image to launch this game.</value></data>
+  <data name="LaunchUnavailableChoosePcsx2" xml:space="preserve"><value>Not configured: choose PCSX2 (pcsx2-qt.exe) in the launch options and save.</value></data>
+  <data name="LaunchUnavailableReadingOptions" xml:space="preserve"><value>The launch options are being read.</value></data>
+  <data name="LaunchUnavailableRunningPcsx2" xml:space="preserve"><value>The game is already running in PCSX2.</value></data>
+  <data name="QuickExitPcsx2Title" xml:space="preserve"><value>PCSX2 closed shortly after starting</value></data>
+  <data name="QuickExitPcsx2Message" xml:space="preserve"><value>PCSX2 closed right after starting. Check PCSX2's BIOS setup and the disc image in PCSX2 itself.</value></data>
+  <data name="Pcsx2PickerFailed" xml:space="preserve"><value>The file picker could not access that location. Check permissions and try again.</value></data>
+  <data name="Pcsx2PickerNoLocalPath" xml:space="preserve"><value>The selected file does not provide a local filesystem path.</value></data>
+  <data name="ListMore" xml:space="preserve"><value>and {0} more</value></data>
+  <data name="ProfilePreloaderPatcherNoticeMany" xml:space="preserve"><value>These mods include a preloader patcher. BepInEx runs it before the game's code loads, and it changes that code in memory each time the game starts. Game files on disk are not changed. Uninstalling a mod removes its patcher.</value></data>
+  <data name="ProfileUnmanagedPatcherOneForMods" xml:space="preserve"><value>BepInEx\patchers also contains {0} file that Cryostation does not manage. It runs as well and may conflict with these mods.</value></data>
+  <data name="ProfileUnmanagedPatcherManyForMods" xml:space="preserve"><value>BepInEx\patchers also contains {0} files that Cryostation does not manage. They run as well and may conflict with these mods.</value></data>
+  <data name="ProfileConfirmAgain" xml:space="preserve"><value>Cryostation checked the packages again before changing anything and found something this confirmation did not show yet, so nothing was changed. Read it again and confirm to continue.</value></data>
+</root>

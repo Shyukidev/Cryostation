@@ -1,0 +1,29 @@
+{
+  "repository": "https://github.com/dotnet/skills",
+  "revision": "95e7d0cb7994d47b5789baa68e13f7a2f348b956",
+  "reviewedOn": "2026-11-01",
+  "license": "MIT",
+  "localChanges": "None. Downloaded files are byte-identical to the pinned upstream contents.",
+  "files": [
+    {
+      "source": "plugins/dotnet-test/skills/assertion-quality/SKILL.md",
+      "target": "assertion-quality/SKILL.md",
+      "sha256": "6C6CC5D4646A8B1EEAAE7BF3DB18EA5418FCE35E48CC4F84A9493D3890A5A107"
+    },
+    {
+      "source": "plugins/dotnet-test/skills/platform-detection/SKILL.md",
+      "target": "platform-detection/SKILL.md",
+      "sha256": "C824BF8F8CBF1233B8B0DBC6E38FAE6AC2486C42A6A1F6553A6335DAA6838C1A"
+    },
+    {
+      "source": "plugins/dotnet-test/skills/platform-detection/references/command-mode.md",
+      "target": "platform-detection/references/command-mode.md",
+      "sha256": "08E276DCAFE6BD5BFBAAB435065CA24A5800A4EAE3FFD7FC15DAA1E81354BBC4"
+    },
+    {
+      "source": "LICENSE",
+      "target": "LICENSE.dotnet-skills.txt",
+      "sha256": "CFC21F5E8BD655AE997EEC916138B707B1D290B83272C02A95C9F821B8C87310"
+    }
+  ]
+}

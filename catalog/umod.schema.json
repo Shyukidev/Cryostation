@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Universal Mod Launcher UMOD package manifest (umod.json), schema version 1",
+  "description": "Declarative manifest at the root of a UMOD (ZIP) package. It is an allowlist of files and never contains commands or scripts. The launcher's reader and package inspector are authoritative: they also enforce the uniqueness, collision, size, archive-structure, and hash rules described in docs/MOD_FORMAT.md, which JSON Schema cannot fully express.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "modId", "version", "installer", "games", "dependencies", "files"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "modId": { "$ref": "#/$defs/stableId" },
+    "version": { "$ref": "#/$defs/semanticVersion" },
+    "installer": { "$ref": "#/$defs/installer" },
+    "games": {
+      "description": "Game IDs are unique.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": { "$ref": "#/$defs/gameTarget" }
+    },
+    "dependencies": {
+      "description": "Mod IDs are unique and must not reference the mod itself.",
+      "type": "array",
+      "maxItems": 64,
+      "items": { "$ref": "#/$defs/dependency" }
+    },
+    "requirements": {
+      "description": "Optional framework or loader requirements, such as BepInEx. IDs are unique. They are declarative constraints, never installation steps.",
+      "type": "array",
+      "maxItems": 32,
+      "items": { "$ref": "#/$defs/requirement" }
+    },
+    "requiredGameIds": {
+      "description": "Optional. Games that must be installed on the user's PC before this package is downloaded or installed, including the target game when it is needed. IDs are unique. The launcher decides which games it can detect and treats any other ID as unverifiable, which blocks. It is a convenience check, not licence verification.",
+      "type": "array",
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/stableId" }
+    },
+    "files": {
+      "description": "The complete allowlist of package entries other than umod.json. Sources and destinations are each unique, ignoring case, and the declared sizes total at most 1073741824 bytes.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2047,
+      "items": { "$ref": "#/$defs/file" }
+    }
+  },
+  "$defs": {
+    "installer": {
+      "description": "The adapter that a later phase may use. 'patcher' is reserved and rejected by UMOD v1.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": { "type": { "const": "bepinex-plugin" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "root"],
+          "properties": {
+            "type": { "const": "file-overlay" },
+            "root": { "enum": ["game-root", "managed-profile"] }
+          }
+        }
+      ]
+    },
+    "gameTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gameId", "versionConstraint"],
+      "properties": {
+        "gameId": { "$ref": "#/$defs/stableId" },
+        "versionConstraint": { "$ref": "#/$defs/versionConstraint" }
+      }
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "versionConstraint"],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "versionConstraint": { "$ref": "#/$defs/versionConstraint" }
+      }
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "destination", "sizeBytes", "sha256"],
+      "properties": {
+        "source": {
+          "description": "Archive entry name. It must not be umod.json, ignoring case.",
+          "$ref": "#/$defs/packagePath",
+          "not": { "pattern": "^[Uu][Mm][Oo][Dd][.][Jj][Ss][Oo][Nn]$" }
+        },
+        "destination": {
+          "description": "Path relative to the root that the installer adapter allows.",
+          "$ref": "#/$defs/packagePath"
+        },
+        "sizeBytes": {
+          "description": "Exact uncompressed size, checked while streaming the entry.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 268435456
+        },
+        "sha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "dependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["modId", "versionConstraint", "distribution"],
+      "properties": {
+        "modId": { "$ref": "#/$defs/stableId" },
+        "versionConstraint": { "$ref": "#/$defs/versionConstraint" },
+        "distribution": { "enum": ["bundled", "separate"] }
+      }
+    },
+    "stableId": {
+      "description": "Stable lowercase ASCII identifier; never a display name.",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "semanticVersion": {
+      "description": "SemVer 2.0.0. Numeric parts must also fit a signed 64-bit integer.",
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)([.](0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*)?([+][0-9a-zA-Z-]+([.][0-9a-zA-Z-]+)*)?$"
+    },
+    "versionConstraint": {
+      "description": "'*', an exact version, or one or two comparators separated by a single space, with at most one lower bound (>=, >) and one upper bound (<=, <). Build metadata is not allowed, and the range must be satisfiable.",
+      "type": "string",
+      "maxLength": 261,
+      "pattern": "^([*]|(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)([.](0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*)?|(>=|>|<=|<)(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)([.](0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*)?( (>=|>|<=|<)(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)([.](0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*)?)?)$"
+    },
+    "sha256": {
+      "description": "SHA-256 as 64 lowercase hexadecimal characters.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "packagePath": {
+      "description": "Relative, forward-slash separated path that Windows cannot resolve to a different file.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "allOf": [
+        {
+          "description": "Printable ASCII without backslashes, colons, double quotes, or the characters < > | ? *.",
+          "pattern": "^[ !#-)+-9;=@-\\[\\]-{}~]+$"
+        },
+        {
+          "description": "1 to 16 non-empty components of at most 128 characters, separated by '/'.",
+          "pattern": "^[^/]{1,128}(/[^/]{1,128}){0,15}$"
+        },
+        {
+          "description": "No '.' or '..' components.",
+          "not": { "pattern": "(^|/)[.][.]?(/|$)" }
+        },
+        {
+          "description": "No component with a leading space or a trailing dot or space.",
+          "not": { "pattern": "(^|/) |[. ](/|$)" }
+        },
+        {
+          "description": "No reserved Windows device name, even with an extension or trailing spaces before the extension.",
+          "not": {
+            "pattern": "(^|/)([Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Nn][Ii][Nn][$]|[Cc][Oo][Nn][Oo][Uu][Tt][$]|[Cc][Ll][Oo][Cc][Kk][$]|[Cc][Oo][Mm][0-9]|[Ll][Pp][Tt][0-9]) *([.]|/|$)"
+          }
+        },
+        {
+          "description": "No '~' followed by a digit, which can alias a Windows short (8.3) name.",
+          "not": { "pattern": "~[0-9]" }
+        }
+      ]
+    }
+  }
+}

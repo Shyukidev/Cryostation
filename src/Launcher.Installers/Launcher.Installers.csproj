@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Launcher.Core\Launcher.Core.csproj" />
+    <ProjectReference Include="..\Launcher.Catalog\Launcher.Catalog.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Launcher.Installers.Tests" />
+    <InternalsVisibleTo Include="Launcher.Installers.CrashHost" />
+  </ItemGroup>
+</Project>

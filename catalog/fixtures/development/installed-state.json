@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "installedMods": [
+    {
+      "gameId": "inscryption",
+      "modId": "fixture-inscryption-sample",
+      "version": "1.0.0"
+    },
+    {
+      "gameId": "skul",
+      "modId": "fixture-skul-library",
+      "version": "1.0.0"
+    }
+  ]
+}

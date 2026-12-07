@@ -1,0 +1,1539 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Launcher.App.ViewModels"
+             xmlns:ctl="using:Launcher.App.Controls"
+             xmlns:res="using:Launcher.App.Resources"
+             x:Class="Launcher.App.Views.GameOverviewView"
+             x:DataType="vm:GameOverviewViewModel"
+             Container.Name="Overview" Container.Sizing="Width">
+  <UserControl.Styles>
+    <!-- Defaults live in styles, not local values, so the container queries can override them. -->
+    <Style Selector="StackPanel#DetailsColumn">
+      <Setter Property="DockPanel.Dock" Value="Right" />
+      <Setter Property="Width" Value="320" />
+      <Setter Property="Margin" Value="32,0,0,0" />
+    </Style>
+    <Style Selector="Button.secondaryaction">
+      <Setter Property="Padding" Value="20,0" />
+    </Style>
+    <!-- A destructive action keeps the secondary button and takes the Danger status color for its
+         label while enabled (as on Installed Mods); disabled, it falls back to the muted text. -->
+    <Style Selector="Button.destructive:not(:disabled)">
+      <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
+    </Style>
+
+    <!-- Narrow: the details column moves below the mod sections. -->
+    <ContainerQuery Name="Overview" Query="max-width:940">
+      <Style Selector="StackPanel#DetailsColumn">
+        <Setter Property="DockPanel.Dock" Value="Bottom" />
+        <Setter Property="Width" Value="NaN" />
+        <Setter Property="Margin" Value="0,28,0,0" />
+      </Style>
+    </ContainerQuery>
+    <!-- Medium: the labelled action row needs about 850 px, so secondary actions become icon
+         buttons below 880 px; their tooltips and automation names keep the full names. -->
+    <ContainerQuery Name="Overview" Query="max-width:880">
+      <Style Selector="TextBlock.actionlabel">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="Button.secondaryaction">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Width" Value="{StaticResource Size.ControlLarge}" />
+      </Style>
+    </ContainerQuery>
+    <!-- Very narrow: a smaller title keeps long game names to two lines. -->
+    <ContainerQuery Name="Overview" Query="max-width:720">
+      <Style Selector="TextBlock#GameTitle">
+        <Setter Property="FontSize" Value="34" />
+      </Style>
+    </ContainerQuery>
+    <!-- Section headers share one height so side-by-side columns line up. -->
+    <Style Selector="Grid.sectionheader">
+      <Setter Property="Height" Value="18" />
+    </Style>
+    <Style Selector="Grid.sectionheader > TextBlock, Grid.sectionheader > StackPanel">
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Grid.detailrow > TextBlock.label">
+      <Setter Property="Foreground" Value="{StaticResource Brush.Text.Tertiary}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ItemsControl.modrows ContentPresenter:nth-last-child(1) Border.rowline">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Grid.detailrow > TextBlock.value">
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="TextAlignment" Value="Right" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="Margin" Value="16,0,0,0" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.Resources>
+    <!-- A verification result: headline, counts per class, then what is not intact. Used for a
+         mod and for the loader. Paths are relative to the mod or game folder. -->
+    <DataTemplate x:Key="VerificationReportTemplate" x:DataType="vm:VerificationReportViewModel">
+      <StackPanel Spacing="10">
+        <ctl:InfoBar Severity="{Binding Tone}"
+                     Title="{Binding Title}"
+                     Message="{Binding Message}"
+                     AutomationProperties.AutomationId="VerificationResult"
+                     AutomationProperties.AccessibilityView="Control"
+                     AutomationProperties.ControlTypeOverride="Group"
+                     AutomationProperties.LiveSetting="Polite"
+                     AutomationProperties.Name="{Binding Title}"
+                     AutomationProperties.HelpText="{Binding Message}" />
+        <ItemsControl ItemsSource="{Binding Counts}" IsVisible="{Binding HasCounts}"
+                      AutomationProperties.AutomationId="VerificationCounts">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel Orientation="Horizontal" ItemSpacing="16" LineSpacing="6" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:VerificationCountRow">
+              <ctl:StatusBadge Text="{Binding Text}" Tone="{Binding Tone}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <ItemsControl ItemsSource="{Binding Findings}" IsVisible="{Binding HasFindings}"
+                      Grid.IsSharedSizeScope="True"
+                      AutomationProperties.AutomationId="VerificationFindings">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:VerificationFindingRow">
+              <!-- The root label is its own element, so no path text can imitate it (q78 L3). -->
+              <Grid Margin="0,3">
+                <!-- The label column is shared by the rows of this list (q92), so every path starts at the same x. -->
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" SharedSizeGroup="PathRootLabel" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Classes="caption secondary" Margin="0,0,6,0" Text="{Binding RootLabel}"
+                           IsVisible="{Binding HasRootLabel}" />
+                <!-- A row without a label (the loader's) spans the label column and starts at the left edge. -->
+                <TextBlock Grid.Column="{Binding PathColumn}" Grid.ColumnSpan="{Binding PathColumnSpan}"
+                           Classes="caption" TextWrapping="Wrap" Text="{Binding Path}" />
+                <ctl:StatusBadge Grid.Column="2" Margin="16,0,0,0" VerticalAlignment="Top"
+                                 Text="{Binding StateText}" Tone="{Binding Tone}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Classes="caption tertiary" Text="{Binding MoreFindingsText}"
+                   IsVisible="{Binding HasMoreFindings}" />
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel>
+
+      <!-- Hero ........................................................................... -->
+      <Panel>
+        <ctl:GameArtwork x:Name="HeroArt" Artwork="{Binding Game.Artwork}" Slot="Hero"
+                         AspectRatio="2.5" MinHeight="300" MaxHeight="520"
+                         OpacityMask="{StaticResource Brush.Mask.FadeBottom}">
+          <ctl:GameArtwork.Scrims>
+            <ctl:ArtworkScrim Brush="{StaticResource Brush.Scrim.Left}" />
+            <ctl:ArtworkScrim Brush="{StaticResource Brush.Scrim.Bottom}" />
+            <ctl:ArtworkScrim Brush="{StaticResource Brush.Scrim.Top}" Height="120" />
+          </ctl:GameArtwork.Scrims>
+        </ctl:GameArtwork>
+
+        <Button Theme="{StaticResource Button.Ghost}" Classes="media"
+                Margin="32,52,0,0" HorizontalAlignment="Left" VerticalAlignment="Top"
+                Padding="10,0,14,0"
+                Command="{Binding BackCommand}"
+                AutomationProperties.AutomationId="BackButton"
+                AutomationProperties.Name="{x:Static res:AppStrings.BackToLibraryName}"
+                ToolTip.Tip="{x:Static res:AppStrings.BackToLibraryName}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <ctl:LineIcon Width="18" Height="18" Data="{StaticResource Icon.ArrowLeft}" />
+            <TextBlock Text="{x:Static res:AppStrings.BackToLibrary}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+
+        <StackPanel Margin="40,0,40,28" VerticalAlignment="Bottom" Spacing="10">
+          <TextBlock x:Name="GameTitle" Classes="display" Text="{Binding Game.Title}" TextWrapping="Wrap"
+                     IsVisible="{Binding !#HeroArt.IsTitleEmbedded}" />
+          <TextBlock Classes="body secondary" Text="{Binding Game.Subtitle}" />
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+            <ctl:StatusBadge Classes="pill" Text="{Binding Game.InstallationStatus}" Tone="{Binding Game.InstallationTone}" />
+            <ctl:StatusBadge x:Name="RunStatusBadge" Classes="pill"
+                             Text="{Binding Game.Launch.RunStatusText}" Tone="{Binding Game.Launch.RunStatusTone}"
+                             IsVisible="{Binding Game.Launch.IsSupported}"
+                             ToolTip.Tip="{Binding Game.Launch.RunStatusHelp}"
+                             AutomationProperties.AutomationId="RunStatusBadge"
+                             AutomationProperties.AccessibilityView="Control"
+                             AutomationProperties.ControlTypeOverride="Text"
+                             AutomationProperties.Name="{Binding Game.Launch.RunStatusText}"
+                             AutomationProperties.HelpText="{Binding Game.Launch.RunStatusHelp}"
+                             AutomationProperties.LiveSetting="Polite" />
+            <Border Background="{StaticResource Brush.Neutral.Subtle}" CornerRadius="{StaticResource Radius.Pill}" Padding="10,4">
+              <TextBlock Classes="caption" FontWeight="Medium" Text="{Binding Game.InstalledModsText}" />
+            </Border>
+            <Border Background="{StaticResource Brush.Neutral.Subtle}" CornerRadius="{StaticResource Radius.Pill}" Padding="10,4">
+              <TextBlock Classes="caption" FontWeight="Medium" Text="{Binding Game.UpdatesText}" />
+            </Border>
+          </StackPanel>
+        </StackPanel>
+      </Panel>
+
+      <!-- Actions ........................................................................ -->
+      <!-- Wraps instead of clipping if translated or scaled labels outgrow the row. -->
+      <WrapPanel x:Name="ActionRow" Orientation="Horizontal" ItemSpacing="10" LineSpacing="10" Margin="40,8,40,0">
+        <Button x:Name="LaunchButton" Theme="{StaticResource Button.Primary}" Classes="large"
+                MinWidth="200"
+                Command="{Binding Game.Launch.LaunchCommand}"
+                IsEnabled="{Binding Game.CanLaunch}"
+                AutomationProperties.AutomationId="LaunchButton"
+                AutomationProperties.Name="{Binding Game.Launch.LaunchButtonText}"
+                AutomationProperties.HelpText="{Binding Game.Launch.LaunchToolTip}"
+                ToolTip.ShowOnDisabled="True"
+                ToolTip.Tip="{Binding Game.Launch.LaunchToolTip}">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <ctl:LineIcon Width="18" Height="18" IsFilled="True" Data="{StaticResource Icon.Play}" />
+            <TextBlock Text="{Binding Game.Launch.LaunchButtonText}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <Button Theme="{StaticResource Button.Secondary}" Classes="large secondaryaction"
+                Command="{Binding BrowseModsCommand}"
+                AutomationProperties.AutomationId="BrowseModsButton"
+                AutomationProperties.Name="{x:Static res:AppStrings.BrowseModsAction}"
+                ToolTip.Tip="{x:Static res:AppStrings.BrowseModsAction}">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <ctl:LineIcon Width="18" Height="18" Data="{StaticResource Icon.Browse}" />
+            <TextBlock Classes="actionlabel" Text="{x:Static res:AppStrings.BrowseModsAction}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <Button Theme="{StaticResource Button.Secondary}" Classes="large secondaryaction"
+                Command="{Binding Game.Mods.CheckForUpdatesCommand}"
+                IsEnabled="{Binding Game.Mods.CanCheckForUpdates}"
+                AutomationProperties.AutomationId="CheckForUpdatesButton"
+                AutomationProperties.Name="{x:Static res:AppStrings.CheckForUpdates}"
+                AutomationProperties.HelpText="{Binding Game.Mods.CheckForUpdatesHelp}"
+                ToolTip.ShowOnDisabled="True"
+                ToolTip.Tip="{Binding Game.Mods.CheckForUpdatesHelp}">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <ctl:LineIcon Width="18" Height="18" Data="{StaticResource Icon.Refresh}" />
+            <TextBlock Classes="actionlabel" Text="{x:Static res:AppStrings.CheckForUpdates}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <Button Theme="{StaticResource Button.Secondary}" Classes="large secondaryaction"
+                Click="OnLocateGameClicked"
+                IsVisible="{Binding Game.CanLocateFolder}"
+                IsEnabled="{Binding Game.CanChangeRegistration}"
+                AutomationProperties.AutomationId="LocateGameButton"
+                AutomationProperties.Name="{x:Static res:AppStrings.LocateGame}"
+                AutomationProperties.HelpText="{Binding Game.LocateGameHelp}"
+                ToolTip.ShowOnDisabled="True"
+                ToolTip.Tip="{Binding Game.LocateGameHelp}">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <ctl:LineIcon Width="18" Height="18" Data="{StaticResource Icon.Folder}" />
+            <TextBlock Classes="actionlabel" Text="{x:Static res:AppStrings.LocateGame}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <!-- A PS2 game is registered by choosing its disc image, not a folder (ADR 0014, O4). -->
+        <Button Theme="{StaticResource Button.Secondary}" Classes="large secondaryaction"
+                Click="OnChooseDiscImageClicked"
+                IsVisible="{Binding Game.UsesDiscImage}"
+                IsEnabled="{Binding Game.CanChangeRegistration}"
+                AutomationProperties.AutomationId="ChooseDiscImageButton"
+                AutomationProperties.Name="{x:Static res:AppStrings.ChooseDiscImage}"
+                AutomationProperties.HelpText="{Binding Game.ChooseDiscImageHelp}"
+                ToolTip.ShowOnDisabled="True"
+                ToolTip.Tip="{Binding Game.ChooseDiscImageHelp}">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <ctl:LineIcon Width="18" Height="18" Data="{StaticResource Icon.FileText}" />
+            <TextBlock Classes="actionlabel" Text="{x:Static res:AppStrings.ChooseDiscImage}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <Button Theme="{StaticResource Button.Secondary}" Classes="large"
+                Command="{Binding Game.RemoveManualPathCommand}"
+                IsVisible="{Binding Game.CanRemoveManualPath}"
+                IsEnabled="{Binding Game.CanChangeRegistration}"
+                AutomationProperties.AutomationId="RemoveGamePathButton"
+                AutomationProperties.Name="{x:Static res:AppStrings.RemoveGamePathName}"
+                AutomationProperties.HelpText="{Binding Game.RemoveGamePathHelp}"
+                ToolTip.ShowOnDisabled="True"
+                ToolTip.Tip="{Binding Game.RemoveGamePathHelp}">
+          <TextBlock Text="{x:Static res:AppStrings.RemoveGamePath}" VerticalAlignment="Center" />
+        </Button>
+      </WrapPanel>
+
+      <ctl:InfoBar Margin="40,16,40,0" Severity="Danger"
+                   Title="{x:Static res:AppStrings.GamePathErrorTitle}"
+                   Message="{Binding Game.PathErrorMessage}"
+                   IsVisible="{Binding Game.HasPathError}" />
+
+      <ctl:InfoBar x:Name="LaunchErrorBar" Margin="40,16,40,0" Severity="Danger"
+                   Title="{x:Static res:AppStrings.LaunchErrorTitle}"
+                   Message="{Binding Game.Launch.LaunchErrorMessage}"
+                   IsVisible="{Binding Game.Launch.HasLaunchError}"
+                   AutomationProperties.AutomationId="LaunchErrorBar"
+                   AutomationProperties.AccessibilityView="Control"
+                   AutomationProperties.ControlTypeOverride="Group"
+                   AutomationProperties.Name="{x:Static res:AppStrings.LaunchErrorTitle}"
+                   AutomationProperties.HelpText="{Binding Game.Launch.LaunchErrorMessage}" />
+
+      <ctl:InfoBar x:Name="QuickExitBar" Margin="40,16,40,0" Severity="Info"
+                   Title="{Binding Game.Launch.QuickExitTitle}"
+                   Message="{Binding Game.Launch.QuickExitMessage}"
+                   IsVisible="{Binding Game.Launch.ShowQuickExitHint}"
+                   AutomationProperties.AutomationId="QuickExitBar"
+                   AutomationProperties.AccessibilityView="Control"
+                   AutomationProperties.ControlTypeOverride="Group"
+                   AutomationProperties.Name="{Binding Game.Launch.QuickExitTitle}"
+                   AutomationProperties.HelpText="{Binding Game.Launch.QuickExitMessage}" />
+
+      <!-- Launch through Steam (ADR 0012): Steam owns the game's process; the launcher watches for it. -->
+      <ctl:InfoBar x:Name="SteamWaitingBar" Margin="40,16,40,0" Severity="Info"
+                   Title="{x:Static res:AppStrings.SteamWaitingTitle}"
+                   Message="{x:Static res:AppStrings.SteamWaitingMessage}"
+                   IsVisible="{Binding Game.Launch.ShowSteamWaitingHint}"
+                   AutomationProperties.AutomationId="SteamWaitingBar"
+                   AutomationProperties.AccessibilityView="Control"
+                   AutomationProperties.ControlTypeOverride="Group"
+                   AutomationProperties.LiveSetting="Polite"
+                   AutomationProperties.Name="{x:Static res:AppStrings.SteamWaitingTitle}"
+                   AutomationProperties.HelpText="{x:Static res:AppStrings.SteamWaitingMessage}" />
+
+      <ctl:InfoBar x:Name="HandedOffBar" Margin="40,16,40,0" Severity="Info"
+                   Title="{x:Static res:AppStrings.HandedOffTitle}"
+                   Message="{x:Static res:AppStrings.HandedOffMessage}"
+                   IsVisible="{Binding Game.Launch.ShowHandedOffHint}"
+                   AutomationProperties.AutomationId="HandedOffBar"
+                   AutomationProperties.AccessibilityView="Control"
+                   AutomationProperties.ControlTypeOverride="Group"
+                   AutomationProperties.LiveSetting="Polite"
+                   AutomationProperties.Name="{x:Static res:AppStrings.HandedOffTitle}"
+                   AutomationProperties.HelpText="{x:Static res:AppStrings.HandedOffMessage}" />
+
+      <!-- An interrupted change is recorded for this game folder (ADR 0013, O7): Launch waits until
+           "Recover now" finishes or undoes it. Nothing recovers automatically. The notice and its
+           button sit 8 px apart; separate bars in the area keep the 16 px used between the other
+           stacked bars of this page. A state that could not be checked has its own notice. -->
+      <StackPanel x:Name="InstallationRecoveryArea" Margin="40,16,40,0" Spacing="16"
+                  IsVisible="{Binding Game.Mods.Recovery.IsVisible}"
+                  AutomationProperties.AutomationId="InstallationRecoveryArea">
+        <StackPanel Spacing="8" IsVisible="{Binding Game.Mods.Recovery.IsRecorded}">
+          <ctl:InfoBar Severity="Warning"
+                       Title="{Binding Game.Mods.Recovery.Title}"
+                       Message="{Binding Game.Mods.Recovery.Message}"
+                       AutomationProperties.AutomationId="InstallationRecoveryNotice"
+                       AutomationProperties.AccessibilityView="Control"
+                       AutomationProperties.ControlTypeOverride="Group"
+                       AutomationProperties.LiveSetting="Polite"
+                       AutomationProperties.Name="{Binding Game.Mods.Recovery.Title}"
+                       AutomationProperties.HelpText="{Binding Game.Mods.Recovery.Message}" />
+          <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="6">
+            <Button Theme="{StaticResource Button.Secondary}"
+                    Command="{Binding Game.Mods.Recovery.RecoverCommand}"
+                    IsEnabled="{Binding Game.Mods.Recovery.CanRecover}"
+                    AutomationProperties.AutomationId="InstallationRecoverButton"
+                    AutomationProperties.Name="{x:Static res:AppStrings.RecoverNow}"
+                    AutomationProperties.HelpText="{Binding Game.Mods.Recovery.RecoverHelp}"
+                    ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding Game.Mods.Recovery.RecoverHelp}">
+              <TextBlock Text="{x:Static res:AppStrings.RecoverNow}" />
+            </Button>
+            <TextBlock Classes="caption secondary" VerticalAlignment="Center" TextWrapping="Wrap"
+                       Text="{Binding Game.Mods.Recovery.RecoveringText}"
+                       IsVisible="{Binding Game.Mods.Recovery.IsRecovering}"
+                       AutomationProperties.AutomationId="InstallationRecoveryProgress"
+                       AutomationProperties.LiveSetting="Polite" />
+          </WrapPanel>
+        </StackPanel>
+        <!-- "Could not check" with "Check again" (owner decision D2): one more read on demand, no timer. -->
+        <StackPanel Spacing="8" IsVisible="{Binding Game.Mods.Recovery.IsUncertain}">
+          <ctl:InfoBar Severity="Warning"
+                       Title="{Binding Game.Mods.Recovery.UncertainTitle}"
+                       Message="{Binding Game.Mods.Recovery.UncertainMessage}"
+                       AutomationProperties.AutomationId="InstallationRecoveryUncertain"
+                       AutomationProperties.AccessibilityView="Control"
+                       AutomationProperties.ControlTypeOverride="Group"
+                       AutomationProperties.LiveSetting="Polite"
+                       AutomationProperties.Name="{Binding Game.Mods.Recovery.UncertainTitle}"
+                       AutomationProperties.HelpText="{Binding Game.Mods.Recovery.UncertainMessage}" />
+          <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="6">
+            <Button Theme="{StaticResource Button.Secondary}"
+                    Command="{Binding Game.Mods.Recovery.CheckAgainCommand}"
+                    IsEnabled="{Binding Game.Mods.Recovery.CanCheckAgain}"
+                    AutomationProperties.AutomationId="InstallationRecoveryCheckAgainButton"
+                    AutomationProperties.Name="{x:Static res:AppStrings.RecoveryCheckAgain}"
+                    AutomationProperties.HelpText="{Binding Game.Mods.Recovery.CheckAgainHelp}"
+                    ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding Game.Mods.Recovery.CheckAgainHelp}">
+              <TextBlock Text="{x:Static res:AppStrings.RecoveryCheckAgain}" />
+            </Button>
+            <TextBlock Classes="caption secondary" VerticalAlignment="Center" TextWrapping="Wrap"
+                       Text="{Binding Game.Mods.Recovery.CheckAgainRunningText}"
+                       IsVisible="{Binding Game.Mods.Recovery.IsCheckingAgain}"
+                       AutomationProperties.AutomationId="InstallationRecoveryCheckAgainProgress"
+                       AutomationProperties.LiveSetting="Polite" />
+          </WrapPanel>
+        </StackPanel>
+        <ctl:InfoBar Severity="{Binding Game.Mods.Recovery.ResultTone}"
+                     Title="{Binding Game.Mods.Recovery.ResultTitle}"
+                     Message="{Binding Game.Mods.Recovery.ResultMessage}"
+                     IsVisible="{Binding Game.Mods.Recovery.HasResult}"
+                     AutomationProperties.AutomationId="InstallationRecoveryResult"
+                     AutomationProperties.AccessibilityView="Control"
+                     AutomationProperties.ControlTypeOverride="Group"
+                     AutomationProperties.LiveSetting="Polite"
+                     AutomationProperties.Name="{Binding Game.Mods.Recovery.ResultTitle}"
+                     AutomationProperties.HelpText="{Binding Game.Mods.Recovery.ResultMessage}" />
+      </StackPanel>
+
+      <!-- One bar per installed mod whose required game is missing or cannot be checked. -->
+      <ItemsControl x:Name="PrerequisiteWarnings" Margin="40,16,40,0"
+                    ItemsSource="{Binding Game.Mods.Warnings}"
+                    IsVisible="{Binding Game.Mods.HasWarnings}"
+                    AutomationProperties.AutomationId="PrerequisiteWarnings">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Spacing="8" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String">
+            <ctl:InfoBar Severity="Warning"
+                         Title="{x:Static res:AppStrings.InstalledPrerequisiteTitle}"
+                         Message="{Binding}"
+                         AutomationProperties.AccessibilityView="Control"
+                         AutomationProperties.ControlTypeOverride="Group"
+                         AutomationProperties.Name="{x:Static res:AppStrings.InstalledPrerequisiteTitle}"
+                         AutomationProperties.HelpText="{Binding}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <ctl:InfoBar x:Name="DevelopmentPreviewBar" Margin="40,16,40,0" Severity="Info"
+                   Title="{x:Static res:AppStrings.DevelopmentPreviewTitle}"
+                   Message="{x:Static res:AppStrings.DevelopmentPreviewMessage}"
+                   IsVisible="{Binding Game.Mods.IsDevelopmentPreview}"
+                   AutomationProperties.AutomationId="DevelopmentPreviewBar"
+                   AutomationProperties.AccessibilityView="Control"
+                   AutomationProperties.ControlTypeOverride="Group"
+                   AutomationProperties.Name="{x:Static res:AppStrings.DevelopmentPreviewTitle}"
+                   AutomationProperties.HelpText="{x:Static res:AppStrings.DevelopmentPreviewMessage}" />
+
+      <ctl:InfoBar Margin="40,24,40,0" Severity="Neutral"
+                   Title="{x:Static res:AppStrings.OverviewNoticeTitle}"
+                   Message="{x:Static res:AppStrings.OverviewNoticeMessage}" />
+
+      <!-- Body ........................................................................... -->
+      <DockPanel Margin="40,32,40,48">
+        <StackPanel x:Name="DetailsColumn" Spacing="28">
+          <StackPanel x:Name="InstallationSection" Spacing="12">
+            <Grid Classes="sectionheader">
+              <StackPanel Classes="sectionheading">
+                <ctl:LineIcon Data="{StaticResource Icon.Folder}" />
+                <TextBlock Text="{x:Static res:AppStrings.InstallationSection}" />
+              </StackPanel>
+            </Grid>
+            <Border Classes="panel" Padding="20,18">
+              <StackPanel Spacing="14">
+                <Grid Classes="detailrow" ColumnDefinitions="Auto,*">
+                  <TextBlock Classes="label" Text="{x:Static res:AppStrings.StatusLabel}" />
+                  <ctl:StatusBadge Grid.Column="1" HorizontalAlignment="Right"
+                                   Text="{Binding Game.InstallationShortStatus}" Tone="{Binding Game.InstallationTone}" />
+                </Grid>
+                <Grid Classes="detailrow" ColumnDefinitions="Auto,*">
+                  <TextBlock Classes="label" Text="{x:Static res:AppStrings.LocationLabel}" />
+                  <TextBlock Grid.Column="1" Classes="value" Text="{Binding Game.InstallLocation}" />
+                </Grid>
+                <Grid Classes="detailrow" ColumnDefinitions="Auto,*"
+                      IsVisible="{Binding Game.HasExecutablePath}">
+                  <TextBlock Classes="label" Text="{x:Static res:AppStrings.ExecutableLocationLabel}" />
+                  <TextBlock Grid.Column="1" Classes="value" Text="{Binding Game.InstallExecutablePath}" />
+                </Grid>
+                <Grid Classes="detailrow" ColumnDefinitions="Auto,*"
+                      IsVisible="{Binding Game.UsesDiscImage}"
+                      AutomationProperties.AutomationId="DiscImageRow">
+                  <TextBlock Classes="label" Text="{x:Static res:AppStrings.DiscImageLabel}" />
+                  <TextBlock Grid.Column="1" Classes="value" Text="{Binding Game.DiscImageFileName}"
+                             AutomationProperties.AutomationId="InstallationDiscImageName" />
+                </Grid>
+                <TextBlock Classes="caption tertiary" Text="{x:Static res:AppStrings.DiscImageChecking}"
+                           IsVisible="{Binding Game.IsCheckingDiscImage}"
+                           AutomationProperties.AutomationId="DiscImageCheckingNote"
+                           TextWrapping="Wrap" LineHeight="18" />
+                <TextBlock Classes="caption" Foreground="{StaticResource Brush.Warning}"
+                           Text="{x:Static res:AppStrings.DiscImageFolderOnlyNote}"
+                           IsVisible="{Binding Game.ShowDiscImageFolderOnlyNote}"
+                           AutomationProperties.AutomationId="DiscImageFolderOnlyNote"
+                           TextWrapping="Wrap" LineHeight="18" />
+                <TextBlock Classes="caption tertiary" Text="{x:Static res:AppStrings.ExecutableDetectedNote}"
+                           IsVisible="{Binding Game.IsExecutableDetected}"
+                           AutomationProperties.AutomationId="ExecutableDetectedNote"
+                           TextWrapping="Wrap" LineHeight="18" />
+                <Button Theme="{StaticResource Button.Secondary}" Classes="large secondaryaction"
+                        Click="OnSelectExecutableClicked"
+                        IsVisible="{Binding Game.CanSelectExecutable}"
+                        IsEnabled="{Binding Game.CanChangeRegistration}"
+                        AutomationProperties.AutomationId="SelectGameExecutableButton"
+                        AutomationProperties.Name="{x:Static res:AppStrings.SelectGameExecutable}"
+                        AutomationProperties.HelpText="{Binding Game.SelectExecutableHelp}"
+                        ToolTip.ShowOnDisabled="True"
+                        ToolTip.Tip="{Binding Game.SelectExecutableHelp}">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <ctl:LineIcon Width="18" Height="18" Data="{StaticResource Icon.FileText}" />
+                    <TextBlock Classes="actionlabel" Text="{x:Static res:AppStrings.SelectGameExecutable}"
+                               VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Border Classes="divider" />
+                <TextBlock Classes="caption tertiary" Text="{Binding Game.InstallationExplanation}"
+                           TextWrapping="Wrap" LineHeight="18" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <StackPanel x:Name="LaunchOptionsSection" Spacing="12" IsVisible="{Binding Game.Launch.IsSupported}">
+            <Grid Classes="sectionheader">
+              <StackPanel Classes="sectionheading">
+                <ctl:LineIcon Data="{StaticResource Icon.Sliders}" />
+                <TextBlock Text="{x:Static res:AppStrings.LaunchOptionsSection}" />
+              </StackPanel>
+            </Grid>
+            <Border Classes="panel" Padding="20,18">
+              <StackPanel Spacing="16">
+                <!-- A PS2 game starts in PCSX2 only (ADR 0014): the method line, the PCSX2 program,
+                     the disc image (a registration change, not part of Save), the two toggles and a
+                     note that PCSX2's own settings are used. No arguments or working directory. -->
+                <StackPanel x:Name="Pcsx2Options" Spacing="16" IsVisible="{Binding Game.Launch.ShowsPcsx2Options}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ctl:LineIcon Width="16" Height="16" Data="{StaticResource Icon.Gamepad}" VerticalAlignment="Center" />
+                    <TextBlock Classes="body" FontWeight="SemiBold" VerticalAlignment="Center"
+                               Text="{x:Static res:AppStrings.LaunchMethodPcsx2}"
+                               AutomationProperties.AutomationId="LaunchMethodPcsx2" />
+                  </StackPanel>
+                  <StackPanel Classes="field">
+                    <TextBlock Classes="fieldlabel" Text="{x:Static res:AppStrings.Pcsx2ProgramLabel}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBlock Classes="body" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                 Text="{Binding Game.Launch.EmulatorFileName}"
+                                 AutomationProperties.AutomationId="Pcsx2ProgramName"
+                                 AutomationProperties.Name="{x:Static res:AppStrings.Pcsx2ProgramLabel}" />
+                      <Button Grid.Column="1" Theme="{StaticResource Button.Secondary}"
+                              Click="OnChoosePcsx2Clicked"
+                              IsEnabled="{Binding Game.Launch.CanEditOptions}"
+                              AutomationProperties.AutomationId="ChoosePcsx2Button"
+                              AutomationProperties.Name="{x:Static res:AppStrings.ChoosePcsx2Name}"
+                              AutomationProperties.HelpText="{x:Static res:AppStrings.Pcsx2ProgramHelp}"
+                              ToolTip.Tip="{x:Static res:AppStrings.ChoosePcsx2Name}">
+                        <TextBlock Text="{x:Static res:AppStrings.ChoosePcsx2}" VerticalAlignment="Center" />
+                      </Button>
+                    </Grid>
+                    <TextBlock Classes="fieldhelp" Text="{x:Static res:AppStrings.Pcsx2ProgramHelp}" />
+                  </StackPanel>
+                  <StackPanel Classes="field">
+                    <TextBlock Classes="fieldlabel" Text="{x:Static res:AppStrings.DiscImageLabel}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBlock Classes="body" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                 Text="{Binding Game.Launch.DiscImageFileName}"
+                                 AutomationProperties.AutomationId="DiscImageName"
+                                 AutomationProperties.Name="{x:Static res:AppStrings.DiscImageLabel}" />
+                      <Button Grid.Column="1" Theme="{StaticResource Button.Secondary}"
+                              Click="OnChooseDiscImageClicked"
+                              IsEnabled="{Binding Game.CanChangeRegistration}"
+                              AutomationProperties.AutomationId="ChangeDiscImageButton"
+                              AutomationProperties.Name="{x:Static res:AppStrings.ChangeDiscImageName}"
+                              AutomationProperties.HelpText="{Binding Game.ChooseDiscImageHelp}"
+                              ToolTip.ShowOnDisabled="True"
+                              ToolTip.Tip="{Binding Game.ChooseDiscImageHelp}">
+                        <TextBlock Text="{x:Static res:AppStrings.ChangeDiscImage}" VerticalAlignment="Center" />
+                      </Button>
+                    </Grid>
+                    <TextBlock Classes="fieldhelp" Text="{x:Static res:AppStrings.ChooseDiscImageHelp}" />
+                  </StackPanel>
+                  <StackPanel Classes="field">
+                    <CheckBox x:Name="StartFullscreenCheckBox"
+                              IsChecked="{Binding Game.Launch.StartFullscreen}"
+                              IsEnabled="{Binding Game.Launch.CanEditOptions}"
+                              Content="{x:Static res:AppStrings.StartFullscreen}"
+                              AutomationProperties.AutomationId="StartFullscreenCheckBox"
+                              AutomationProperties.HelpText="{x:Static res:AppStrings.StartFullscreenHelp}" />
+                    <TextBlock Classes="fieldhelp" Margin="28,0,0,0" Text="{x:Static res:AppStrings.StartFullscreenHelp}" />
+                  </StackPanel>
+                  <StackPanel Classes="field">
+                    <CheckBox x:Name="ExitWithGameCheckBox"
+                              IsChecked="{Binding Game.Launch.ExitWithGame}"
+                              IsEnabled="{Binding Game.Launch.CanEditOptions}"
+                              Content="{x:Static res:AppStrings.ExitWithGame}"
+                              AutomationProperties.AutomationId="ExitWithGameCheckBox"
+                              AutomationProperties.HelpText="{x:Static res:AppStrings.ExitWithGameHelp}" />
+                    <TextBlock Classes="fieldhelp" Margin="28,0,0,0" Text="{x:Static res:AppStrings.ExitWithGameHelp}" />
+                  </StackPanel>
+                  <ctl:InfoBar Severity="Info"
+                               Title="{x:Static res:AppStrings.Pcsx2ProfileNoticeTitle}"
+                               Message="{x:Static res:AppStrings.Pcsx2ProfileNoticeMessage}"
+                               AutomationProperties.AutomationId="Pcsx2ProfileNotice"
+                               AutomationProperties.AccessibilityView="Control"
+                               AutomationProperties.ControlTypeOverride="Group"
+                               AutomationProperties.Name="{x:Static res:AppStrings.Pcsx2ProfileNoticeTitle}"
+                               AutomationProperties.HelpText="{x:Static res:AppStrings.Pcsx2ProfileNoticeMessage}" />
+                </StackPanel>
+                <StackPanel x:Name="DirectOptions" Spacing="16" IsVisible="{Binding Game.Launch.ShowsDirectOptions}">
+                  <StackPanel Classes="field">
+                    <TextBlock Classes="fieldlabel" Text="{x:Static res:AppStrings.LaunchArgumentsLabel}" />
+                    <TextBox x:Name="LaunchArgumentsBox" Classes="multiline"
+                             AcceptsReturn="True" AcceptsTab="False" TextWrapping="NoWrap"
+                             ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                             Text="{Binding Game.Launch.ArgumentsText}"
+                             IsEnabled="{Binding Game.Launch.CanEditOptions}"
+                             PlaceholderText="{x:Static res:AppStrings.LaunchArgumentsPlaceholder}"
+                             AutomationProperties.AutomationId="LaunchArgumentsBox"
+                             AutomationProperties.Name="{x:Static res:AppStrings.LaunchArgumentsLabel}"
+                             AutomationProperties.HelpText="{Binding Game.Launch.ArgumentsHelp}" />
+                    <TextBlock Classes="fieldhelp" Text="{Binding Game.Launch.ArgumentsHelp}" />
+                  </StackPanel>
+                  <StackPanel Classes="field">
+                    <TextBlock Classes="fieldlabel" Text="{x:Static res:AppStrings.WorkingDirectoryLabel}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBox x:Name="WorkingDirectoryBox"
+                               Text="{Binding Game.Launch.WorkingDirectoryText}"
+                               IsEnabled="{Binding Game.Launch.CanEditWorkingDirectory}"
+                               PlaceholderText="{x:Static res:AppStrings.WorkingDirectoryPlaceholder}"
+                               AutomationProperties.AutomationId="WorkingDirectoryBox"
+                               AutomationProperties.Name="{x:Static res:AppStrings.WorkingDirectoryLabel}"
+                               AutomationProperties.HelpText="{Binding Game.Launch.WorkingDirectoryHelp}" />
+                      <Button Grid.Column="1" Theme="{StaticResource Button.Secondary}" Classes="icononly"
+                              Click="OnBrowseWorkingDirectoryClicked"
+                              IsEnabled="{Binding Game.Launch.CanEditWorkingDirectory}"
+                              AutomationProperties.AutomationId="BrowseWorkingDirectoryButton"
+                              AutomationProperties.Name="{x:Static res:AppStrings.BrowseWorkingDirectoryName}"
+                              ToolTip.Tip="{x:Static res:AppStrings.BrowseWorkingDirectoryName}">
+                        <ctl:LineIcon Width="16" Height="16" Data="{StaticResource Icon.Folder}" />
+                      </Button>
+                    </Grid>
+                    <TextBlock Classes="fieldhelp" Text="{Binding Game.Launch.WorkingDirectoryHelp}" />
+                  </StackPanel>
+                  <StackPanel Classes="field">
+                    <CheckBox x:Name="LaunchThroughSteamCheckBox"
+                              IsChecked="{Binding Game.Launch.LaunchThroughSteam}"
+                              IsEnabled="{Binding Game.Launch.CanEditLaunchMethod}"
+                              Content="{x:Static res:AppStrings.LaunchThroughSteam}"
+                              AutomationProperties.AutomationId="LaunchThroughSteamCheckBox"
+                              AutomationProperties.HelpText="{Binding Game.Launch.LaunchThroughSteamHelp}"
+                              ToolTip.ShowOnDisabled="True"
+                              ToolTip.Tip="{Binding Game.Launch.LaunchThroughSteamHelp}" />
+                    <TextBlock Classes="fieldhelp" Margin="28,0,0,0" Text="{Binding Game.Launch.LaunchThroughSteamHelp}" />
+                  </StackPanel>
+                  <StackPanel Classes="field">
+                    <CheckBox x:Name="AllowMultipleInstancesCheckBox"
+                              IsChecked="{Binding Game.Launch.AllowMultipleInstances}"
+                              IsEnabled="{Binding Game.Launch.CanEditOptions}"
+                              Content="{x:Static res:AppStrings.AllowMultipleInstances}"
+                              AutomationProperties.AutomationId="AllowMultipleInstancesCheckBox"
+                              AutomationProperties.HelpText="{x:Static res:AppStrings.AllowMultipleInstancesHelp}" />
+                    <TextBlock Classes="fieldhelp" Margin="28,0,0,0" Text="{x:Static res:AppStrings.AllowMultipleInstancesHelp}" />
+                  </StackPanel>
+                </StackPanel>
+                <ctl:InfoBar x:Name="LaunchOptionsMessage"
+                             Severity="{Binding Game.Launch.OptionsMessageTone}"
+                             Title="{Binding Game.Launch.OptionsMessageTitle}"
+                             Message="{Binding Game.Launch.OptionsMessage}"
+                             IsVisible="{Binding Game.Launch.HasOptionsMessage}"
+                             AutomationProperties.AutomationId="LaunchOptionsMessage"
+                             AutomationProperties.AccessibilityView="Control"
+                             AutomationProperties.ControlTypeOverride="Group"
+                             AutomationProperties.Name="{Binding Game.Launch.OptionsMessageTitle}"
+                             AutomationProperties.HelpText="{Binding Game.Launch.OptionsMessage}"
+                             AutomationProperties.LiveSetting="Polite" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                  <Button x:Name="ResetLaunchOptionsButton" Theme="{StaticResource Button.Secondary}"
+                          Command="{Binding Game.Launch.ResetLaunchOptionsCommand}"
+                          IsEnabled="{Binding Game.Launch.CanResetOptions}"
+                          AutomationProperties.AutomationId="ResetLaunchOptionsButton"
+                          AutomationProperties.Name="{x:Static res:AppStrings.ResetLaunchOptionsName}"
+                          ToolTip.Tip="{x:Static res:AppStrings.ResetLaunchOptionsName}">
+                    <TextBlock Text="{x:Static res:AppStrings.ResetLaunchOptions}" VerticalAlignment="Center" />
+                  </Button>
+                  <Button x:Name="SaveLaunchOptionsButton" Theme="{StaticResource Button.Secondary}"
+                          Command="{Binding Game.Launch.SaveLaunchOptionsCommand}"
+                          IsEnabled="{Binding Game.Launch.CanSaveOptions}"
+                          AutomationProperties.AutomationId="SaveLaunchOptionsButton"
+                          AutomationProperties.Name="{x:Static res:AppStrings.SaveLaunchOptionsName}"
+                          ToolTip.Tip="{x:Static res:AppStrings.SaveLaunchOptionsName}">
+                    <TextBlock Text="{x:Static res:AppStrings.SaveLaunchOptions}" VerticalAlignment="Center" />
+                  </Button>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <StackPanel Spacing="12" IsVisible="{Binding BepInExLoader.IsVisible}">
+            <Grid Classes="sectionheader" ColumnDefinitions="*,Auto">
+              <StackPanel Classes="sectionheading">
+                <ctl:LineIcon Data="{StaticResource Icon.Installed}" />
+                <TextBlock Text="{x:Static res:AppStrings.LoaderSection}" />
+              </StackPanel>
+              <ctl:StatusBadge Grid.Column="1" Text="{Binding BepInExLoader.StatusText}"
+                               Tone="{Binding BepInExLoader.StatusTone}"
+                               AutomationProperties.AutomationId="BepInExLoaderStatus"
+                               AutomationProperties.Name="{Binding BepInExLoader.StatusText}" />
+            </Grid>
+            <Border Classes="panel" Padding="20,18">
+              <StackPanel Spacing="14">
+                <TextBlock Classes="caption secondary" TextWrapping="Wrap" LineHeight="18"
+                           Text="{Binding BepInExLoader.Description}" />
+                <TextBlock Classes="caption secondary" TextWrapping="Wrap"
+                           Text="{Binding BepInExLoader.ResultMessage}"
+                           IsVisible="{Binding BepInExLoader.HasResultMessage}"
+                           AutomationProperties.AutomationId="BepInExLoaderResult" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                  <Button Theme="{StaticResource Button.Primary}"
+                          Command="{Binding BepInExLoader.RequestInstallCommand}"
+                          IsEnabled="{Binding BepInExLoader.CanRequestInstall}"
+                          AutomationProperties.AutomationId="InstallBepInExLoaderButton"
+                          AutomationProperties.Name="{x:Static res:AppStrings.LoaderInstall}"
+                          ToolTip.ShowOnDisabled="True"
+                          ToolTip.Tip="{Binding BepInExLoader.Description}">
+                    <TextBlock Text="{Binding BepInExLoader.InstallButtonText}" />
+                  </Button>
+                  <Button Theme="{StaticResource Button.Secondary}"
+                          Command="{Binding BepInExLoader.RequestUninstallCommand}"
+                          IsEnabled="{Binding BepInExLoader.CanRequestUninstall}"
+                          AutomationProperties.AutomationId="UninstallBepInExLoaderButton"
+                          AutomationProperties.Name="{x:Static res:AppStrings.LoaderUninstall}"
+                          ToolTip.ShowOnDisabled="True"
+                          ToolTip.Tip="{Binding BepInExLoader.Description}">
+                    <TextBlock Text="{Binding BepInExLoader.UninstallButtonText}" />
+                  </Button>
+                </StackPanel>
+                <!-- Read-only check of a loader that Cryostation installed; on its own row, so the
+                     two existing actions keep their place in the narrow details column. -->
+                <Button Theme="{StaticResource Button.Ghost}" HorizontalAlignment="Right"
+                        Command="{Binding BepInExLoader.VerifyFilesCommand}"
+                        IsEnabled="{Binding BepInExLoader.CanVerifyFiles}"
+                        IsVisible="{Binding BepInExLoader.ShowVerifyFiles}"
+                        AutomationProperties.AutomationId="VerifyBepInExLoaderButton"
+                        AutomationProperties.Name="{x:Static res:AppStrings.LoaderVerifyFilesName}"
+                        AutomationProperties.HelpText="{Binding BepInExLoader.VerifyFilesHelp}"
+                        ToolTip.ShowOnDisabled="True"
+                        ToolTip.Tip="{Binding BepInExLoader.VerifyFilesHelp}">
+                  <TextBlock Text="{x:Static res:AppStrings.ModVerifyFiles}" />
+                </Button>
+                <TextBlock Classes="caption secondary"
+                           Text="{x:Static res:AppStrings.VerifyChecking}"
+                           IsVisible="{Binding BepInExLoader.IsVerifyingFiles}"
+                           AutomationProperties.LiveSetting="Polite" />
+                <ContentControl x:Name="LoaderVerificationReport"
+                                Content="{Binding BepInExLoader.VerificationReport}"
+                                ContentTemplate="{StaticResource VerificationReportTemplate}"
+                                IsVisible="{Binding BepInExLoader.HasVerificationReport}" />
+                <StackPanel Spacing="8" IsVisible="{Binding BepInExLoader.ShowInstallConfirmation}">
+                  <TextBlock Classes="caption secondary" TextWrapping="Wrap"
+                             Text="{Binding BepInExLoader.InstallConfirmationText}" />
+                  <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
+                    <Button Theme="{StaticResource Button.Primary}"
+                            Command="{Binding BepInExLoader.ConfirmInstallCommand}"
+                            AutomationProperties.AutomationId="ConfirmInstallBepInExLoaderButton"
+                            AutomationProperties.Name="{x:Static res:AppStrings.LoaderConfirmInstall}">
+                      <TextBlock Text="{x:Static res:AppStrings.LoaderConfirmInstall}" />
+                    </Button>
+                    <Button Theme="{StaticResource Button.Ghost}"
+                            Command="{Binding BepInExLoader.CancelInstallCommand}"
+                            AutomationProperties.AutomationId="CancelInstallBepInExLoaderButton"
+                            AutomationProperties.Name="{x:Static res:AppStrings.LoaderCancel}">
+                      <TextBlock Text="{x:Static res:AppStrings.LoaderCancel}" />
+                    </Button>
+                  </WrapPanel>
+                </StackPanel>
+                <StackPanel Spacing="8" IsVisible="{Binding BepInExLoader.ShowUninstallConfirmation}">
+                  <TextBlock Classes="caption secondary" TextWrapping="Wrap"
+                             Text="{Binding BepInExLoader.UninstallConfirmationText}" />
+                  <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
+                    <Button Theme="{StaticResource Button.Secondary}"
+                            Command="{Binding BepInExLoader.ConfirmUninstallCommand}"
+                            AutomationProperties.AutomationId="ConfirmUninstallBepInExLoaderButton"
+                            AutomationProperties.Name="{x:Static res:AppStrings.LoaderConfirmUninstall}">
+                      <TextBlock Text="{x:Static res:AppStrings.LoaderConfirmUninstall}" />
+                    </Button>
+                    <Button Theme="{StaticResource Button.Ghost}"
+                            Command="{Binding BepInExLoader.CancelUninstallCommand}"
+                            AutomationProperties.AutomationId="CancelUninstallBepInExLoaderButton"
+                            AutomationProperties.Name="{x:Static res:AppStrings.LoaderCancel}">
+                      <TextBlock Text="{x:Static res:AppStrings.LoaderCancel}" />
+                    </Button>
+                  </WrapPanel>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <StackPanel Spacing="12">
+            <Grid Classes="sectionheader">
+              <StackPanel Classes="sectionheading">
+                <ctl:LineIcon Data="{StaticResource Icon.Info}" />
+                <TextBlock Text="{x:Static res:AppStrings.AboutGameSection}" />
+              </StackPanel>
+            </Grid>
+            <Border Classes="panel" Padding="20,18">
+              <StackPanel Spacing="14">
+                <Grid Classes="detailrow" ColumnDefinitions="Auto,*">
+                  <TextBlock Classes="label" Text="{x:Static res:AppStrings.DeveloperLabel}" />
+                  <TextBlock Grid.Column="1" Classes="value" Text="{Binding Game.Developer}" />
+                </Grid>
+                <Grid Classes="detailrow" ColumnDefinitions="Auto,*">
+                  <TextBlock Classes="label" Text="{x:Static res:AppStrings.ReleasedLabel}" />
+                  <TextBlock Grid.Column="1" Classes="value" Text="{Binding Game.ReleaseYear}" />
+                </Grid>
+                <Grid Classes="detailrow" ColumnDefinitions="Auto,*">
+                  <TextBlock Classes="label" Text="{x:Static res:AppStrings.ArtworkLabel}" />
+                  <TextBlock Grid.Column="1" Classes="value" Text="{Binding Game.ArtworkCredit}" />
+                </Grid>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel Spacing="28">
+          <StackPanel Spacing="12">
+            <Grid Classes="sectionheader" ColumnDefinitions="*,Auto">
+              <StackPanel Classes="sectionheading">
+                <ctl:LineIcon Data="{StaticResource Icon.Installed}" />
+                <TextBlock Text="{x:Static res:AppStrings.InstalledModsSection}" />
+              </StackPanel>
+              <TextBlock Grid.Column="1" Classes="caption tertiary" Text="{Binding Game.InstalledModsText}" />
+            </Grid>
+            <Border Classes="panel" ClipToBounds="True">
+              <Panel>
+                <ItemsControl x:Name="InstalledModRows" Classes="modrows"
+                              ItemsSource="{Binding Game.Mods.InstalledMods}"
+                              IsVisible="{Binding Game.HasInstalledMods}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:InstalledModRowViewModel">
+                      <StackPanel>
+                        <Grid Margin="20,14" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                          <StackPanel Spacing="3" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Classes="caption secondary" Text="{Binding VersionText}" />
+                          </StackPanel>
+                          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <ctl:StatusBadge Text="{Binding StatusText}" Tone="{Binding StatusTone}"
+                                             IsVisible="{Binding HasStatus}" />
+                            <Button Theme="{StaticResource Button.Ghost}"
+                                    Command="{Binding VerifyCommand}"
+                                    IsEnabled="{Binding Integrity.CanVerify}"
+                                    AutomationProperties.AutomationId="InstalledModVerifyButton"
+                                    AutomationProperties.Name="{Binding VerifyName}"
+                                    AutomationProperties.HelpText="{Binding Integrity.VerifyHelp}"
+                                    ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding Integrity.VerifyHelp}">
+                              <TextBlock Text="{x:Static res:AppStrings.ModVerifyFiles}" />
+                            </Button>
+                            <Button Theme="{StaticResource Button.Ghost}"
+                                    Command="{Binding RequestUninstallCommand}"
+                                    IsEnabled="{Binding CanUninstall}"
+                                    AutomationProperties.AutomationId="InstalledModUninstallButton"
+                                    AutomationProperties.Name="{x:Static res:AppStrings.ModUninstall}"
+                                    AutomationProperties.HelpText="{Binding UninstallHelp}"
+                                    ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding UninstallHelp}">
+                              <TextBlock Text="{x:Static res:AppStrings.ModUninstall}" />
+                            </Button>
+                            <Button Theme="{StaticResource Button.Ghost}"
+                                    Command="{Binding DetailsCommand}"
+                                    IsVisible="{Binding CanOpenDetails}"
+                                    AutomationProperties.Name="{Binding DetailsName}"
+                                    ToolTip.Tip="{Binding DetailsName}">
+                              <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="{x:Static res:AppStrings.ModDetails}" VerticalAlignment="Center" />
+                                <ctl:LineIcon Width="16" Height="16" Data="{StaticResource Icon.ChevronRight}" />
+                              </StackPanel>
+                            </Button>
+                          </StackPanel>
+                        </Grid>
+                        <StackPanel Margin="20,0,20,14" Spacing="8"
+                                    IsVisible="{Binding ShowUninstallConfirmation}">
+                          <TextBlock Classes="caption secondary" TextWrapping="Wrap"
+                                     Text="{Binding UninstallConfirmationText}" />
+                          <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
+                            <Button Theme="{StaticResource Button.Secondary}" Command="{Binding ConfirmUninstallCommand}"
+                                    AutomationProperties.AutomationId="InstalledModConfirmUninstallButton"
+                                    AutomationProperties.Name="{x:Static res:AppStrings.ModConfirmUninstall}">
+                              <TextBlock Text="{x:Static res:AppStrings.ModConfirmUninstall}" />
+                            </Button>
+                            <Button Theme="{StaticResource Button.Ghost}" Command="{Binding CancelUninstallCommand}"
+                                    AutomationProperties.AutomationId="InstalledModCancelUninstallButton"
+                                    AutomationProperties.Name="{x:Static res:AppStrings.ModCancelInstall}">
+                              <TextBlock Text="{x:Static res:AppStrings.ModCancelInstall}" />
+                            </Button>
+                          </WrapPanel>
+                        </StackPanel>
+                        <TextBlock Classes="caption secondary" Margin="20,0,20,14" TextWrapping="Wrap"
+                                   Text="{Binding UninstallResult}" IsVisible="{Binding HasUninstallResult}" />
+                        <Border Classes="divider rowline" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ctl:EmptyState Classes="inline" Margin="24,22"
+                                Icon="{StaticResource Icon.Installed}"
+                                Title="{x:Static res:AppStrings.InstalledModsEmptyTitle}"
+                                Description="{Binding Game.InstalledModsEmptyDescription}"
+                                IsVisible="{Binding Game.Mods.ShowNoInstalledMods}"
+                                AutomationProperties.AutomationId="InstalledModsEmptyState" />
+                <!-- Unreadable ownership records mean the installed mods are unknown, not none. -->
+                <ctl:EmptyState Classes="inline" Margin="24,22"
+                                Icon="{StaticResource Icon.Installed}"
+                                Title="{x:Static res:AppStrings.InstalledModsUnavailableTitle}"
+                                Description="{x:Static res:AppStrings.InstalledModsUnavailableDescription}"
+                                IsVisible="{Binding Game.Mods.ShowRecordsUnavailable}"
+                                AutomationProperties.AutomationId="InstalledModsRecordsUnavailableState" />
+              </Panel>
+            </Border>
+            <!-- A repair that the launcher did not finish (UML-F5a): it ended while the repair ran.
+                 "Verify files" is the normal read-only check; "Dismiss" only removes the launcher's
+                 own note. -->
+            <ItemsControl x:Name="InterruptedRepairNotices"
+                          ItemsSource="{Binding Game.Mods.Integrity.InterruptedRepairs}"
+                          IsVisible="{Binding Game.Mods.Integrity.HasInterruptedRepairs}"
+                          AutomationProperties.AutomationId="InterruptedRepairNotices">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="8" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:InterruptedRepairNoticeViewModel">
+                  <StackPanel Spacing="8">
+                    <ctl:InfoBar Severity="Warning"
+                                 Title="{Binding Title}"
+                                 Message="{Binding Message}"
+                                 AutomationProperties.AutomationId="InterruptedRepairNotice"
+                                 AutomationProperties.AccessibilityView="Control"
+                                 AutomationProperties.ControlTypeOverride="Group"
+                                 AutomationProperties.LiveSetting="Polite"
+                                 AutomationProperties.Name="{Binding Title}"
+                                 AutomationProperties.HelpText="{Binding Message}" />
+                    <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
+                      <Button Theme="{StaticResource Button.Secondary}"
+                              Command="{Binding VerifyCommand}"
+                              IsVisible="{Binding ShowVerify}"
+                              IsEnabled="{Binding CanVerify}"
+                              AutomationProperties.AutomationId="InterruptedRepairVerifyButton"
+                              AutomationProperties.Name="{Binding VerifyName}"
+                              AutomationProperties.HelpText="{Binding VerifyHelp}"
+                              ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding VerifyHelp}">
+                        <TextBlock Text="{x:Static res:AppStrings.ModVerifyFiles}" />
+                      </Button>
+                      <Button Theme="{StaticResource Button.Ghost}"
+                              Command="{Binding DismissCommand}"
+                              IsEnabled="{Binding CanDismiss}"
+                              AutomationProperties.AutomationId="InterruptedRepairDismissButton"
+                              AutomationProperties.Name="{x:Static res:AppStrings.InterruptedRepairDismiss}"
+                              AutomationProperties.HelpText="{Binding DismissHelp}"
+                              ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding DismissHelp}">
+                        <TextBlock Text="{x:Static res:AppStrings.InterruptedRepairDismiss}" />
+                      </Button>
+                    </WrapPanel>
+                    <TextBlock Classes="caption secondary" TextWrapping="Wrap" LineHeight="18"
+                               Text="{Binding DismissError}"
+                               IsVisible="{Binding HasDismissError}"
+                               AutomationProperties.AutomationId="InterruptedRepairDismissError" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <!-- The result of "Verify files" for one mod, and "Repair" when the result allows it.
+                 Repair reinstalls the same version as one transaction (ADR 0013). -->
+            <Border x:Name="ModIntegrityPanel" Classes="panel" Padding="20,18"
+                    IsVisible="{Binding Game.Mods.Integrity.IsVisible}"
+                    AutomationProperties.AutomationId="ModIntegrityPanel">
+              <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                  <StackPanel Spacing="3">
+                    <TextBlock Classes="overline" Text="{x:Static res:AppStrings.IntegrityHeading}" />
+                    <TextBlock FontWeight="SemiBold" TextWrapping="Wrap"
+                               Text="{Binding Game.Mods.Integrity.SubjectTitle}"
+                               AutomationProperties.AutomationId="ModIntegritySubject" />
+                    <TextBlock Classes="caption secondary" Text="{Binding Game.Mods.Integrity.SubjectDetail}" />
+                  </StackPanel>
+                  <Button Grid.Column="1" VerticalAlignment="Top" Theme="{StaticResource Button.Ghost}"
+                          Command="{Binding Game.Mods.Integrity.CloseCommand}"
+                          IsEnabled="{Binding Game.Mods.Integrity.CanClose}"
+                          AutomationProperties.AutomationId="ModIntegrityCloseButton"
+                          AutomationProperties.Name="{x:Static res:AppStrings.IntegrityCloseName}"
+                          ToolTip.Tip="{x:Static res:AppStrings.IntegrityCloseName}">
+                    <TextBlock Text="{x:Static res:AppStrings.IntegrityClose}" />
+                  </Button>
+                </Grid>
+
+                <StackPanel Spacing="8" IsVisible="{Binding Game.Mods.Integrity.IsBusy}">
+                  <TextBlock Classes="caption secondary" TextWrapping="Wrap"
+                             Text="{Binding Game.Mods.Integrity.BusyText}"
+                             AutomationProperties.AutomationId="ModIntegrityProgress"
+                             AutomationProperties.LiveSetting="Polite" />
+                  <Button Theme="{StaticResource Button.Ghost}" HorizontalAlignment="Left"
+                          Command="{Binding Game.Mods.Integrity.CancelRepairCommand}"
+                          IsVisible="{Binding Game.Mods.Integrity.CanCancelRepairRun}"
+                          AutomationProperties.AutomationId="ModRepairStopButton"
+                          AutomationProperties.Name="{x:Static res:AppStrings.ModRepairCancel}">
+                    <TextBlock Text="{x:Static res:AppStrings.ModRepairCancel}" />
+                  </Button>
+                </StackPanel>
+
+                <ctl:InfoBar Severity="{Binding Game.Mods.Integrity.RepairResultTone}"
+                             Title="{Binding Game.Mods.Integrity.RepairResultTitle}"
+                             Message="{Binding Game.Mods.Integrity.RepairResultMessage}"
+                             IsVisible="{Binding Game.Mods.Integrity.HasRepairResult}"
+                             AutomationProperties.AutomationId="ModRepairResult"
+                             AutomationProperties.AccessibilityView="Control"
+                             AutomationProperties.ControlTypeOverride="Group"
+                             AutomationProperties.LiveSetting="Polite"
+                             AutomationProperties.Name="{Binding Game.Mods.Integrity.RepairResultTitle}"
+                             AutomationProperties.HelpText="{Binding Game.Mods.Integrity.RepairResultMessage}" />
+
+                <ContentControl x:Name="ModVerificationReport"
+                                Content="{Binding Game.Mods.Integrity.Report}"
+                                ContentTemplate="{StaticResource VerificationReportTemplate}"
+                                IsVisible="{Binding Game.Mods.Integrity.HasReport}" />
+
+                <StackPanel x:Name="ModRepairArea" Spacing="10" IsVisible="{Binding Game.Mods.Integrity.ShowRepair}">
+                  <TextBlock Classes="caption secondary" TextWrapping="Wrap" LineHeight="18"
+                             Text="{Binding Game.Mods.Integrity.RepairHelp}"
+                             IsVisible="{Binding !Game.Mods.Integrity.ShowRepairConfirmation}"
+                             AutomationProperties.AutomationId="ModRepairHelp" />
+                  <Button Theme="{StaticResource Button.Secondary}" HorizontalAlignment="Left"
+                          Command="{Binding Game.Mods.Integrity.RequestRepairCommand}"
+                          IsEnabled="{Binding Game.Mods.Integrity.CanRequestRepair}"
+                          IsVisible="{Binding !Game.Mods.Integrity.ShowRepairConfirmation}"
+                          AutomationProperties.AutomationId="ModRepairButton"
+                          AutomationProperties.Name="{x:Static res:AppStrings.ModRepair}"
+                          AutomationProperties.HelpText="{Binding Game.Mods.Integrity.RepairHelp}"
+                          ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding Game.Mods.Integrity.RepairHelp}">
+                    <TextBlock Text="{x:Static res:AppStrings.ModRepair}" />
+                  </Button>
+                  <StackPanel Spacing="8" IsVisible="{Binding Game.Mods.Integrity.ShowRepairConfirmation}">
+                    <TextBlock Classes="caption secondary" TextWrapping="Wrap" LineHeight="18"
+                               Text="{Binding Game.Mods.Integrity.RepairConfirmationText}"
+                               AutomationProperties.AutomationId="ModRepairConfirmation"
+                               AutomationProperties.LiveSetting="Polite" />
+                    <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
+                      <Button Theme="{StaticResource Button.Secondary}"
+                              Command="{Binding Game.Mods.Integrity.ConfirmRepairCommand}"
+                              IsEnabled="{Binding Game.Mods.Integrity.CanConfirmRepair}"
+                              AutomationProperties.AutomationId="ModRepairConfirmButton"
+                              AutomationProperties.Name="{x:Static res:AppStrings.ModRepairConfirm}"
+                              AutomationProperties.HelpText="{Binding Game.Mods.Integrity.ConfirmRepairHelp}"
+                              ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding Game.Mods.Integrity.ConfirmRepairHelp}">
+                        <TextBlock Text="{x:Static res:AppStrings.ModRepairConfirm}" />
+                      </Button>
+                      <Button Theme="{StaticResource Button.Ghost}"
+                              Command="{Binding Game.Mods.Integrity.CancelRepairCommand}"
+                              AutomationProperties.AutomationId="ModRepairCancelButton"
+                              AutomationProperties.Name="{x:Static res:AppStrings.ModRepairCancel}">
+                        <TextBlock Text="{x:Static res:AppStrings.ModRepairCancel}" />
+                      </Button>
+                    </WrapPanel>
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+            <TextBlock Classes="caption tertiary" TextWrapping="Wrap" LineHeight="18"
+                       Text="{Binding Game.Mods.InstallationActionsHelp}"
+                       IsVisible="{Binding Game.Mods.ShowInstallationActionsHelp}" />
+            <TextBlock x:Name="SingleProfileNote" Classes="caption tertiary" TextWrapping="Wrap" LineHeight="18"
+                       Text="{x:Static res:AppStrings.SingleProfileNote}"
+                       IsVisible="{Binding Game.Mods.ShowSingleProfileNote}"
+                       AutomationProperties.AutomationId="SingleProfileNote" />
+          </StackPanel>
+          <!-- Named profiles (ADR 0011). Shown only when this run has a profile service; a switch runs
+               the existing uninstall and install, behind a confirmation that lists every change. -->
+          <StackPanel x:Name="ProfilesSection" Spacing="12" IsVisible="{Binding Game.Mods.Profiles.IsAvailable}">
+            <Grid Classes="sectionheader" ColumnDefinitions="*,Auto">
+              <StackPanel Classes="sectionheading">
+                <ctl:LineIcon Data="{StaticResource Icon.Layers}" />
+                <TextBlock Text="{x:Static res:AppStrings.ProfilesSection}" />
+              </StackPanel>
+            </Grid>
+            <Border x:Name="ProfilesPanel" Classes="panel" Padding="20,18"
+                    AutomationProperties.AutomationId="ProfilesPanel">
+              <StackPanel Spacing="12">
+                <ctl:InfoBar Severity="{Binding Game.Mods.Profiles.StoreProblemTone}"
+                             Title="{Binding Game.Mods.Profiles.StoreProblemTitle}"
+                             Message="{Binding Game.Mods.Profiles.StoreProblemMessage}"
+                             IsVisible="{Binding Game.Mods.Profiles.HasStoreProblem}"
+                             AutomationProperties.AutomationId="ProfilesStoreProblem"
+                             AutomationProperties.AccessibilityView="Control"
+                             AutomationProperties.ControlTypeOverride="Group"
+                             AutomationProperties.Name="{Binding Game.Mods.Profiles.StoreProblemTitle}"
+                             AutomationProperties.HelpText="{Binding Game.Mods.Profiles.StoreProblemMessage}" />
+                <StackPanel Spacing="8" IsVisible="{Binding Game.Mods.Profiles.CanReset}">
+                  <Button Theme="{StaticResource Button.Secondary}" HorizontalAlignment="Left"
+                          Command="{Binding Game.Mods.Profiles.RequestResetCommand}"
+                          IsVisible="{Binding !Game.Mods.Profiles.IsConfirmingReset}"
+                          AutomationProperties.AutomationId="ProfilesResetButton"
+                          AutomationProperties.Name="{x:Static res:AppStrings.ProfilesResetAction}">
+                    <TextBlock Text="{x:Static res:AppStrings.ProfilesResetAction}" />
+                  </Button>
+                  <StackPanel Spacing="8" IsVisible="{Binding Game.Mods.Profiles.IsConfirmingReset}">
+                    <ctl:InfoBar Severity="Warning"
+                                 Title="{x:Static res:AppStrings.ProfilesResetConfirmTitle}"
+                                 Message="{x:Static res:AppStrings.ProfilesResetConfirmMessage}" />
+                    <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
+                      <Button Classes="destructive" Theme="{StaticResource Button.Secondary}"
+                              Command="{Binding Game.Mods.Profiles.ConfirmResetCommand}"
+                              AutomationProperties.AutomationId="ProfilesResetConfirmButton"
+                              AutomationProperties.Name="{x:Static res:AppStrings.ProfilesResetConfirm}">
+                        <TextBlock Text="{x:Static res:AppStrings.ProfilesResetConfirm}" />
+                      </Button>
+                      <Button Theme="{StaticResource Button.Ghost}"
+                              Command="{Binding Game.Mods.Profiles.CancelResetCommand}"
+                              AutomationProperties.Name="{x:Static res:AppStrings.ProfileCancel}">
+                        <TextBlock Text="{x:Static res:AppStrings.ProfileCancel}" />
+                      </Button>
+                    </WrapPanel>
+                  </StackPanel>
+                </StackPanel>
+
+                <!-- An unfinished switch: what was done and what was not, with Finish, Undo and Keep for a
+                     step-by-step record, or Dismiss for a one-transaction record (ADR 0013, O6). -->
+                <StackPanel Spacing="8" IsVisible="{Binding Game.Mods.Profiles.HasOpenSwitch}">
+                  <ctl:InfoBar Severity="{Binding Game.Mods.Profiles.OpenSwitchTone}"
+                               Title="{Binding Game.Mods.Profiles.OpenSwitchTitle}"
+                               Message="{Binding Game.Mods.Profiles.OpenSwitchMessage}"
+                               AutomationProperties.AutomationId="ProfileOpenSwitch"
+                               AutomationProperties.AccessibilityView="Control"
+                               AutomationProperties.ControlTypeOverride="Group"
+                               AutomationProperties.Name="{Binding Game.Mods.Profiles.OpenSwitchTitle}"
+                               AutomationProperties.HelpText="{Binding Game.Mods.Profiles.OpenSwitchMessage}" />
+                  <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6"
+                             IsVisible="{Binding Game.Mods.Profiles.ShowOpenSwitchActions}">
+                    <Button Theme="{StaticResource Button.Secondary}"
+                            Command="{Binding Game.Mods.Profiles.FinishCommand}"
+                            IsEnabled="{Binding Game.Mods.Profiles.CanFinish}"
+                            IsVisible="{Binding Game.Mods.Profiles.ShowFinishAndUndo}"
+                            AutomationProperties.AutomationId="ProfileFinishButton"
+                            AutomationProperties.Name="{x:Static res:AppStrings.ProfileFinish}"
+                            AutomationProperties.HelpText="{Binding Game.Mods.Profiles.OpenSwitchHelp}"
+                            ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding Game.Mods.Profiles.OpenSwitchHelp}">
+                      <TextBlock Text="{x:Static res:AppStrings.ProfileFinish}" />
+                    </Button>
+                    <Button Theme="{StaticResource Button.Secondary}"
+                            Command="{Binding Game.Mods.Profiles.UndoCommand}"
+                            IsEnabled="{Binding Game.Mods.Profiles.CanUndo}"
+                            IsVisible="{Binding Game.Mods.Profiles.ShowFinishAndUndo}"
+                            AutomationProperties.AutomationId="ProfileUndoButton"
+                            AutomationProperties.Name="{x:Static res:AppStrings.ProfileUndo}"
+                            AutomationProperties.HelpText="{Binding Game.Mods.Profiles.OpenSwitchHelp}"
+                            ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding Game.Mods.Profiles.OpenSwitchHelp}">
+                      <TextBlock Text="{x:Static res:AppStrings.ProfileUndo}" />
+                    </Button>
+                    <Button Theme="{StaticResource Button.Ghost}"
+                            Command="{Binding Game.Mods.Profiles.KeepCommand}"
+                            IsEnabled="{Binding Game.Mods.Profiles.CanKeep}"
+                            IsVisible="{Binding !Game.Mods.Profiles.ShowDismiss}"
+                            AutomationProperties.AutomationId="ProfileKeepButton"
+                            AutomationProperties.Name="{x:Static res:AppStrings.ProfileKeep}"
+                            AutomationProperties.HelpText="{Binding Game.Mods.Profiles.EditHelp}"
+                            ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding Game.Mods.Profiles.EditHelp}">
+                      <TextBlock Text="{x:Static res:AppStrings.ProfileKeep}" />
+                    </Button>
+                    <Button Theme="{StaticResource Button.Secondary}"
+                            Command="{Binding Game.Mods.Profiles.KeepCommand}"
+                            IsEnabled="{Binding Game.Mods.Profiles.CanKeep}"
+                            IsVisible="{Binding Game.Mods.Profiles.ShowDismiss}"
+                            AutomationProperties.AutomationId="ProfileDismissButton"
+                            AutomationProperties.Name="{x:Static res:AppStrings.ProfileDismiss}"
+                            AutomationProperties.HelpText="{Binding Game.Mods.Profiles.DismissHelp}"
+                            ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding Game.Mods.Profiles.DismissHelp}">
+                      <TextBlock Text="{x:Static res:AppStrings.ProfileDismiss}" />
+                    </Button>
+                  </WrapPanel>
+                </StackPanel>
+
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding Game.Mods.Profiles.IsStoreAvailable}">
+                  <TextBlock Classes="caption secondary" VerticalAlignment="Center" TextWrapping="Wrap"
+                             Text="{Binding Game.Mods.Profiles.CurrentText}"
+                             AutomationProperties.AutomationId="ProfilesCurrent" />
+                  <Button Grid.Column="1" Theme="{StaticResource Button.Secondary}" VerticalAlignment="Center"
+                          Command="{Binding Game.Mods.Profiles.RequestCreateCommand}"
+                          IsEnabled="{Binding Game.Mods.Profiles.CanRequestCreate}"
+                          AutomationProperties.AutomationId="ProfileCreateButton"
+                          AutomationProperties.Name="{x:Static res:AppStrings.ProfilesSaveAsNew}"
+                          AutomationProperties.HelpText="{Binding Game.Mods.Profiles.CreateHelp}"
+                          ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding Game.Mods.Profiles.CreateHelp}">
+                    <TextBlock Text="{x:Static res:AppStrings.ProfilesSaveAsNew}" />
+                  </Button>
+                </Grid>
+
+                <StackPanel Spacing="10" IsVisible="{Binding Game.Mods.Profiles.IsCreating}">
+                  <StackPanel Classes="field">
+                    <TextBlock Classes="fieldlabel" Text="{x:Static res:AppStrings.ProfileNameLabel}" />
+                    <TextBox Text="{Binding Game.Mods.Profiles.NewName}" MaxLength="80"
+                             AutomationProperties.AutomationId="ProfileNameBox"
+                             AutomationProperties.Name="{x:Static res:AppStrings.ProfileNameLabel}"
+                             AutomationProperties.HelpText="{x:Static res:AppStrings.ProfileNameHelp}" />
+                    <TextBlock Classes="fieldhelp" Text="{x:Static res:AppStrings.ProfileNameHelp}" />
+                  </StackPanel>
+                  <TextBlock Classes="caption" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap"
+                             Text="{Binding Game.Mods.Profiles.NameError}"
+                             IsVisible="{Binding Game.Mods.Profiles.HasNameError}"
+                             AutomationProperties.AutomationId="ProfileNameError"
+                             AutomationProperties.LiveSetting="Polite" />
+                  <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
+                    <Button Theme="{StaticResource Button.Secondary}"
+                            Command="{Binding Game.Mods.Profiles.SaveCreateCommand}"
+                            AutomationProperties.AutomationId="ProfileCreateSaveButton"
+                            AutomationProperties.Name="{x:Static res:AppStrings.ProfileSave}">
+                      <TextBlock Text="{x:Static res:AppStrings.ProfileSave}" />
+                    </Button>
+                    <Button Theme="{StaticResource Button.Ghost}"
+                            Command="{Binding Game.Mods.Profiles.CancelCreateCommand}"
+                            AutomationProperties.AutomationId="ProfileCreateCancelButton"
+                            AutomationProperties.Name="{x:Static res:AppStrings.ProfileCancel}">
+                      <TextBlock Text="{x:Static res:AppStrings.ProfileCancel}" />
+                    </Button>
+                  </WrapPanel>
+                </StackPanel>
+
+                <ctl:InfoBar Severity="{Binding Game.Mods.Profiles.EditResultTone}"
+                             Message="{Binding Game.Mods.Profiles.EditResultMessage}"
+                             IsVisible="{Binding Game.Mods.Profiles.HasEditResult}"
+                             AutomationProperties.AutomationId="ProfileEditResult"
+                             AutomationProperties.AccessibilityView="Control"
+                             AutomationProperties.ControlTypeOverride="Group"
+                             AutomationProperties.LiveSetting="Polite"
+                             AutomationProperties.Name="{Binding Game.Mods.Profiles.EditResultMessage}" />
+
+                <ctl:EmptyState Classes="inline" Margin="0,4"
+                                Icon="{StaticResource Icon.Layers}"
+                                Title="{x:Static res:AppStrings.ProfilesEmptyTitle}"
+                                Description="{x:Static res:AppStrings.ProfilesEmptyMessage}"
+                                IsVisible="{Binding Game.Mods.Profiles.ShowEmpty}" />
+
+                <ItemsControl x:Name="ProfileRows" ItemsSource="{Binding Game.Mods.Profiles.Rows}"
+                              IsVisible="{Binding Game.Mods.Profiles.HasRows}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Spacing="12" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ProfileRowViewModel">
+                      <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                          <StackPanel Spacing="3" VerticalAlignment="Center">
+                            <TextBlock Classes="title3" Text="{Binding Name}" TextWrapping="Wrap" />
+                            <TextBlock Classes="caption secondary" Text="{Binding Detail}" TextWrapping="Wrap" />
+                          </StackPanel>
+                          <ctl:StatusBadge Grid.Column="1" Classes="pill" Tone="Success" VerticalAlignment="Top"
+                                           Text="{x:Static res:AppStrings.ProfileCurrentBadge}"
+                                           IsVisible="{Binding IsCurrent}" />
+                        </Grid>
+                        <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6" IsVisible="{Binding ShowActions}">
+                          <Button Theme="{StaticResource Button.Secondary}"
+                                  Command="{Binding SwitchCommand}"
+                                  IsEnabled="{Binding CanSwitch}"
+                                  IsVisible="{Binding !IsDamaged}"
+                                  AutomationProperties.AutomationId="ProfileSwitchButton"
+                                  AutomationProperties.Name="{Binding SwitchName}"
+                                  AutomationProperties.HelpText="{Binding SwitchHelp}"
+                                  ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding SwitchHelp}">
+                            <TextBlock Text="{x:Static res:AppStrings.ProfileSwitch}" />
+                          </Button>
+                          <Button Theme="{StaticResource Button.Ghost}"
+                                  Command="{Binding RequestRenameCommand}"
+                                  IsEnabled="{Binding CanEditProfile}"
+                                  IsVisible="{Binding !IsDamaged}"
+                                  AutomationProperties.AutomationId="ProfileRenameButton"
+                                  AutomationProperties.Name="{x:Static res:AppStrings.ProfileRename}"
+                                  AutomationProperties.HelpText="{Binding EditHelp}"
+                                  ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding EditHelp}">
+                            <TextBlock Text="{x:Static res:AppStrings.ProfileRename}" />
+                          </Button>
+                          <Button Theme="{StaticResource Button.Ghost}"
+                                  Command="{Binding SaveCurrentCommand}"
+                                  IsEnabled="{Binding CanSaveCurrent}"
+                                  IsVisible="{Binding !IsDamaged}"
+                                  AutomationProperties.AutomationId="ProfileSaveCurrentButton"
+                                  AutomationProperties.Name="{x:Static res:AppStrings.ProfileSaveCurrent}"
+                                  AutomationProperties.HelpText="{Binding SaveCurrentHelp}"
+                                  ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding SaveCurrentHelp}">
+                            <TextBlock Text="{x:Static res:AppStrings.ProfileSaveCurrent}" />
+                          </Button>
+                          <Button Theme="{StaticResource Button.Ghost}"
+                                  Command="{Binding RequestDeleteCommand}"
+                                  IsEnabled="{Binding CanEdit}"
+                                  AutomationProperties.AutomationId="ProfileDeleteButton"
+                                  AutomationProperties.Name="{Binding DeleteName}"
+                                  AutomationProperties.HelpText="{Binding EditHelp}"
+                                  ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding EditHelp}">
+                            <TextBlock Text="{x:Static res:AppStrings.ProfileDelete}" />
+                          </Button>
+                        </WrapPanel>
+                        <StackPanel Spacing="10" IsVisible="{Binding IsRenaming}">
+                          <StackPanel Classes="field">
+                            <TextBlock Classes="fieldlabel" Text="{x:Static res:AppStrings.ProfileNameLabel}" />
+                            <TextBox Text="{Binding RenameText}" MaxLength="80"
+                                     AutomationProperties.AutomationId="ProfileRenameBox"
+                                     AutomationProperties.Name="{x:Static res:AppStrings.ProfileNameLabel}"
+                                     AutomationProperties.HelpText="{x:Static res:AppStrings.ProfileNameHelp}" />
+                            <TextBlock Classes="fieldhelp" Text="{x:Static res:AppStrings.ProfileNameHelp}" />
+                          </StackPanel>
+                          <TextBlock Classes="caption" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" Text="{Binding RenameError}"
+                                     IsVisible="{Binding HasRenameError}"
+                                     AutomationProperties.LiveSetting="Polite" />
+                          <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
+                            <Button Theme="{StaticResource Button.Secondary}" Command="{Binding SaveRenameCommand}"
+                                    AutomationProperties.AutomationId="ProfileRenameSaveButton"
+                                    AutomationProperties.Name="{x:Static res:AppStrings.ProfileSave}">
+                              <TextBlock Text="{x:Static res:AppStrings.ProfileSave}" />
+                            </Button>
+                            <Button Theme="{StaticResource Button.Ghost}" Command="{Binding CancelRenameCommand}"
+                                    AutomationProperties.Name="{x:Static res:AppStrings.ProfileCancel}">
+                              <TextBlock Text="{x:Static res:AppStrings.ProfileCancel}" />
+                            </Button>
+                          </WrapPanel>
+                        </StackPanel>
+                        <StackPanel Spacing="8" IsVisible="{Binding IsConfirmingDelete}">
+                          <ctl:InfoBar Severity="Warning" Title="{Binding DeleteConfirmTitle}"
+                                       Message="{x:Static res:AppStrings.ProfileDeleteConfirmMessage}" />
+                          <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
+                            <Button Classes="destructive" Theme="{StaticResource Button.Secondary}"
+                                    Command="{Binding ConfirmDeleteCommand}"
+                                    AutomationProperties.AutomationId="ProfileDeleteConfirmButton"
+                                    AutomationProperties.Name="{x:Static res:AppStrings.ProfileDeleteConfirm}">
+                              <TextBlock Text="{x:Static res:AppStrings.ProfileDeleteConfirm}" />
+                            </Button>
+                            <Button Theme="{StaticResource Button.Ghost}" Command="{Binding CancelDeleteCommand}"
+                                    AutomationProperties.Name="{x:Static res:AppStrings.ProfileCancel}">
+                              <TextBlock Text="{x:Static res:AppStrings.ProfileCancel}" />
+                            </Button>
+                          </WrapPanel>
+                        </StackPanel>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- The switch: checking, the confirmation with every change, progress and the result. -->
+                <StackPanel Spacing="8" IsVisible="{Binding Game.Mods.Profiles.IsPlanning}">
+                  <TextBlock Classes="caption secondary" TextWrapping="Wrap"
+                             Text="{Binding Game.Mods.Profiles.PlanningText}"
+                             AutomationProperties.AutomationId="ProfilePlanning"
+                             AutomationProperties.LiveSetting="Polite" />
+                  <Button Theme="{StaticResource Button.Ghost}" HorizontalAlignment="Left"
+                          Command="{Binding Game.Mods.Profiles.CancelSwitchCommand}"
+                          IsEnabled="{Binding Game.Mods.Profiles.CanCancelPlanning}"
+                          ToolTip.Tip="{x:Static res:AppStrings.ProfilePlanningCancelHelp}"
+                          AutomationProperties.AutomationId="ProfilePlanningCancelButton"
+                          AutomationProperties.Name="{x:Static res:AppStrings.ProfileCancel}"
+                          AutomationProperties.HelpText="{x:Static res:AppStrings.ProfilePlanningCancelHelp}">
+                    <TextBlock Text="{x:Static res:AppStrings.ProfileCancel}" />
+                  </Button>
+                </StackPanel>
+                <StackPanel x:Name="ProfileSwitchArea" Spacing="10"
+                            IsVisible="{Binding Game.Mods.Profiles.ShowConfirmation}"
+                            AutomationProperties.AutomationId="ProfileSwitchConfirmation">
+                  <ctl:InfoBar Severity="{Binding Game.Mods.Profiles.PlanTone}"
+                               Title="{Binding Game.Mods.Profiles.PlanTitle}"
+                               Message="{Binding Game.Mods.Profiles.PlanMessage}"
+                               AutomationProperties.AccessibilityView="Control"
+                               AutomationProperties.ControlTypeOverride="Group"
+                               AutomationProperties.Name="{Binding Game.Mods.Profiles.PlanTitle}"
+                               AutomationProperties.HelpText="{Binding Game.Mods.Profiles.PlanMessage}" />
+                  <ItemsControl ItemsSource="{Binding Game.Mods.Profiles.ChangeRows}"
+                                AutomationProperties.AutomationId="ProfileChangeRows">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Spacing="8" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ProfileChangeRow">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                          <StackPanel Spacing="2">
+                            <TextBlock FontWeight="SemiBold" Text="{Binding Title}" TextWrapping="Wrap" />
+                            <TextBlock Classes="caption secondary" Text="{Binding Detail}" TextWrapping="Wrap" />
+                          </StackPanel>
+                          <ctl:StatusBadge Grid.Column="1" VerticalAlignment="Top" Text="{Binding BadgeText}" Tone="{Binding Tone}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <ItemsControl ItemsSource="{Binding Game.Mods.Profiles.PlanNotes}"
+                                IsVisible="{Binding Game.Mods.Profiles.HasPlanNotes}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <TextBlock Classes="caption secondary" TextWrapping="Wrap" LineHeight="18" Margin="0,2" Text="{Binding}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <!-- ADR 0015, section 9 (q84): only when the switch's advance check found preloader patcher files. -->
+                  <ctl:InfoBar x:Name="ProfilePreloaderPatcherNotice" Severity="Warning"
+                               Title="{x:Static res:AppStrings.PreloaderPatcherNoticeTitle}"
+                               Message="{Binding Game.Mods.Profiles.PreloaderPatcherNoticeText}"
+                               Items="{Binding Game.Mods.Profiles.PreloaderPatcherNoticeMods}"
+                               IsVisible="{Binding Game.Mods.Profiles.HasPreloaderPatcherNotice}"
+                               AutomationProperties.AutomationId="ProfilePreloaderPatcherNotice"
+                               AutomationProperties.AccessibilityView="Control"
+                               AutomationProperties.ControlTypeOverride="Group"
+                               AutomationProperties.Name="{x:Static res:AppStrings.PreloaderPatcherNoticeTitle}"
+                               AutomationProperties.HelpText="{Binding Game.Mods.Profiles.PreloaderPatcherNoticeHelp}" />
+                  <TextBlock x:Name="ProfileUnmanagedPatcherNote" Classes="caption secondary" TextWrapping="Wrap" LineHeight="18"
+                             Text="{Binding Game.Mods.Profiles.UnmanagedPatcherNoteText}"
+                             IsVisible="{Binding Game.Mods.Profiles.HasUnmanagedPatcherNote}"
+                             AutomationProperties.AutomationId="ProfileUnmanagedPatcherNote" />
+                  <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="6">
+                    <Button Classes="destructive" Theme="{StaticResource Button.Secondary}"
+                            Command="{Binding Game.Mods.Profiles.ConfirmSwitchCommand}"
+                            IsEnabled="{Binding Game.Mods.Profiles.CanConfirmSwitch}"
+                            AutomationProperties.AutomationId="ProfileSwitchConfirmButton"
+                            AutomationProperties.Name="{x:Static res:AppStrings.ProfileSwitchNow}"
+                            AutomationProperties.HelpText="{Binding Game.Mods.Profiles.ConfirmSwitchHelp}"
+                            ToolTip.ShowOnDisabled="True" ToolTip.Tip="{Binding Game.Mods.Profiles.ConfirmSwitchHelp}">
+                      <TextBlock Text="{x:Static res:AppStrings.ProfileSwitchNow}" />
+                    </Button>
+                    <Button Theme="{StaticResource Button.Ghost}"
+                            Command="{Binding Game.Mods.Profiles.CancelSwitchCommand}"
+                            AutomationProperties.AutomationId="ProfileSwitchCancelButton"
+                            AutomationProperties.Name="{x:Static res:AppStrings.ProfileCancel}">
+                      <TextBlock Text="{x:Static res:AppStrings.ProfileCancel}" />
+                    </Button>
+                  </WrapPanel>
+                </StackPanel>
+                <StackPanel x:Name="ProfilePlanBlockedArea" Spacing="10"
+                            IsVisible="{Binding Game.Mods.Profiles.ShowPlanBlocked}"
+                            AutomationProperties.AutomationId="ProfilePlanBlocked">
+                  <ctl:InfoBar Severity="{Binding Game.Mods.Profiles.PlanTone}"
+                               Title="{Binding Game.Mods.Profiles.PlanTitle}"
+                               Message="{Binding Game.Mods.Profiles.PlanMessage}"
+                               AutomationProperties.AccessibilityView="Control"
+                               AutomationProperties.ControlTypeOverride="Group"
+                               AutomationProperties.Name="{Binding Game.Mods.Profiles.PlanTitle}"
+                               AutomationProperties.HelpText="{Binding Game.Mods.Profiles.PlanMessage}" />
+                  <ItemsControl ItemsSource="{Binding Game.Mods.Profiles.BlockedLines}"
+                                IsVisible="{Binding Game.Mods.Profiles.HasBlockedLines}"
+                                AutomationProperties.AutomationId="ProfileBlockedFiles">
+                    <ItemsControl.ItemTemplate>
+                      <!-- One mod, then its files as separate rows with the bullet in its own element (q92).
+                           q97: the files and "and n more" are indented 12 px under the mod line, the bullet in the item's text colour. -->
+                      <DataTemplate x:DataType="vm:ProfileBlockedRow">
+                        <StackPanel Margin="0,2">
+                          <TextBlock Classes="caption" TextWrapping="Wrap" LineHeight="18" Text="{Binding Title}" />
+                          <ItemsControl Margin="12,0,0,0" ItemsSource="{Binding Files}" IsVisible="{Binding HasFiles}">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="x:String">
+                                <Grid ColumnDefinitions="Auto,*">
+                                  <TextBlock Classes="caption" Margin="0,0,8,0" LineHeight="18" FontWeight="SemiBold"
+                                             Text="{x:Static res:AppStrings.ListBulletText}" />
+                                  <TextBlock Grid.Column="1" Classes="caption" TextWrapping="Wrap" LineHeight="18" Text="{Binding}" />
+                                </Grid>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                          <TextBlock Classes="caption tertiary" Margin="12,0,0,0" LineHeight="18" Text="{Binding More}" IsVisible="{Binding HasMore}" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Button Theme="{StaticResource Button.Ghost}" HorizontalAlignment="Left"
+                          Command="{Binding Game.Mods.Profiles.CancelSwitchCommand}"
+                          AutomationProperties.AutomationId="ProfilePlanCloseButton"
+                          AutomationProperties.Name="{x:Static res:AppStrings.ProfileClose}">
+                    <TextBlock Text="{x:Static res:AppStrings.ProfileClose}" />
+                  </Button>
+                </StackPanel>
+                <StackPanel x:Name="ProfileProgressArea" Spacing="8" IsVisible="{Binding Game.Mods.Profiles.IsRunning}">
+                  <TextBlock Classes="caption secondary" TextWrapping="Wrap"
+                             Text="{Binding Game.Mods.Profiles.ProgressText}"
+                             AutomationProperties.AutomationId="ProfileProgress"
+                             AutomationProperties.LiveSetting="Polite" />
+                  <ProgressBar Minimum="0" Maximum="{Binding Game.Mods.Profiles.ProgressMaximum}"
+                               Value="{Binding Game.Mods.Profiles.ProgressValue}"
+                               IsIndeterminate="{Binding Game.Mods.Profiles.IsProgressIndeterminate}"
+                               AutomationProperties.AutomationId="ProfileProgressBar" />
+                  <Button Theme="{StaticResource Button.Ghost}" HorizontalAlignment="Left"
+                          Command="{Binding Game.Mods.Profiles.CancelSwitchCommand}"
+                          IsVisible="{Binding Game.Mods.Profiles.CanStop}"
+                          AutomationProperties.AutomationId="ProfileStopButton"
+                          AutomationProperties.Name="{Binding Game.Mods.Profiles.StopText}">
+                    <TextBlock Text="{Binding Game.Mods.Profiles.StopText}" />
+                  </Button>
+                </StackPanel>
+                <StackPanel Spacing="8" IsVisible="{Binding Game.Mods.Profiles.HasResult}">
+                  <ctl:InfoBar Severity="{Binding Game.Mods.Profiles.ResultTone}"
+                               Title="{Binding Game.Mods.Profiles.ResultTitle}"
+                               Message="{Binding Game.Mods.Profiles.ResultMessage}"
+                               AutomationProperties.AutomationId="ProfileSwitchResult"
+                               AutomationProperties.AccessibilityView="Control"
+                               AutomationProperties.ControlTypeOverride="Group"
+                               AutomationProperties.LiveSetting="Polite"
+                               AutomationProperties.Name="{Binding Game.Mods.Profiles.ResultTitle}"
+                               AutomationProperties.HelpText="{Binding Game.Mods.Profiles.ResultMessage}" />
+                  <Button Theme="{StaticResource Button.Ghost}" HorizontalAlignment="Left"
+                          Command="{Binding Game.Mods.Profiles.CloseResultCommand}"
+                          AutomationProperties.AutomationId="ProfileResultCloseButton"
+                          AutomationProperties.Name="{x:Static res:AppStrings.ProfileClose}">
+                    <TextBlock Text="{x:Static res:AppStrings.ProfileClose}" />
+                  </Button>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <StackPanel Spacing="12">
+            <Grid Classes="sectionheader" ColumnDefinitions="*,Auto">
+              <StackPanel Classes="sectionheading">
+                <ctl:LineIcon Data="{StaticResource Icon.Refresh}" />
+                <TextBlock Text="{x:Static res:AppStrings.UpdatesSection}" />
+              </StackPanel>
+              <TextBlock Grid.Column="1" Classes="caption tertiary" Text="{Binding Game.UpdatesText}" />
+            </Grid>
+            <Border Classes="panel" ClipToBounds="True">
+              <Panel>
+                <ItemsControl x:Name="UpdateRows" Classes="modrows"
+                              ItemsSource="{Binding Game.Mods.Updates}"
+                              IsVisible="{Binding Game.HasUpdates}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:InstalledModRowViewModel">
+                      <StackPanel>
+                        <Grid Margin="20,14" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                          <StackPanel Spacing="3" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Classes="caption secondary" Text="{Binding VersionChangeText}" />
+                          </StackPanel>
+                          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <ctl:StatusBadge Text="{Binding StatusText}" Tone="{Binding StatusTone}" />
+                            <Button Theme="{StaticResource Button.Ghost}"
+                                    Command="{Binding DetailsCommand}"
+                                    IsVisible="{Binding CanOpenDetails}"
+                                    AutomationProperties.Name="{Binding DetailsName}"
+                                    ToolTip.Tip="{Binding DetailsName}">
+                              <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="{x:Static res:AppStrings.ModDetails}" VerticalAlignment="Center" />
+                                <ctl:LineIcon Width="16" Height="16" Data="{StaticResource Icon.ChevronRight}" />
+                              </StackPanel>
+                            </Button>
+                          </StackPanel>
+                        </Grid>
+                        <Border Classes="divider rowline" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ctl:EmptyState Classes="inline" Margin="24,22"
+                                Icon="{StaticResource Icon.Refresh}"
+                                Title="{x:Static res:AppStrings.UpdatesEmptyTitle}"
+                                Description="{x:Static res:AppStrings.UpdatesEmptyDescription}"
+                                IsVisible="{Binding Game.Mods.ShowNoUpdates}"
+                                AutomationProperties.AutomationId="UpdatesEmptyState" />
+                <!-- Unreadable ownership records: the updates are unknown, not none. -->
+                <ctl:EmptyState Classes="inline" Margin="24,22"
+                                Icon="{StaticResource Icon.Refresh}"
+                                Title="{x:Static res:AppStrings.UpdatesUnknown}"
+                                Description="{x:Static res:AppStrings.InstallationRecordsUnavailable}"
+                                IsVisible="{Binding Game.Mods.ShowRecordsUnavailable}"
+                                AutomationProperties.AutomationId="UpdatesRecordsUnavailableState" />
+                <TextBlock x:Name="UpdatesStatus" Classes="secondary" Margin="24,22" TextWrapping="Wrap"
+                           Text="{Binding Game.Mods.UpdatesStatusText}"
+                           IsVisible="{Binding Game.Mods.ShowUpdatesStatus}"
+                           AutomationProperties.AutomationId="UpdatesStatus" />
+              </Panel>
+            </Border>
+          </StackPanel>
+        </StackPanel>
+      </DockPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

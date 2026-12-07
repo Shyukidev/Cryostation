@@ -1,0 +1,29 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- Every restore fails instead of rewriting packages.lock.json. Intentional lock updates
+         use a forced re-evaluation with RestoreLockedMode=false passed on the command line, see
+         docs/DEVELOPMENT_RESOURCES.md, "Updating NuGet packages" (XML comments cannot hold the
+         double-dash option names). -->
+    <RestoreLockedMode>true</RestoreLockedMode>
+    <Product>Cryostation</Product>
+    <Company>Shyukidev</Company>
+    <Copyright>Copyright (c) 2026 Shyukidev</Copyright>
+  </PropertyGroup>
+  <!-- Release version (SemVer MAJOR.MINOR.PATCH): the single source for the assemblies and
+       the setup. packaging\Build-Setup.ps1 reads <Version> and passes it to ISCC. -->
+  <PropertyGroup>
+    <Version>1.0.1</Version>
+    <AssemblyVersion>$(Version).0</AssemblyVersion>
+    <FileVersion>$(Version).0</FileVersion>
+    <InformationalVersion>$(Version)</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+</Project>

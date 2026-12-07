@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Offline authoring tool for mod publishers: writes a deterministic UMOD package from a pack spec and
+    accepts it only if the launcher's own UmodPackageInspector accepts it. Never shipped with the launcher.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>cryostation-umod-packer</AssemblyName>
+    <!-- NativeFile: final paths, file identities and rename/delete through an open handle (LibraryImport). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Launcher.UmodPacker.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Launcher.Catalog\Launcher.Catalog.csproj" />
+  </ItemGroup>
+</Project>

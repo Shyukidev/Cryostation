@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- ADR 0013: the batch repair-entry factories are internal. The installation service turns a
+         Core repair entry into the installer's entry; the tests and the installer crash host build
+         entries directly. No other assembly (the App in particular) may ask for the repair rule. -->
+    <InternalsVisibleTo Include="Launcher.Infrastructure" />
+    <InternalsVisibleTo Include="Launcher.Core.Tests" />
+    <InternalsVisibleTo Include="Launcher.Infrastructure.Tests" />
+    <InternalsVisibleTo Include="Launcher.Installers.Tests" />
+    <InternalsVisibleTo Include="Launcher.Installers.CrashHost" />
+  </ItemGroup>
+</Project>

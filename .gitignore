@@ -1,0 +1,16 @@
+.vs/
+.idea/
+**/bin/
+**/obj/
+**/TestResults/
+artifacts/
+*.user
+*.suo
+*.log
+*.jsonl
+.env
+.env.*
+*.pfx
+*.p12
+*.snk
+local.settings.json

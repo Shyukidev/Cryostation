@@ -1,0 +1,12 @@
+# Preserve the owner's attached requirements document byte for byte.
+docs/BOOTSTRAP_SPECIFICATION.md -text
+
+# cmd.exe can misread labels in LF-only command scripts.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# UMOD packages are ZIP archives; never convert their bytes.
+*.umod binary
+
+# Generated fixtures must stay byte-for-byte identical to the generator's output.
+catalog/fixtures/**/*.json text eol=lf

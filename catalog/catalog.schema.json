@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Universal Mod Launcher catalog, schema version 1",
+  "description": "Static catalog of games, mods, and releases. The launcher's reader is authoritative: it also enforces the cross-reference, uniqueness, ordering, Unicode, and numeric-range rules described in docs/CATALOG_FORMAT.md, which JSON Schema cannot fully express. Catalog metadata is untrusted input and never authorizes installation by itself.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "revision", "publishedAt", "games", "mods"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "revision": {
+      "description": "Monotonically increasing publication revision. The launcher rejects a lower revision than one it has already accepted from the same source.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "publishedAt": { "$ref": "#/$defs/timestamp" },
+    "games": {
+      "description": "Game IDs are unique.",
+      "type": "array",
+      "maxItems": 64,
+      "items": { "$ref": "#/$defs/game" }
+    },
+    "mods": {
+      "description": "Mod IDs are unique, and every packageSha256 is unique across the whole catalog.",
+      "type": "array",
+      "maxItems": 1000,
+      "items": { "$ref": "#/$defs/mod" }
+    }
+  },
+  "$defs": {
+    "game": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "displayName", "supportedPlatforms", "detectionMethods"],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "displayName": { "$ref": "#/$defs/singleLineText", "maxLength": 80 },
+        "supportedPlatforms": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": { "enum": ["windows", "linux", "macos"] }
+        },
+        "detectionMethods": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/detectionMethod" }
+        },
+        "launch": { "$ref": "#/$defs/launch" }
+      }
+    },
+    "detectionMethod": {
+      "description": "Declarative detection hint. Detection is read-only and never proves compatibility.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": { "type": { "const": "manual" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "appId"],
+          "properties": {
+            "type": { "const": "steam" },
+            "appId": { "$ref": "#/$defs/steamAppId" }
+          }
+        }
+      ]
+    },
+    "launch": {
+      "description": "Advisory launch hint. Arguments are a list, never a shell command. A Steam launch appId must match one of the game's Steam detection methods.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "executable", "arguments"],
+          "properties": {
+            "mode": { "const": "direct" },
+            "executable": { "$ref": "#/$defs/packagePath" },
+            "arguments": { "$ref": "#/$defs/launchArguments" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "appId", "arguments"],
+          "properties": {
+            "mode": { "const": "steam" },
+            "appId": { "$ref": "#/$defs/steamAppId" },
+            "arguments": { "$ref": "#/$defs/launchArguments" }
+          }
+        }
+      ]
+    },
+    "launchArguments": {
+      "type": "array",
+      "maxItems": 32,
+      "items": { "$ref": "#/$defs/singleLineText", "maxLength": 256 }
+    },
+    "steamAppId": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4294967295
+    },
+    "mod": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "displayName", "description", "publisher", "supportedGameIds", "latestVersion", "releases"],
+      "properties": {
+        "id": { "$ref": "#/$defs/stableId" },
+        "displayName": { "$ref": "#/$defs/singleLineText", "maxLength": 80 },
+        "description": { "$ref": "#/$defs/multiLineText", "minLength": 1, "maxLength": 2000, "pattern": "[^\\s]" },
+        "publisher": {
+          "description": "Owner-supplied publisher name. It is not verified unless the catalog is signed, which catalog v1 is not.",
+          "$ref": "#/$defs/singleLineText",
+          "maxLength": 80
+        },
+        "supportedGameIds": {
+          "description": "Each ID must reference a game in the same catalog.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/stableId" }
+        },
+        "latestVersion": {
+          "description": "null when unknown; otherwise exactly the version string of a listed release.",
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/semanticVersion" }]
+        },
+        "releases": {
+          "description": "Release versions have unique SemVer precedence (build metadata is ignored).",
+          "type": "array",
+          "maxItems": 200,
+          "items": { "$ref": "#/$defs/release" }
+        }
+      }
+    },
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "publishedAt",
+        "packageUrl",
+        "packageSha256",
+        "packageSizeBytes",
+        "changelog",
+        "compatibility",
+        "dependencies"
+      ],
+      "properties": {
+        "version": { "$ref": "#/$defs/semanticVersion" },
+        "publishedAt": {
+          "description": "Must not be later than the catalog's publishedAt.",
+          "$ref": "#/$defs/timestamp"
+        },
+        "packageUrl": { "$ref": "#/$defs/httpsUrl" },
+        "packageSha256": { "$ref": "#/$defs/sha256" },
+        "packageSizeBytes": {
+          "description": "Exact package size. A download that differs is rejected.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 268435456
+        },
+        "changelog": { "$ref": "#/$defs/multiLineText", "maxLength": 10000 },
+        "compatibility": {
+          "description": "Game IDs are unique and must be among the mod's supportedGameIds. A game without an entry has unknown compatibility.",
+          "type": "array",
+          "maxItems": 64,
+          "items": { "$ref": "#/$defs/compatibility" }
+        },
+        "dependencies": {
+          "description": "Mod IDs are unique and must not reference the mod itself. A 'separate' dependency must reference a mod in the same catalog.",
+          "type": "array",
+          "maxItems": 64,
+          "items": { "$ref": "#/$defs/dependency" }
+        },
+        "requiredGameIds": {
+          "description": "Optional. Games that must be installed on the user's PC before this release is downloaded or installed, including the target game when it is needed. IDs are unique and need not be listed in 'games': the launcher decides which games it can detect and treats any other ID as unverifiable, which blocks. It is a convenience check, not licence verification.",
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/stableId" }
+        }
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gameId", "status", "gameVersionConstraint"],
+      "properties": {
+        "gameId": { "$ref": "#/$defs/stableId" },
+        "status": { "enum": ["unknown", "verified", "incompatible"] },
+        "gameVersionConstraint": { "$ref": "#/$defs/versionConstraint" }
+      }
+    },
+    "dependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["modId", "versionConstraint", "distribution"],
+      "properties": {
+        "modId": { "$ref": "#/$defs/stableId" },
+        "versionConstraint": { "$ref": "#/$defs/versionConstraint" },
+        "distribution": { "enum": ["bundled", "separate"] }
+      }
+    },
+    "stableId": {
+      "description": "Stable lowercase ASCII identifier; never a display name.",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "semanticVersion": {
+      "description": "SemVer 2.0.0. Numeric parts must also fit a signed 64-bit integer.",
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)([.](0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*)?([+][0-9a-zA-Z-]+([.][0-9a-zA-Z-]+)*)?$"
+    },
+    "versionConstraint": {
+      "description": "'*', an exact version, or one or two comparators separated by a single space, with at most one lower bound (>=, >) and one upper bound (<=, <). Build metadata is not allowed, and the range must be satisfiable.",
+      "type": "string",
+      "maxLength": 261,
+      "pattern": "^([*]|(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)([.](0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*)?|(>=|>|<=|<)(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)([.](0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*)?( (>=|>|<=|<)(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)([.](0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*)?)?)$"
+    },
+    "sha256": {
+      "description": "SHA-256 as 64 lowercase hexadecimal characters.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "timestamp": {
+      "description": "Whole-second UTC timestamp with a Z suffix, for example 2026-01-01T00:00:00Z. The date must exist.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z$"
+    },
+    "httpsUrl": {
+      "description": "Absolute HTTPS URL of printable ASCII without whitespace, backslashes, a fragment, or user information. Every redirect must also be HTTPS.",
+      "type": "string",
+      "maxLength": 2048,
+      "allOf": [
+        { "pattern": "^[!-~]+$" },
+        { "pattern": "^https://[^/?#@\\\\]+([/?][^#\\\\]*)?$" }
+      ]
+    },
+    "packagePath": {
+      "description": "Relative, forward-slash separated path that Windows cannot resolve to a different file.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "allOf": [
+        {
+          "description": "Printable ASCII without backslashes, colons, double quotes, or the characters < > | ? *.",
+          "pattern": "^[ !#-)+-9;=@-\\[\\]-{}~]+$"
+        },
+        {
+          "description": "1 to 16 non-empty components of at most 128 characters, separated by '/'.",
+          "pattern": "^[^/]{1,128}(/[^/]{1,128}){0,15}$"
+        },
+        {
+          "description": "No '.' or '..' components.",
+          "not": { "pattern": "(^|/)[.][.]?(/|$)" }
+        },
+        {
+          "description": "No component with a leading space or a trailing dot or space.",
+          "not": { "pattern": "(^|/) |[. ](/|$)" }
+        },
+        {
+          "description": "No reserved Windows device name, even with an extension or trailing spaces before the extension.",
+          "not": {
+            "pattern": "(^|/)([Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Nn][Ii][Nn][$]|[Cc][Oo][Nn][Oo][Uu][Tt][$]|[Cc][Ll][Oo][Cc][Kk][$]|[Cc][Oo][Mm][0-9]|[Ll][Pp][Tt][0-9]) *([.]|/|$)"
+          }
+        },
+        {
+          "description": "No '~' followed by a digit, which can alias a Windows short (8.3) name.",
+          "not": { "pattern": "~[0-9]" }
+        }
+      ]
+    },
+    "singleLineText": {
+      "description": "Non-empty single-line text without leading or trailing whitespace, control or format characters, or line and paragraph separators. The reader also rejects supplementary-plane format characters, which this pattern does not list. Lengths are counted in UTF-16 code units by the reader.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\s](.*[^\\s])?$",
+      "not": { "pattern": "[\\u0000-\\u001F\\u007F-\\u009F\\u00AD\\u0600-\\u0605\\u061C\\u06DD\\u070F\\u0890\\u0891\\u08E2\\u180E\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u2064\\u2066-\\u206F\\uFEFF\\uFFF9-\\uFFFB]" }
+    },
+    "multiLineText": {
+      "description": "Plain text. Line feeds, carriage returns, and tabs are the only allowed control characters; bidirectional embedding, override, and isolate characters and U+FEFF are rejected. Lengths are counted in UTF-16 code units by the reader.",
+      "type": "string",
+      "not": { "pattern": "[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F-\\u009F\\u202A-\\u202E\\u2066-\\u2069\\uFEFF]" }
+    }
+  }
+}
