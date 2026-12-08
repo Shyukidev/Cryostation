@@ -204,6 +204,8 @@ public sealed class GameExecutableDetectionTests : IDisposable
     [Fact]
     public async Task ASteamInstallationLaunchesItsUsualExecutableWithoutManualSelection()
     {
+        NonElevated.Require("the launcher refuses to start games while elevated.");
+
         using var game = new ProbeGame();
         game.CopyProbe(game.Root, "Skul.exe");
         game.Configure(exitCode: 5, directory: game.Root);

@@ -68,6 +68,8 @@ public sealed class GameLaunchServicePcsx2ProcessTests : IDisposable
     [InlineData(false, false, new[] { "--" })]
     public async Task Pcsx2ReceivesExactlyTheTogglesTheEndOfOptionsAndTheImage(bool fullscreen, bool exitWithGame, string[] options)
     {
+        NonElevated.Require("the launcher refuses to start games while elevated.");
+
         Assert.Equal(GameLaunchError.None, _service.SaveProfile(Profile(fullscreen, exitWithGame)));
         _pcsx2.Configure(exitCode: 3, waitForRelease: true);
 
@@ -92,6 +94,8 @@ public sealed class GameLaunchServicePcsx2ProcessTests : IDisposable
     [Fact]
     public async Task APcsx2StartedOutsideTheLauncherBlocksTheLaunch()
     {
+        NonElevated.Require("the launcher refuses to start games while elevated.");
+
         Assert.Equal(GameLaunchError.None, _service.SaveProfile(Profile()));
         _pcsx2.Configure(waitForRelease: true);
         using var external = _pcsx2.StartExternally();
@@ -113,6 +117,8 @@ public sealed class GameLaunchServicePcsx2ProcessTests : IDisposable
     [Fact]
     public async Task WithoutAChosenProgramOrWithAnEmptyImageNothingIsStarted()
     {
+        NonElevated.Require("the launcher refuses to start games while elevated.");
+
         Assert.Equal(GameLaunchError.EmulatorNotConfigured, (await _service.LaunchAsync(GameId, TestToken)).Error);
 
         Assert.Equal(GameLaunchError.None, _service.SaveProfile(Profile()));
@@ -130,6 +136,8 @@ public sealed class GameLaunchServicePcsx2ProcessTests : IDisposable
     [Fact]
     public async Task TheImageCannotBeReplacedWhilePcsx2RunsAndIsFreeOnceItExits()
     {
+        NonElevated.Require("the launcher refuses to start games while elevated.");
+
         Assert.Equal(GameLaunchError.None, _service.SaveProfile(Profile()));
         _pcsx2.Configure(waitForRelease: true);
         Assert.True((await _service.LaunchAsync(GameId, TestToken)).Started);
@@ -156,6 +164,8 @@ public sealed class GameLaunchServicePcsx2ProcessTests : IDisposable
     [Fact]
     public async Task TheImagesFolderCannotBeMovedWhileTheImageIsHeld()
     {
+        NonElevated.Require("the launcher refuses to start games while elevated.");
+
         Assert.Equal(GameLaunchError.None, _service.SaveProfile(Profile()));
         _pcsx2.Configure(waitForRelease: true);
         Assert.True((await _service.LaunchAsync(GameId, TestToken)).Started);
@@ -178,6 +188,8 @@ public sealed class GameLaunchServicePcsx2ProcessTests : IDisposable
     [Fact]
     public async Task TheImageIsReleasedAfterTheHoldTimeWhilePcsx2StillRuns()
     {
+        NonElevated.Require("the launcher refuses to start games while elevated.");
+
         using var service = new GameLaunchService(_installations, _profiles, _logger)
         {
             Pcsx2LaunchLock = _lockName,

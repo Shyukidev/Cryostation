@@ -46,6 +46,8 @@ public sealed class GameLaunchServiceProcessTests : IDisposable
     [Fact]
     public async Task TheGameReceivesTheConfiguredArgumentsAndWorkingDirectoryExactly()
     {
+        NonElevated.Require("the launcher refuses to start games while elevated.");
+
         // The largest profile allowed: hostile arguments up to the limit, ending with a sentinel.
         string[] arguments =
         [
@@ -70,6 +72,8 @@ public sealed class GameLaunchServiceProcessTests : IDisposable
     [Fact]
     public async Task TheExecutableFolderIsTheDefaultWorkingDirectory()
     {
+        NonElevated.Require("the launcher refuses to start games while elevated.");
+
         _game.Configure();
         Assert.True((await _service.LaunchAsync(GameId, TestToken)).Started);
 
@@ -83,6 +87,8 @@ public sealed class GameLaunchServiceProcessTests : IDisposable
     [InlineData(3, 1500)]
     public async Task ImmediateAndDelayedExitsAreReported(int exitCode, int delayMilliseconds)
     {
+        NonElevated.Require("the launcher refuses to start games while elevated.");
+
         _game.Configure(exitCode, delayMilliseconds);
         Assert.True((await _service.LaunchAsync(GameId, TestToken)).Started);
 
@@ -96,6 +102,8 @@ public sealed class GameLaunchServiceProcessTests : IDisposable
     [Fact]
     public async Task OneHundredConcurrentLaunchAttemptsStartExactlyOneProcess()
     {
+        NonElevated.Require("the launcher refuses to start games while elevated.");
+
         _game.Configure(waitForRelease: true);
 
         var attempts = Enumerable.Range(0, 100).Select(_ => Task.Run(() => _service.LaunchAsync(GameId), TestToken)).ToArray();
@@ -118,6 +126,8 @@ public sealed class GameLaunchServiceProcessTests : IDisposable
     [Fact]
     public async Task AGameStartedOutsideTheLauncherIsNotStartedAgainUnlessMultipleInstancesAreAllowed()
     {
+        NonElevated.Require("the launcher refuses to start games while elevated.");
+
         _game.Configure(waitForRelease: true);
         using var external = _game.StartExternally();
         _game.WaitForResults(1);
@@ -137,6 +147,8 @@ public sealed class GameLaunchServiceProcessTests : IDisposable
     [Fact]
     public async Task CancellingAfterCreationAndDisposingTheServiceLeaveTheGameRunning()
     {
+        NonElevated.Require("the launcher refuses to start games while elevated.");
+
         _game.Configure(exitCode: 5, waitForRelease: true);
         using var cancellation = new CancellationTokenSource();
 
@@ -159,6 +171,8 @@ public sealed class GameLaunchServiceProcessTests : IDisposable
     [Fact]
     public async Task MissingReplacedAndUnsupportedExecutablesAreRejected()
     {
+        NonElevated.Require("the launcher refuses to start games while elevated.");
+
         File.Delete(_game.ExecutablePath);
         Assert.Equal(GameLaunchError.ExecutableNotFound, (await _service.LaunchAsync(GameId, TestToken)).Error);
 
@@ -182,6 +196,8 @@ public sealed class GameLaunchServiceProcessTests : IDisposable
     [Fact]
     public async Task InvalidWorkingDirectoriesAreRejected()
     {
+        NonElevated.Require("the launcher refuses to start games while elevated.");
+
         var missing = Path.Combine(_game.Root, "Missing Folder");
         Assert.Equal(GameLaunchError.None, _service.SaveProfile(new GameLaunchProfile(GameId, workingDirectory: missing)));
         Assert.Equal(GameLaunchError.WorkingDirectoryNotFound, (await _service.LaunchAsync(GameId, TestToken)).Error);

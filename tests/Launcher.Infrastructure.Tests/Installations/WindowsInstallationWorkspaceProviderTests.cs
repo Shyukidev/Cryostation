@@ -107,6 +107,8 @@ public sealed class WindowsInstallationWorkspaceProviderTests : IDisposable
     [SupportedOSPlatform("windows")]
     public void AcceptsAnExistingWorkspaceOwnedByTheCurrentUserAndRepairsItsAcl()
     {
+        NonElevated.Require("folders an administrator creates are owned by the Administrators group, not the current user.");
+
         var workspacePath = Path.Combine(_temporary.Path, WindowsInstallationWorkspaceProvider.WorkspaceDirectoryName);
         var workspace = Directory.CreateDirectory(workspacePath);
         AddAllowRule(workspace, AuthenticatedUsers, FileSystemRights.Modify, InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit);
@@ -163,6 +165,8 @@ public sealed class WindowsInstallationWorkspaceProviderTests : IDisposable
     [SupportedOSPlatform("windows")]
     public void RefusesAWorkspaceWithAHardLinkedFileWithoutChangingTheOtherName(bool openAcl)
     {
+        NonElevated.Require("folders an administrator creates are owned by the Administrators group, so the ownership check refuses first.");
+
         var workspacePath = Path.Combine(_temporary.Path, WindowsInstallationWorkspaceProvider.WorkspaceDirectoryName);
         var workspace = Directory.CreateDirectory(workspacePath);
         if (openAcl)

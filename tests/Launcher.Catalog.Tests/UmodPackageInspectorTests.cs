@@ -426,6 +426,13 @@ public sealed class UmodPackageInspectorTests
 
         ZipLayout.SetUncompressedSize(package, 0, (uint)(size + delta));
 
+        if (method == ZipBuilder.Stored && delta < 0)
+        {
+            AssertRejectedBeforeOrAfterStoredReadBound(
+                package, message, runtimeBounded => runtimeBounded.StartsWith(InvalidManifestPrefix, StringComparison.Ordinal));
+            return;
+        }
+
         AssertRejected(package, message);
     }
 
@@ -518,6 +525,13 @@ public sealed class UmodPackageInspectorTests
         // Both headers declare the manifest's size; only the data behind them differs.
         ZipLayout.SetUncompressedSize(package, 1, (uint)(64 + delta));
 
+        if (method == ZipBuilder.Stored && delta < 0)
+        {
+            AssertRejectedBeforeOrAfterStoredReadBound(
+                package, message, runtimeBounded => runtimeBounded == HashDiffers);
+            return;
+        }
+
         AssertRejected(package, message);
     }
 
@@ -588,6 +602,24 @@ public sealed class UmodPackageInspectorTests
         var error = Assert.Throws<PackageValidationException>(() => Inspect(package, limits, modId, version));
         Assert.Equal(message, error.Message);
         return error;
+    }
+
+    /// <summary>
+    /// A stored entry whose data is longer than its declared size must be refused on every runtime.
+    /// Up to .NET 10.0.15 the entry stream yields the extra bytes and the inspector reports the
+    /// precise "larger than its declared size" reason. From 10.0.16 the runtime stops a stored
+    /// entry's stream at the declared size, so the extra bytes are never read; the inspector then
+    /// refuses the package through the next check (hash or manifest parse). Both outcomes are
+    /// rejections. This accepts exactly those two, nothing else.
+    /// </summary>
+    private static void AssertRejectedBeforeOrAfterStoredReadBound(
+        byte[] package, string precise, Func<string, bool> isRuntimeBoundedOutcome)
+    {
+        var error = Assert.Throws<PackageValidationException>(
+            () => Inspect(package, null, TestPackages.ModId, TestPackages.Version));
+        Assert.True(
+            error.Message == precise || isRuntimeBoundedOutcome(error.Message),
+            $"Unexpected rejection reason: {error.Message}");
     }
 
     private static ZipItem Item(string name = "payload/extra.bin", int length = 1, uint attributes = 0) =>
