@@ -162,7 +162,15 @@ public enum CatalogSignatureStatus
     /// signature is refused outright, so a stolen key cannot sign a revision near the format's
     /// maximum and lock out every later genuine catalog (security review 2026-12-07, M1).
     /// </summary>
-    RevisionAboveIssueTime
+    RevisionAboveIssueTime,
+
+    /// <summary>
+    /// The signature was made with a trusted key that a launcher has retired, because it has already
+    /// accepted a catalog signed with a key that retires it (<see cref="CatalogTrustRoots.Retirements"/>).
+    /// <see cref="CatalogSignatures.Verify"/> never returns it: it is pure and knows no durable state. The
+    /// catalog service reports it after a proven signature, from its signed-revision records.
+    /// </summary>
+    KeyRetired
 }
 
 /// <summary>

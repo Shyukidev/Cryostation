@@ -717,6 +717,8 @@ public sealed class CatalogRevisionRecordTests : IDisposable
 
         public CatalogRevisionRecord? Read(string keyId) => inner.Read(keyId);
 
+        public bool Exists(string keyId) => inner.Exists(keyId);
+
         public void Write(CatalogRevisionRecord record)
         {
             order.Add("record");
@@ -757,6 +759,8 @@ public sealed class CatalogRevisionRecordTests : IDisposable
             new InMemoryCatalogRevisionStore().AcquireLockAsync(cancellationToken);
 
         public CatalogRevisionRecord? Read(string keyId) => null;
+
+        public bool Exists(string keyId) => false;
 
         public void Write(CatalogRevisionRecord record) => throw WriteFailure!;
     }

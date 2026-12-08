@@ -350,17 +350,47 @@ public sealed class CatalogUiTests
         // A transient cause (another window holds the lock) and a lasting one (a damaged record) both need a step.
         Assert.Contains("close it and try again", text, StringComparison.Ordinal);
         Assert.Contains(@"catalog\signed-revisions", text, StringComparison.Ordinal);
-        // The records are moved aside and kept, never deleted (review I2, L4), and the user is told that
-        // this lowers the rollback protection until a current catalog is loaded, so only while online.
-        Assert.Contains("move the catalog\\signed-revisions folder out of its data folder, keeping it as a backup", text, StringComparison.Ordinal);
+        // Only the one damaged record named in the log is moved aside and kept, never deleted (review I2, L4) and
+        // never the whole folder (security review 2026-12-08, L2: the folder holds the record that retires a key).
+        Assert.Contains("the log names its signing key", text, StringComparison.Ordinal);
+        Assert.Contains(@"move only that one file, catalog\signed-revisions\<key ID>.json, out of its data folder, keeping it as a backup", text, StringComparison.Ordinal);
+        Assert.Contains(@"Never move the whole catalog\signed-revisions folder", text, StringComparison.Ordinal);
+        Assert.DoesNotContain(@"move the catalog\signed-revisions folder", text, StringComparison.Ordinal);
         Assert.DoesNotContain("delete", text, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("accept older catalogs", text, StringComparison.Ordinal);
+        // Moving a record lowers the rollback protection until a current catalog is loaded, so only while online,
+        // and a record the log says to keep (one that retires a key) must stay.
+        Assert.Contains("accept an older catalog signed with that key", text, StringComparison.Ordinal);
+        Assert.Contains("keep a record the log says to keep", text, StringComparison.Ordinal);
+        Assert.Contains("signing key it had retired", text, StringComparison.Ordinal);
         Assert.Contains("only while you are online", text, StringComparison.Ordinal);
         Assert.Contains("log", text, StringComparison.Ordinal);
+        // Follow-up review, L2: a record that cannot be read (a folder in its place, access denied) is not damaged and
+        // needs its own way out: remove the folder or fix the permissions; moving it aside is safe once a catalog
+        // signed with that key was shown, because its cached copy re-creates the record.
+        Assert.Contains("If the log says the record could not be read", text, StringComparison.Ordinal);
+        Assert.Contains("if a folder is in the record's place, remove that folder", text, StringComparison.Ordinal);
+        Assert.Contains("give your Windows account permission to read the file again", text, StringComparison.Ordinal);
+        Assert.Contains("If the log says the record is damaged", text, StringComparison.Ordinal);
+        Assert.Contains(
+            "A record that cannot be read may be moved aside once Cryostation has shown a catalog signed with that record's key, because the cached copy of that catalog re-creates the record and keeps the retired key retired",
+            text,
+            StringComparison.Ordinal);
         // Only the folder inside the data folder is named, never a user-specific location.
         Assert.DoesNotContain(@":\", text, StringComparison.Ordinal);
         Assert.DoesNotContain("AppData", text, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("Users", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheRetiredKeyFailureNamesNoPathAndPointsToTheReleaseNotice()
+    {
+        var text = CatalogTexts.CatalogFailureText(CatalogFailureKind.SigningKeyRetired);
+
+        Assert.Equal(AppStrings.CatalogFailedSigningKeyRetired, text);
+        Assert.Contains("rejected", text, StringComparison.Ordinal);
+        Assert.Contains("security notice", text, StringComparison.Ordinal);
+        Assert.DoesNotContain(@"\", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("cryostation-", text, StringComparison.Ordinal);
     }
 
     [Theory]

@@ -338,6 +338,7 @@ public static class AppStrings
     public static string CatalogFailedSignatureInvalid => Get(nameof(CatalogFailedSignatureInvalid));
     public static string CatalogFailedSignatureRequired => Get(nameof(CatalogFailedSignatureRequired));
     public static string CatalogFailedStorage => Get(nameof(CatalogFailedStorage));
+    public static string CatalogFailedSigningKeyRetired => Get(nameof(CatalogFailedSigningKeyRetired));
     public static string CatalogFailedUnexpected => Get(nameof(CatalogFailedUnexpected));
     public static string ModBlockedTitle => Get(nameof(ModBlockedTitle));
     public static string ModBlockedUnchecked => Get(nameof(ModBlockedUnchecked));

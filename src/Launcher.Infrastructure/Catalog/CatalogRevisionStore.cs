@@ -26,12 +26,56 @@ public interface ICatalogRevisionStore
     Task<IDisposable> AcquireLockAsync(CancellationToken cancellationToken);
 
     /// <summary>Returns the record of a key, or <see langword="null"/> when there is none.</summary>
-    /// <exception cref="InvalidDataException">The record is damaged.</exception>
-    /// <exception cref="IOException">The record could not be read.</exception>
+    /// <exception cref="InvalidDataException">
+    /// The record is damaged; marked by <see cref="DamagedCatalogRevisionRecord"/> when the store knows when the
+    /// damaged record was last written.
+    /// </exception>
+    /// <exception cref="IOException">
+    /// The record could not be read (also when its path is not a file, or is a link or other reparse point).
+    /// </exception>
     CatalogRevisionRecord? Read(string keyId);
+
+    /// <summary>
+    /// Whether a record of the key is present, valid or not, without taking the lock or parsing it. Records
+    /// are only ever replaced by an atomic rename and never removed by the launcher, so a lock-free probe
+    /// sees either the old or the new file. Throws <see cref="IOException"/> or
+    /// <see cref="UnauthorizedAccessException"/> when that cannot be determined; callers fail closed. Every
+    /// implementation (also a test wrapper) must answer it consistently with <see cref="Read"/>: whenever
+    /// <see cref="Read"/> returns <see langword="null"/>, this returns <see langword="false"/>, and wherever
+    /// it returns <see langword="false"/>, <see cref="Read"/> returns <see langword="null"/>.
+    /// </summary>
+    bool Exists(string keyId);
 
     /// <summary>Replaces the record of <see cref="CatalogRevisionRecord.KeyId"/> durably.</summary>
     void Write(CatalogRevisionRecord record);
+}
+
+/// <summary>
+/// Marks the <see cref="InvalidDataException"/> of a damaged revision record with the time its file was last
+/// written (UTC), read from the open file. The catalog service uses that time to bound the repair of a retiring
+/// key's damaged record: only a signature issued after it (within the allowed clock skew) may replace the record
+/// on its own (security review 2026-12-08 follow-up, L1). <see cref="InvalidDataException"/> is sealed, so the time
+/// travels in <see cref="Exception.Data"/>; an exception without it means "unknown", which never allows a repair
+/// by issue time.
+/// </summary>
+public static class DamagedCatalogRevisionRecord
+{
+    private const string LastWriteTimeKey = "Cryostation.CatalogRevisionRecord.LastWriteTimeUtc";
+
+    /// <summary>Creates the exception for a damaged record last written at <paramref name="lastWriteTimeUtc"/>.</summary>
+    public static InvalidDataException Create(string message, DateTimeOffset lastWriteTimeUtc, Exception? innerException = null)
+    {
+        var exception = new InvalidDataException(message, innerException);
+        exception.Data[LastWriteTimeKey] = lastWriteTimeUtc.ToUniversalTime();
+        return exception;
+    }
+
+    /// <summary>When the damaged record's file was last written, or <see langword="null"/> when unknown.</summary>
+    public static DateTimeOffset? LastWriteTimeOf(InvalidDataException exception)
+    {
+        ArgumentNullException.ThrowIfNull(exception);
+        return exception.Data[LastWriteTimeKey] is DateTimeOffset written ? written : null;
+    }
 }
 
 /// <summary>Records that last for the session only; for tests and sources without a data folder.</summary>
@@ -48,6 +92,14 @@ public sealed class InMemoryCatalogRevisionStore : ICatalogRevisionStore
         lock (_sync)
         {
             return _records.GetValueOrDefault(keyId);
+        }
+    }
+
+    public bool Exists(string keyId)
+    {
+        lock (_sync)
+        {
+            return _records.ContainsKey(keyId);
         }
     }
 
@@ -132,33 +184,161 @@ public sealed class FileCatalogRevisionStore : ICatalogRevisionStore
         }
     }
 
+    /// <summary>
+    /// Reads the record (security review 2026-12-08, L1): only a missing file or folder means "no
+    /// record". <see cref="File.Exists"/> would also answer false for access denied or a path that is a
+    /// folder, which would silently un-retire a key; those are storage failures (<see cref="IOException"/>).
+    /// </summary>
+    /// <remarks>
+    /// Security review 2026-12-08 follow-up, L3: the record path is probed first with
+    /// <see cref="File.GetAttributes(string)"/>, which does not follow links, exactly like <see cref="Exists"/>. A
+    /// link or other reparse point at the record path (also a dangling one, which a plain open would report as
+    /// "not found") is refused with <see cref="IOException"/>, and "no record" is answered only when nothing at
+    /// all is at the path, so <see cref="Read"/> and <see cref="Exists"/> never disagree. The launcher itself only
+    /// ever writes plain files there.
+    /// </remarks>
     public CatalogRevisionRecord? Read(string keyId)
     {
         var path = PathFor(keyId);
-        if (!File.Exists(path))
+        FileAttributes attributes;
+        try
         {
+            attributes = File.GetAttributes(path);
+        }
+        catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
+        {
+            ThrowIfLinkInPlaceOfRecord(path);
             return null;
+        }
+        catch (UnauthorizedAccessException exception)
+        {
+            throw new IOException("A catalog revision record could not be examined: access is denied.", exception);
+        }
+
+        if (attributes.HasFlag(FileAttributes.ReparsePoint))
+        {
+            throw new IOException("A catalog revision record's path is a link or another reparse point, not a record file.");
+        }
+
+        if (attributes.HasFlag(FileAttributes.Directory))
+        {
+            throw new IOException("A catalog revision record's path is a folder, not a record file.");
+        }
+
+        FileStream opened;
+        try
+        {
+            opened = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        }
+        catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
+        {
+            // Records are replaced by an atomic rename and never removed by the launcher: a record that vanished
+            // between the probe and the open was moved by something else. Fail closed; the next load reads again.
+            throw new IOException("A catalog revision record disappeared while it was being read.", exception);
+        }
+        catch (UnauthorizedAccessException exception)
+        {
+            throw new IOException("A catalog revision record could not be opened: access is denied or its path is not a file.", exception);
         }
 
         byte[] bytes;
-        using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+        DateTimeOffset lastWrite;
+        using (var stream = opened)
         {
+            lastWrite = new DateTimeOffset(File.GetLastWriteTimeUtc(stream.SafeFileHandle), TimeSpan.Zero);
             if (stream.Length > MaxRecordBytes)
             {
-                throw new InvalidDataException("A catalog revision record exceeds its size limit.");
+                throw DamagedCatalogRevisionRecord.Create("A catalog revision record exceeds its size limit.", lastWrite);
             }
 
             bytes = new byte[stream.Length];
             stream.ReadExactly(bytes);
         }
 
-        var record = Parse(bytes);
+        CatalogRevisionRecord record;
+        try
+        {
+            record = Parse(bytes);
+        }
+        catch (InvalidDataException exception)
+        {
+            throw DamagedCatalogRevisionRecord.Create(exception.Message, lastWrite, exception);
+        }
+
         if (!string.Equals(record.KeyId, keyId, StringComparison.Ordinal))
         {
-            throw new InvalidDataException("A catalog revision record names another key.");
+            throw DamagedCatalogRevisionRecord.Create("A catalog revision record names another key.", lastWrite);
         }
 
         return record;
+    }
+
+    /// <summary>
+    /// Probes the record path without opening the file, so it never conflicts with the atomic replace of a
+    /// writer. A folder, or a link (also a dangling one), at the path counts as present (it is not "no record").
+    /// </summary>
+    public bool Exists(string keyId)
+    {
+        var path = PathFor(keyId);
+        try
+        {
+            _ = File.GetAttributes(path);
+            return true;
+        }
+        catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
+        {
+            ThrowIfLinkInPlaceOfRecord(path);
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Called when nothing was found at <paramref name="path"/>. Throws <see cref="IOException"/> when a link is
+    /// there after all (a second probe that reads the link itself), or when the record folder is a link or other
+    /// reparse point (a dangling one hides every record): the launcher creates neither, so neither may be read as
+    /// "no record", which would un-retire a key.
+    /// </summary>
+    private void ThrowIfLinkInPlaceOfRecord(string path)
+    {
+        if (LinkTargetOf(new FileInfo(path)) is not null)
+        {
+            throw new IOException("A catalog revision record's path is a link whose target is missing.");
+        }
+
+        FileAttributes folder;
+        try
+        {
+            folder = File.GetAttributes(RecordDirectory);
+        }
+        catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return;
+        }
+        catch (UnauthorizedAccessException exception)
+        {
+            throw new IOException("The catalog revision record folder could not be examined: access is denied.", exception);
+        }
+
+        if (folder.HasFlag(FileAttributes.ReparsePoint))
+        {
+            throw new IOException("The catalog revision record folder is a link or another reparse point.");
+        }
+    }
+
+    private static string? LinkTargetOf(FileSystemInfo info)
+    {
+        try
+        {
+            return info.LinkTarget;
+        }
+        catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return null;
+        }
+        catch (UnauthorizedAccessException exception)
+        {
+            throw new IOException("A catalog revision record's path could not be examined: access is denied.", exception);
+        }
     }
 
     public void Write(CatalogRevisionRecord record)

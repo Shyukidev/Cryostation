@@ -853,6 +853,70 @@ complete. Details, decisions and the defensive install/uninstall self-check:
     - No code signing for the beta.
     - Install scope stays per-user.
 
+### Offline backup signing key and key retirement (2026-12-08)
+
+- On 2026-12-08 the owner generated `cryostation-backup-1` offline with the
+  pinned signer's `keygen`; only its public key was shared. It is the second
+  entry in `CatalogTrustRoots.Production`.
+- Owner decision "Backup retires prod key": once a launcher has accepted one
+  valid catalog signed by `cryostation-backup-1`, it refuses
+  `cryostation-prod-1` for good. This is per data folder, and
+  `CatalogTrustRoots.Retirements` declares the relation. A retired key's:
+  - signatures are refused (`KeyRetired` / `SigningKeyRetired`);
+  - record no longer sets the rollback floor;
+  - cached or session copies lose install authority, including in windows
+    opened earlier (re-checked on every load and before every trust answer).
+- How damaged or missing records are handled:
+  - A damaged or unreadable backup record still retires prod-1.
+  - A damaged backup record is repaired only when that is bounded (by the
+    cache, or IssuedAt ≥ the record's write time minus skew).
+  - A link, junction or folder at the record path is refused.
+- Signer:
+  - It warns before signing with the backup key.
+  - It refuses to sign with prod-1 when the live signature (`--published-signature`,
+    also required with `--no-published-check`) is backup-signed, expired or
+    not valid.
+  - The owner script Publish-Revision3 downloads `catalog.json.sig` and stops
+    if it is backup-signed.
+- Reviews: the first review gave 1 Medium (a stolen prod-1 keeps winning;
+  resolved by the owner's retirement decision); then 1 Medium + 3 Low, then
+  4 Low, all fixed. The final review found no Medium or higher. Accepted
+  residual Lows:
+  - the advice text does not mention links;
+  - a check-then-open gap and a linked `signed-revisions` folder that is
+    followed when the record exists (both need local write access);
+  - the 5-minute skew window in the repair bound;
+  - `--no-published-check` proves only that the live signature is unexpired.
+- Gates (lead, 2026-12-08):
+  - Release build: 0 warnings, 0 errors.
+  - `dotnet test UniversalModLauncher.sln -c Release --no-build`: 5,804
+    passed + 1 opt-in skip.
+
+    | Project | Passed |
+    |---|---|
+    | CatalogSigner | 52 |
+    | Core | 729 |
+    | UmodPacker | 137 |
+    | Catalog | 1,513 |
+    | Infrastructure | 1,591 |
+    | App | 1,237 + 1 skip |
+    | Installers | 545 |
+
+  - Telemetry guard OK.
+- Signer re-pinned: `artifacts\signer-pinned\20261208-012136`, 63 inputs,
+  Verify OK. pin.json SHA-256
+  `6bd8d19b9a9aaa9f57bbd852768374d56879d6c86022597855d176cc4b82e76a` (the
+  owner keeps it outside the workspace). Constants spliced into both owner
+  scripts; Parse-Check OK.
+- Publish: 117 files, 630,084,312 bytes.
+- Setup `Cryostation-Setup-1.0.1.exe`: 14,838,392 bytes, SHA-256
+  `c64458ef69dd9c23028561b6e1852debd0e188a2fdf5ce2cfaa718116dc56aa3`. It
+  includes O7 and the backup key.
+- `Check-C8-Setup.ps1` run `c8-backup-0122`: 48 OK, 0 failures; Trust Signed
+  on the live revision 3; screenshot reviewed.
+- Not verified: a real backup-signed catalog (none exists; the backup key
+  stays unused); the GUI texts for the retired and storage cases.
+
 ### Steam client publisher check (ADR 0012 O7, 2026-12-08)
 
 - An owner requirement before any public release (UML-G4B): Launch through

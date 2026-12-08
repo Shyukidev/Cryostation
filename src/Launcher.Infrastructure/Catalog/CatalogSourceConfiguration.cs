@@ -42,6 +42,7 @@ public sealed class CatalogSourceConfiguration
         FixtureDirectory = fixtureDirectory;
         RequiresSignature = requiresSignature;
         TrustedKeys = trustedKeys;
+        Retirements = CatalogKeyRetirement.Among(trustedKeys, CatalogTrustRoots.Retirements);
     }
 
     public static CatalogSourceConfiguration NotConfigured { get; } = new(CatalogSourceKind.NotConfigured, null, null, false, []);
@@ -59,6 +60,14 @@ public sealed class CatalogSourceConfiguration
     /// installation authority.
     /// </summary>
     public IReadOnlyList<CatalogSigningKey> TrustedKeys { get; }
+
+    /// <summary>
+    /// The declared key retirements (<see cref="CatalogTrustRoots.Retirements"/>) between keys this source
+    /// trusts, matched by key ID. Production key IDs are trusted only by the production address, so for
+    /// every other source this is empty; tests that give the production address throwaway keys under the
+    /// production key IDs get the production relation.
+    /// </summary>
+    public IReadOnlyList<CatalogKeyRetirement> Retirements { get; }
 
     public CatalogSourceKind Kind { get; }
 

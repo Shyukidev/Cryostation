@@ -42,8 +42,27 @@ expires. A catalog whose signature has expired falls back to unsigned in the
 launcher, so Install and Update stop working until it is re-signed. Re-signing
 an unchanged catalog only replaces `catalog.json.sig`; a changed catalog needs
 a higher `revision` and a new signature. Revisions only increase: a reset needs
-a revision above every previously signed one, or a key rotation (see
+a revision above every previously signed one, or a launcher update that removed
+the old key (see
 [rollback protection](CATALOG_FORMAT.md#retrieval-caching-and-rollback)).
+
+**Backup key and emergency procedure (owner decisions 2026-12-07 and
+2026-12-08).** The launcher trusts `cryostation-prod-1` and the offline backup
+key `cryostation-backup-1`. Sign routinely with `cryostation-prod-1` only. Use
+`cryostation-backup-1` only when `cryostation-prod-1` is lost or stolen: every
+launcher that accepts a catalog signed with it refuses `cryostation-prod-1` for
+good ("backup retires prod key"), and the signer warns about that. Emergency
+steps: (1) set the catalog's `revision` to the current Unix time; (2) sign it
+with `--key-id cryostation-backup-1 --published <downloaded published
+catalog.json>` (never `--no-published-check` to switch to the backup key while
+the old key is still trusted); (3) verify and publish it; (4) post a security
+notice on the GitHub Releases page and the catalog site. Launcher builds older
+than the one that added `cryostation-backup-1` do not trust it and refuse the
+backup-signed catalog, so the notice tells their users to update. A
+compromised backup key, or removing `cryostation-prod-1` from the trust roots,
+still needs a launcher update. On a PC whose data folder's
+`catalog\signed-revisions` was moved aside and whose cached catalog is gone,
+the production key is accepted again until a backup-signed catalog is loaded.
 
 **Pinned signer (security audit 2026-12-07, finding M2).** Never sign with a
 signer compiled at signing time (`dotnet run` builds whatever the working tree
@@ -186,6 +205,18 @@ the commit list are the ones shown before the YES, and that every committed blob
 still matches the recorded hash; it then pushes that commit id (not a ref) to the
 fixed URL. The mirror `E:\CryostationCatalog` is written from the downloaded bytes
 held in memory that were hashed, never by copying a file again.
+Key retirement (2026-12-08): before signing, `Publish-Revision3.ps1` downloads the
+live `catalog.json.sig` as well (same bounded HTTPS download and host, into the
+work folder as `published-catalog.json.sig`, next to the downloaded catalog) and
+checks it with the pinned signer against the `cryostation-prod-1` public key
+(`Valid` or `Expired` passes). If it was made with `cryostation-backup-1`, the
+script stops and points to the emergency procedure above: once the backup key
+has signed a published catalog, the next one is signed with `cryostation-backup-1`,
+never with `cryostation-prod-1`. A missing signature, or one that verifies with
+neither key, also stops it. Right before the signer starts, both downloads must
+still have the hashes recorded at download time, and the sign call passes the
+signature with `--published-signature`. `Recreate-CatalogRepo.ps1` never signs,
+so it is unchanged.
 Residual: the scripts, the sources and the private copy are writable by the
 same user who runs them, so the owner's off-workspace `certutil` comparison is
 the trust anchor; the protected DACLs only keep other local accounts out.
@@ -214,6 +245,17 @@ never uses the network). From the repository root, with the pinned signer
 (`<pin>` = `artifacts\signer-pinned\<stamp>`, in a `-NoProfile` window with the
 runtime variables removed, as the owner-run script does):
 
+Download the live `catalog.json.sig` too and keep it beside the downloaded
+catalog as `<downloaded published catalog.json>.sig` (or pass it with
+`--published-signature`): signing with `cryostation-prod-1` reads it and
+refuses (exit code 1, before the passphrase) when it is missing, does not
+verify for the published catalog with a trust root, or was made with
+`cryostation-backup-1`, which retires `cryostation-prod-1`. With
+`--no-published-check`, signing with `cryostation-prod-1` still needs
+`--published-signature <live catalog.json.sig>` and refuses when that signature
+was made with `cryostation-backup-1`; without it the signer exits 1 and writes
+nothing.
+
 ```powershell
 & "$env:ProgramFiles\dotnet\dotnet.exe" <pin>\bin\cryostation-catalog-signer.dll sign --catalog <new catalog.json> --key <private-key.pem> --key-id cryostation-prod-1 --published <downloaded published catalog.json>
 & "$env:ProgramFiles\dotnet\dotnet.exe" <pin>\bin\cryostation-catalog-signer.dll verify --catalog <new catalog.json> --key-id cryostation-prod-1 --public-key <base64 public key> --published <downloaded published catalog.json>
@@ -241,8 +283,9 @@ is refused as well.
 `--no-published-check` is given instead, and then prints a warning (security
 review 2026-12-07, signer defaults). The waiver exists because two legitimate
 cases have no published catalog to pass or need a lower revision: the very
-first publication, and a reset after a key rotation. Every other production
-signing passes `--published`. `sign` also refuses, before the passphrase, a
+first publication, and a reset after a launcher update that removed the old
+key. Never use `--no-published-check` to switch to the backup key while the
+old key is still trusted. Every other production signing passes `--published`. `sign` also refuses, before the passphrase, a
 `--key-id` that is not one of this build's catalog trust roots
 (`CatalogTrustRoots`), and after decrypting refuses a private key whose public
 key is not that root's. `verify` checks against the built-in trust roots by

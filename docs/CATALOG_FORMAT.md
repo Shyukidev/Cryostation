@@ -189,15 +189,26 @@ otherwise it is a rollback. So after a key rotation, while both keys are
 trusted, a catalog signed with the old key cannot go below what the new key
 has already published (and the other way round); the same document re-signed
 with the other key is accepted. A record of a key that is no longer trusted
-limits nothing. Only a valid or expired signature raises or seeds a record,
+limits nothing, and neither does the record of a retired key or of a key that
+the document's own key retires (see [key retirement](#trust-policy)): the
+first catalog signed with `cryostation-backup-1` is held only to its own
+record. Only a valid or expired signature raises or seeds a record,
 and never to a revision above the current time (Unix seconds plus the 5-minute
 clock skew). The record is written
 before the cache, only ever raised, and never deleted, so a damaged, deleted
 or unreadable cache cannot lower it. A record that cannot be written means the
-document is not accepted (storage notice). A record of a trusted key that is
+document is not accepted (storage notice). Only a missing file or folder means
+"no record": access denied or a record path that is a folder is a storage
+failure, never an absent record (security review 2026-12-08, L1). The record
+path is probed without following links, and a link or other reparse point there
+(also a dangling one, which a plain open reports as "not found") or a link in
+place of the `signed-revisions` folder is a storage failure too, so a link can
+never make a present record read as absent (follow-up review, L3). A record of a trusted key that is
 damaged or cannot be read is not replaced: signed catalogs are refused with a
-storage notice, and the log says the record needs repair, until the file is
-repaired or removed by hand, rather than risking a rollback. A cached copy
+storage notice, and the log names the key and says the record needs repair, until
+the file is repaired or moved aside by hand, rather than risking a rollback. The
+one exception is the record of a key that retires another (see
+[key retirement](#trust-policy)). A cached copy
 whose revision is below the record (for example because another launcher
 window accepted a newer one) is not used and is replaced by the next accepted
 document. When the record refuses to commit a refreshed document, also a
@@ -211,12 +222,25 @@ record, the cache and their check run under an inter-process lock
 can run at once. A sharing violation or an access-denied error on the lock
 file is retried until 15 s have passed on a monotonic clock; after that the
 load fails with a storage notice and the log says the lock may need repair.
-The storage notice tells the user to move `catalog\signed-revisions` out of
-the data folder and keep it as a backup (fix-round review L4: never delete it). Either
-way this resets the protection: the next signed catalog of any revision seeds
-the records again, so an older signed catalog could be accepted once. The notice
-says so and asks for it only while online, so the current catalog is loaded
-right after.
+The storage notice (security review 2026-12-08, L2) tells the user to move
+only the one damaged record file the log names, `catalog\signed-revisions\<key ID>.json`,
+out of the data folder and keep it as a backup (fix-round review L4: never
+delete it), never the whole folder, and to keep a record the log says to keep.
+Moving a record resets that key's protection: the next signed catalog of that
+key seeds the record again, so an older catalog signed with it could be accepted
+once; the notice therefore asks for it only while online, so the current catalog
+is loaded right after. The log says to keep the record of a key that retires
+another (`cryostation-backup-1`), because moving it would accept the retired
+production key again; such a record never needs moving (see
+[key retirement](#trust-policy)). A record that cannot be read (a folder in its
+place, or access denied) is not damaged: the log and the notice say to remove
+such a folder or fix the file's permissions, and that the record may be moved
+aside once Cryostation has shown a catalog signed with its key, because the
+cached copy of that catalog re-creates it (follow-up review, L2). If the whole folder is moved anyway, a cached
+catalog signed with the backup key seeds the backup record again on the next
+load, before anything is fetched, so the production key stays retired while that
+copy exists; without it, the production key is accepted again until a
+backup-signed catalog is loaded.
 
 **Who trusts which key (security review 2026-12-07, M1/L5).** The source type
 decides it, not the caller: `CatalogSourceConfiguration.ForAddress` gives the
@@ -238,7 +262,10 @@ revision is allowed. A reset to a lower revision needs a revision above every
 previously signed one or a key rotation: only a launcher that no longer
 trusts the old key (after a launcher update that removes it) treats the old
 signed copy as unsigned and accepts a lower revision signed with the new key;
-launchers that still trust the old key keep refusing it. `tools/CatalogSigner
+launchers that still trust the old key keep refusing it. The one exception is
+the backup key: a catalog signed with `cryostation-backup-1` is accepted below
+the production key's record and retires that key (see
+[key retirement](#trust-policy)). `tools/CatalogSigner
 sign --published <catalog.json>` (and `verify --published`) applies this rule
 against a local copy of the currently published catalog and refuses a lower
 revision, or the same revision with changed content; see
@@ -308,8 +335,59 @@ revision 3 are unaffected.
 ### Trust policy
 
 - Trusted public keys are built into the launcher (`CatalogTrustRoots`). This
-  build trusts `cryostation-prod-1`. With no trusted key, no signature is
+  build trusts `cryostation-prod-1` (the signing key) and the owner's offline
+  backup key `cryostation-backup-1`, which is used only when
+  `cryostation-prod-1` is lost or stolen. With no trusted key, no signature is
   requested and every remote catalog is unsigned.
+- Key retirement (owner decision 2026-12-08, "backup retires prod key";
+  `CatalogTrustRoots.Retirements`): once a launcher has accepted one valid
+  catalog signed with `cryostation-backup-1`, it refuses `cryostation-prod-1`
+  for good. "Accepted" means the backup key's signed-revision record
+  (`catalog\signed-revisions\cryostation-backup-1.json`) is present; it is
+  written only after the backup signature verified and before the
+  document is accepted and cached, under the catalog lock. Retirement is per
+  data folder: every launcher window and process using that folder shares it,
+  and another data folder (for example another Windows account's) has its own
+  records and is not affected. From then on a
+  `cryostation-prod-1` signature is refused (`KeyRetired`, failure
+  `SigningKeyRetired`, with its own notice), the production key's record no
+  longer limits revisions, and a cached or open copy signed with it counts as
+  unsigned, like a copy signed with a removed key (the production source
+  discards the cached copy; an open window loses installation authority at its
+  next load; security review 2026-12-08, M1: every load re-reads the
+  retirement under the lock before anything else, also before an offline
+  fallback, and every returned trust, including the result the install gates
+  read without loading, checks again whether the backup record is present, so
+  a window opened earlier loses installation authority as soon as another
+  window or process has retired the key). The first backup catalog is held only to the records of keys it
+  does not retire, so it is accepted even when its revision is below the
+  production key's record or the cached production catalog; later backup
+  catalogs are held to the backup key's own record as usual. Before any backup
+  catalog both keys work as before. A backup record that is damaged or cannot
+  be read still retires the production key (security review 2026-12-08, L2): a
+  production-signed catalog is refused as retired, and a production-signed
+  copy already shown loses its authority. A damaged backup record loses its
+  revision, so its repair is bounded (follow-up review, L1): a valid
+  backup-signed catalog replaces it only when this load read a signed cached
+  backup copy (which holds the catalog back to at least that copy's revision, or
+  is the catalog itself), or when the catalog's signature was issued no earlier
+  than the damaged record file was last written, minus the 5-minute clock skew.
+  Otherwise the catalog is refused with a storage notice and the record stays
+  damaged, so a network attacker cannot replay an older unexpired backup-signed
+  catalog and make it the new floor. The repaired record can still be lower than
+  the lost one: its floor is then the cached copy or a catalog signed after the
+  record was last written, never an older one. The alternative, moving the record
+  aside by hand, would accept the production key again until a backup catalog is
+  loaded. A backup record that cannot be read (for example access denied, or a
+  folder or a link in its place) fails signed loads with a storage notice; the
+  log says to remove such a folder or fix the permissions, and that the record
+  may be moved aside once a backup-signed catalog has been shown, because the
+  cached copy re-creates it. A thief
+  who holds only the production key cannot forge a backup signature, so this
+  cannot be used against the owner; a stolen backup key could retire the
+  production key, and removing it still needs a launcher update. The relation
+  applies only to a source that trusts both key IDs, which is only the
+  production address.
 - A signature is missing only when the server answers its request with 404 or
   410. Any other failure to read it (network error, timeout, another HTTP
   status, too large, rejected redirect) fails the load like a failed catalog
@@ -364,17 +442,36 @@ so signature expiry does not limit a stolen key, only the replay of old
 signatures. Removing a stolen key therefore needs a launcher update, and the
 revision cap above only stops the thief from locking out later genuine
 catalogs. **Owner decisions (2026-12-07):** a second, offline backup signing
-key (`cryostation-backup-1`) is built in before it is needed, so a lost or
-stolen key can be replaced without first shipping a launcher that trusts
-nothing (pending: the owner generates it and supplies the public key); users
-learn about and receive a key-removal launcher update through a security
-notice on the GitHub Releases page and the catalog site (there is no automatic
-update and no in-app update check). Owner policy (2026-12-06): production catalog
+key (`cryostation-backup-1`, generated by the owner 2026-12-08) is built in
+before it is needed, so a lost or stolen key can be replaced without first
+shipping a launcher that trusts nothing; users learn about and receive a
+key-removal launcher update through a security notice on the GitHub Releases
+page and the catalog site (there is no automatic update and no in-app update
+check). The backup key is used only when `cryostation-prod-1` is lost or
+stolen, and signing with it retires `cryostation-prod-1` on every launcher that
+accepts the catalog (see the trust policy). Emergency procedure: sign the
+current catalog with `cryostation-backup-1` at `revision` = the current Unix
+time, with `--published` (never `--no-published-check`), publish it, and post a
+GitHub security notice. Launcher builds older than the one that added
+`cryostation-backup-1` do not trust it and refuse the backup-signed catalog, so
+the notice tells their users to update. Removing a compromised backup key still
+needs a launcher update. `tools/CatalogSigner sign` warns when it signs with a
+key that retires others, and refuses to sign with `cryostation-prod-1` when the
+published catalog's signature (`--published-signature`, by default the
+published file's path plus `.sig`) is made with `cryostation-backup-1`, or
+cannot be read or verified. `--no-published-check` does not skip that
+(security review 2026-12-08, L3): with it, signing with `cryostation-prod-1`
+still needs `--published-signature` (the live signature, whose ECDSA signature
+must verify with the trust root it names, since there is no published catalog to
+bind it to) and is refused without it; no flag overrides this. Because that
+signature is not bound to a document, it must also be live now: an expired or
+not yet valid one (or one whose revision is above its issue time) is refused,
+and the error shows its key ID, revision and issue time (follow-up review, L4). Owner policy (2026-12-06): production catalog
 signatures are issued for 90 days (the signer's default `--valid-days`) and
 the catalog is re-signed about every 3 months, before the current signature
 expires; the 400-day maximum stays a technical limit only. An unchanged
-catalog can be re-signed without a new revision (see the trust policy). This build embeds the owner's public key
-`cryostation-prod-1` and reads the built-in production catalog by default; its
+catalog can be re-signed without a new revision (see the trust policy). This build embeds the owner's public keys
+`cryostation-prod-1` and `cryostation-backup-1` and reads the built-in production catalog by default; its
 live signature was not checked by the automated tests, which never use the
 network. See
 [installation security](INSTALLATION_SECURITY.md).

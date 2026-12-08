@@ -277,7 +277,28 @@ public sealed class CatalogSignatureTests : IDisposable
 
         Assert.Equal(ids.Count, ids.Distinct(StringComparer.Ordinal).Count());
         Assert.All(ids, id => Assert.True(CatalogSignatures.IsValidKeyId(id)));
-        Assert.Collection(ids, id => Assert.Equal("cryostation-prod-1", id));
+        Assert.Collection(
+            ids,
+            id => Assert.Equal("cryostation-prod-1", id),
+            id => Assert.Equal("cryostation-backup-1", id));
+        var keys = CatalogTrustRoots.Production.Select(key => Convert.ToBase64String(key.SubjectPublicKeyInfo.ToArray())).ToList();
+        Assert.Equal(keys.Count, keys.Distinct(StringComparer.Ordinal).Count());
+    }
+
+    // Owner decision 2026-12-08: the backup key retires the production key, and the relation is between
+    // built-in trust roots only (validated: no self-retirement, no cycle, no repeated pair).
+    [Fact]
+    public void TheBackupKeyRetiresTheProductionKey()
+    {
+        var retirement = Assert.Single(CatalogTrustRoots.Retirements);
+        Assert.Equal("cryostation-backup-1", retirement.RetiringKeyId);
+        Assert.Equal("cryostation-prod-1", retirement.RetiredKeyId);
+        Assert.Single(CatalogKeyRetirement.Among(CatalogTrustRoots.Production, CatalogTrustRoots.Retirements));
+        Assert.Empty(CatalogKeyRetirement.Among([CatalogTrustRoots.Production[1]], CatalogTrustRoots.Retirements));
+        Assert.Throws<ArgumentException>(() => new CatalogKeyRetirement("cryostation-prod-1", "cryostation-prod-1"));
+        Assert.Throws<ArgumentException>(() => CatalogKeyRetirement.Among(
+            CatalogTrustRoots.Production,
+            [.. CatalogTrustRoots.Retirements, new CatalogKeyRetirement("cryostation-prod-1", "cryostation-backup-1")]));
     }
 
     // Security review 2026-12-07 (M1): a signed revision may not exceed the signature's issue time in

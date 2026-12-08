@@ -61,7 +61,13 @@ public enum CatalogFailureKind
     /// The launcher's own catalog records (the cached copy, the signed-revision record or the lock that
     /// guards them) could not be read or written now; nothing was deleted and the next load tries again.
     /// </summary>
-    Storage
+    Storage,
+    /// <summary>
+    /// The catalog is signed with a key that this launcher has retired: it has already accepted a catalog
+    /// signed with a key that replaces it (the owner's backup key retires the production key), so it
+    /// refuses the retired key from then on.
+    /// </summary>
+    SigningKeyRetired
 }
 
 /// <summary>

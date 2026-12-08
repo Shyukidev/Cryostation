@@ -840,6 +840,8 @@ public sealed class CatalogSignatureServiceTests : IDisposable
 
         public CatalogRevisionRecord? Read(string keyId) => throw new IOException("The record cannot be read now.");
 
+        public bool Exists(string keyId) => throw new IOException("The record cannot be examined now.");
+
         public void Write(CatalogRevisionRecord record) => throw new IOException("The record cannot be written now.");
     }
 

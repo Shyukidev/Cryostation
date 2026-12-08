@@ -13,7 +13,13 @@ namespace Launcher.CatalogSigner;
 /// trust root (<see cref="CatalogTrustRoots.Production"/>), and only after comparing the revision with
 /// the published catalog (<c>--published</c>) unless that is explicitly waived with
 /// <c>--no-published-check</c>; <c>verify</c> checks against the built-in trust roots unless
-/// <c>--public-key</c> overrides them.
+/// <c>--public-key</c> overrides them. Key retirement (owner decision 2026-12-08,
+/// <see cref="CatalogTrustRoots.Retirements"/>): signing with a key that retires others warns that every
+/// launcher accepting the catalog refuses the retired keys for good, and signing with a key that can be
+/// retired is refused when the published catalog's signature (<c>--published-signature</c>, by default
+/// the published catalog's path plus <c>.sig</c>) was made with a key that retires it. With
+/// <c>--no-published-check</c> such a key still needs <c>--published-signature</c> and gets the same refusal
+/// (security review 2026-12-08, L3); there is no flag that skips it.
 /// </summary>
 internal static class Program
 {
@@ -22,6 +28,7 @@ internal static class Program
     private const int MinPassphraseLength = 12;
     private const int Pbkdf2Iterations = 600_000;
     private const string NoPublishedCheckFlag = "no-published-check";
+    private const string PublishedSignatureOption = "published-signature";
 
     /// <summary>Options that take no value.</summary>
     private static readonly string[] Flags = [NoPublishedCheckFlag];
@@ -54,17 +61,20 @@ internal static class Program
             return PrintUsage(error);
         }
 
-        if (args[0] != "sign" && options.ContainsKey(NoPublishedCheckFlag))
+        if (args[0] != "sign" && (options.ContainsKey(NoPublishedCheckFlag) || options.ContainsKey(PublishedSignatureOption)))
         {
             return PrintUsage(error);
         }
+
+        // The launcher's relation between these roots, matched by key ID exactly as a launcher matches it.
+        var retirements = CatalogKeyRetirement.Among(trustRoots, CatalogTrustRoots.Retirements);
 
         try
         {
             return args[0] switch
             {
                 "keygen" => KeyGen(options, output, error, readPassphrase),
-                "sign" => Sign(options, output, error, readPassphrase, trustRoots),
+                "sign" => Sign(options, output, error, readPassphrase, trustRoots, retirements),
                 "verify" => Verify(options, output, error, trustRoots),
                 _ => PrintUsage(error)
             };
@@ -124,7 +134,8 @@ internal static class Program
         TextWriter output,
         TextWriter error,
         Func<string, bool, string> readPassphrase,
-        IReadOnlyList<CatalogSigningKey> trustRoots)
+        IReadOnlyList<CatalogSigningKey> trustRoots,
+        IReadOnlyList<CatalogKeyRetirement> retirements)
     {
         if (!options.TryGetValue("catalog", out var catalogPath)
             || !options.TryGetValue("key", out var keyPath)
@@ -141,7 +152,14 @@ internal static class Program
                 ? "error: give either --published <catalog.json> or --no-published-check, not both. Nothing was written."
                 : "error: refusing to sign without comparing the revision with the published catalog. Pass --published "
                   + "<catalog.json> (a copy of the catalog that is live now), or --no-published-check only for the first "
-                  + "catalog or a reset after a key rotation. Nothing was written.");
+                  + "catalog or a reset after a launcher update that removed the old key. Nothing was written.");
+            return Usage;
+        }
+
+        // A key that can be retired reads the live signature even with --no-published-check (L3).
+        if (!hasPublished && options.ContainsKey(PublishedSignatureOption) && RetiringKeysOf(keyId, retirements).Length == 0)
+        {
+            error.WriteLine("error: --published-signature needs --published. Nothing was written.");
             return Usage;
         }
 
@@ -199,12 +217,35 @@ internal static class Program
             }
 
             output.WriteLine($"Published catalog check: {message}");
+            if (RefuseRetiredByPublished(keyId, publishedPath!, options, trustRoots, retirements, error))
+            {
+                return Failure;
+            }
         }
         else
         {
             error.WriteLine(
                 "warning: --no-published-check was given, so the revision was not compared with the published one. "
-                + "Use it only for the first catalog or a reset after a key rotation.");
+                + "Use it only for the first catalog or a reset after a launcher update that removed the old key; "
+                + "never to switch to the backup key while the old key is still trusted. A key that another trusted key "
+                + "retires still needs --published-signature, and signing with it is refused when the live catalog is "
+                + "signed with a key that retires it.");
+            if (RefuseRetiredByLiveSignature(keyId, options, trustRoots, retirements, error))
+            {
+                return Failure;
+            }
+        }
+
+        var retired = retirements
+            .Where(retirement => string.Equals(retirement.RetiringKeyId, keyId, StringComparison.Ordinal))
+            .Select(retirement => retirement.RetiredKeyId)
+            .ToArray();
+        if (retired.Length > 0)
+        {
+            error.WriteLine(
+                $"warning: key {keyId} retires {string.Join(", ", retired)}. Every launcher that accepts this catalog will "
+                + $"permanently refuse catalogs signed with {string.Join(", ", retired)}. Sign with {keyId} only when that key "
+                + "is lost or stolen, and publish a security notice.");
         }
 
         using var key = ECDsa.Create();
@@ -313,6 +354,211 @@ internal static class Program
     }
 
     /// <summary>
+    /// For a key that another trusted key retires: reads the published catalog's signature (by default
+    /// <c>&lt;published&gt;.sig</c>, the same convention as the launcher's signature address) and refuses
+    /// when it was made with a key that retires <paramref name="keyId"/>, because every launcher that
+    /// accepted the published catalog refuses <paramref name="keyId"/> from then on. A published signature
+    /// that is missing, unreadable or does not verify for the published catalog with a trust root is a
+    /// refusal too: without it the signer cannot tell. Returns true when it refused.
+    /// </summary>
+    private static bool RefuseRetiredByPublished(
+        string keyId,
+        string publishedPath,
+        Dictionary<string, string> options,
+        IReadOnlyList<CatalogSigningKey> trustRoots,
+        IReadOnlyList<CatalogKeyRetirement> retirements,
+        TextWriter error)
+    {
+        var retiringKeyIds = RetiringKeysOf(keyId, retirements);
+        if (retiringKeyIds.Length == 0)
+        {
+            return false;
+        }
+
+        var signaturePath = options.TryGetValue(PublishedSignatureOption, out var given) ? given : publishedPath + ".sig";
+        byte[] published;
+        byte[] signature;
+        try
+        {
+            published = PublishedRevisionCheck.ReadCatalogFile(publishedPath);
+            signature = ReadSignatureFile(signaturePath);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException
+            or InvalidDataException or ArgumentException or NotSupportedException)
+        {
+            error.WriteLine(
+                $"error: refusing to sign: key {keyId} is retired by {string.Join(", ", retiringKeyIds)}, so the published "
+                + $"catalog's signature must show which key signed it, but it could not be read: {exception.Message} Pass "
+                + "--published-signature <published catalog.json.sig> (a copy of the signature that is live now). Nothing was written.");
+            return true;
+        }
+
+        if (!CatalogDocumentReader.TryRead(published, out var snapshot, out var invalid))
+        {
+            error.WriteLine($"error: refusing to sign: the published catalog is not a valid catalog: {invalid!.Message} Nothing was written.");
+            return true;
+        }
+
+        var verification = CatalogSignatures.Verify(published, snapshot!.Revision, signature, trustRoots, DateTimeOffset.UtcNow);
+        if (verification.Signature is not { } proven)
+        {
+            error.WriteLine(
+                $"error: refusing to sign: the published catalog's signature does not verify for the published catalog with a "
+                + $"trust root of this launcher build ({verification.Status}), so it cannot show whether {keyId} is retired. "
+                + "Pass the signature that is live now with --published-signature. Nothing was written.");
+            return true;
+        }
+
+        if (retiringKeyIds.Contains(proven.KeyId, StringComparer.Ordinal))
+        {
+            error.WriteLine(
+                $"error: refusing to sign: the published catalog is signed with {proven.KeyId}, which retires {keyId}. Every "
+                + $"launcher that accepted it refuses {keyId} for good, so it would reject this signature. Sign with "
+                + $"{proven.KeyId} instead. Nothing was written.");
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// The <c>--no-published-check</c> variant of <see cref="RefuseRetiredByPublished"/> (security review
+    /// 2026-12-08, L3): for a key that another trusted key retires, <c>--published-signature</c> (the live
+    /// signature) is required. Without the published catalog it cannot be bound to a document, so it is checked
+    /// as far as it can be: it must parse and its ECDSA signature must verify with the trust root it names.
+    /// Signing is refused when that key retires <paramref name="keyId"/>, or when the signature is missing,
+    /// unreadable or does not verify. Returns true when it refused.
+    /// </summary>
+    private static bool RefuseRetiredByLiveSignature(
+        string keyId,
+        Dictionary<string, string> options,
+        IReadOnlyList<CatalogSigningKey> trustRoots,
+        IReadOnlyList<CatalogKeyRetirement> retirements,
+        TextWriter error)
+    {
+        var retiringKeyIds = RetiringKeysOf(keyId, retirements);
+        if (retiringKeyIds.Length == 0)
+        {
+            return false;
+        }
+
+        if (!options.TryGetValue(PublishedSignatureOption, out var signaturePath))
+        {
+            error.WriteLine(
+                $"error: refusing to sign: key {keyId} is retired by {string.Join(", ", retiringKeyIds)} on every launcher "
+                + "that has accepted a catalog signed with that key, and --no-published-check skips the published catalog. "
+                + "Pass --published-signature <published catalog.json.sig> (a copy of the signature that is live now), or "
+                + "use --published. There is no option to skip this check. Nothing was written.");
+            return true;
+        }
+
+        byte[] bytes;
+        try
+        {
+            bytes = ReadSignatureFile(signaturePath);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException
+            or InvalidDataException or ArgumentException or NotSupportedException)
+        {
+            error.WriteLine(
+                $"error: refusing to sign: the live signature given with --published-signature could not be read: "
+                + $"{exception.Message} Nothing was written.");
+            return true;
+        }
+
+        var root = CatalogSignatures.TryParse(bytes, out var live)
+            ? trustRoots.FirstOrDefault(candidate => string.Equals(candidate.KeyId, live!.KeyId, StringComparison.Ordinal))
+            : null;
+        var verified = false;
+        if (root is not null)
+        {
+            var message = CatalogSignatures.CreateMessage(live!.KeyId, live.CatalogSha256, live.Revision, live.IssuedAt, live.ExpiresAt);
+            using var publicKey = CatalogSignatures.ImportPublicKey([.. root.SubjectPublicKeyInfo]);
+            verified = publicKey.VerifyData(
+                message, live.Signature.ToArray(), HashAlgorithmName.SHA256, DSASignatureFormat.IeeeP1363FixedFieldConcatenation);
+        }
+
+        if (!verified)
+        {
+            error.WriteLine(
+                "error: refusing to sign: the live signature given with --published-signature is not a signature made "
+                + $"with a trust root of this launcher build, so it cannot show whether {keyId} is retired. Nothing was written.");
+            return true;
+        }
+
+        if (retiringKeyIds.Contains(live!.KeyId, StringComparer.Ordinal))
+        {
+            error.WriteLine(
+                $"error: refusing to sign: the published catalog is signed with {live.KeyId}, which retires {keyId}. Every "
+                + $"launcher that accepted it refuses {keyId} for good, so it would reject this signature. Sign with "
+                + $"{live.KeyId} instead. Nothing was written.");
+            return true;
+        }
+
+        // Security review 2026-12-08 follow-up, L4: without the published catalog the signature is not bound to a
+        // document, so any old genuine signature would otherwise pass as "live". The signature that is live now
+        // is one the launcher accepts now: within its validity period, with a revision that fits its issue time.
+        var liveness = LiveSignatureProblem(live, DateTimeOffset.UtcNow);
+        if (liveness is not null)
+        {
+            error.WriteLine(
+                $"error: refusing to sign: the signature given with --published-signature {liveness}, so it is not the "
+                + "signature that is live now and cannot show whether "
+                + $"{keyId} is retired (key {live.KeyId}, revision {live.Revision.ToString(CultureInfo.InvariantCulture)}, "
+                + $"issued {live.IssuedAt.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)}). "
+                + "Pass a copy of the signature that is published now. Nothing was written.");
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Why a live signature is not one a launcher accepts at <paramref name="now"/> (expired, not yet valid, an
+    /// invalid validity period, or a revision above its issue time), or <see langword="null"/> when it is. Mirrors
+    /// the time rules of <see cref="CatalogSignatures.Verify"/>.
+    /// </summary>
+    private static string? LiveSignatureProblem(CatalogSignatureDocument live, DateTimeOffset now)
+    {
+        if (live.ExpiresAt <= live.IssuedAt || live.ExpiresAt - live.IssuedAt > CatalogSignatures.MaxValidity)
+        {
+            return "has an invalid validity period";
+        }
+
+        if (live.IssuedAt > now + CatalogSignatures.AllowedClockSkew)
+        {
+            return "is not yet valid";
+        }
+
+        if (now >= live.ExpiresAt)
+        {
+            return "has expired";
+        }
+
+        return CatalogSignatures.RevisionFitsIssueTime(live.Revision, live.IssuedAt)
+            ? null
+            : "carries a revision above its issue time";
+    }
+
+    private static string[] RetiringKeysOf(string keyId, IReadOnlyList<CatalogKeyRetirement> retirements) =>
+        [.. retirements
+            .Where(retirement => string.Equals(retirement.RetiredKeyId, keyId, StringComparison.Ordinal))
+            .Select(retirement => retirement.RetiringKeyId)];
+
+    private static byte[] ReadSignatureFile(string path)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        if (stream.Length > CatalogSignatures.MaxDocumentBytes)
+        {
+            throw new InvalidDataException($"{path} exceeds the {CatalogSignatures.MaxDocumentBytes}-byte signature document limit.");
+        }
+
+        var bytes = new byte[stream.Length];
+        stream.ReadExactly(bytes);
+        return bytes;
+    }
+
+    /// <summary>
     /// --published must name the copy that is live now, never the catalog being signed: the same
     /// file always "supersedes" itself (an unchanged re-sign), so the rollback check would pass
     /// without comparing anything (q89).
@@ -409,16 +655,26 @@ internal static class Program
 
     private static int PrintUsage(TextWriter error)
     {
-        error.WriteLine("""
+        var retirements = string.Join(
+            "; ",
+            CatalogTrustRoots.Retirements.Select(retirement => $"{retirement.RetiringKeyId} retires {retirement.RetiredKeyId}"));
+        error.WriteLine($"""
             Usage:
               cryostation-catalog-signer keygen --key-id <id> --out <private-key.pem>
-              cryostation-catalog-signer sign --catalog <catalog.json> --key <private-key.pem> --key-id <id> (--published <published catalog.json> | --no-published-check) [--valid-days 1-400] [--out <catalog.json.sig>]
+              cryostation-catalog-signer sign --catalog <catalog.json> --key <private-key.pem> --key-id <id> (--published <published catalog.json> | --no-published-check) [--published-signature <published catalog.json.sig>] [--valid-days 1-400] [--out <catalog.json.sig>]
               cryostation-catalog-signer verify --catalog <catalog.json> [--key-id <id> [--public-key <base64>]] [--signature <catalog.json.sig>] [--published <published catalog.json>]
 
             sign signs only with a key whose ID and public key are a trust root of this launcher build.
             --published compares the catalog with the currently published one: a lower revision,
             or the same revision with changed content, is refused. sign needs --published, or
-            --no-published-check for the first catalog or a reset after a key rotation.
+            --no-published-check for the first catalog or a reset after a launcher update that
+            removed the old key. Never use --no-published-check to switch to the backup key while
+            the old key is still trusted.
+            Signing with a key that retires another ({retirements}) makes every
+            launcher that accepts the catalog refuse the retired key for good. Signing with a key that can be retired also reads the published
+            signature (--published-signature, default <published catalog.json>.sig; required
+            with --no-published-check) and is refused when the published catalog is signed
+            with a key that retires it.
             verify checks against this build's trust roots; --public-key overrides them.
             """);
         return Usage;

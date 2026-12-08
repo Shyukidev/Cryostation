@@ -8,7 +8,9 @@ namespace Launcher.App;
 /// <remarks>
 /// The address only says where the catalog comes from; it grants no trust. The catalog is loaded
 /// exactly like a <c>--catalog-url</c> source: HTTPS only, the production trust roots
-/// (<c>CatalogTrustRoots.Production</c>, key <c>cryostation-prod-1</c>), signature and expiry
+/// (<c>CatalogTrustRoots.Production</c>: keys <c>cryostation-prod-1</c> and the offline backup
+/// <c>cryostation-backup-1</c>, which retires the production key once a catalog signed with it is
+/// accepted; see <c>CatalogTrustRoots.Retirements</c>), signature and expiry
 /// checks, rollback protection and the normal catalog cache. Only a current signed catalog grants
 /// installation authority. Changing this address needs the owner's approval.
 /// </remarks>

@@ -22,6 +22,7 @@ public static class CatalogTexts
         CatalogFailureKind.SignatureInvalid => AppStrings.CatalogFailedSignatureInvalid,
         CatalogFailureKind.SignatureRequired => AppStrings.CatalogFailedSignatureRequired,
         CatalogFailureKind.Storage => AppStrings.CatalogFailedStorage,
+        CatalogFailureKind.SigningKeyRetired => AppStrings.CatalogFailedSigningKeyRetired,
         _ => AppStrings.CatalogFailedUnexpected
     };
 

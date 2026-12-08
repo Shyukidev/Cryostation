@@ -127,12 +127,17 @@ without credentials or a fragment are accepted.
 The catalog publisher signs a catalog offline with
 `dotnet run --project tools\CatalogSigner -- sign --catalog <catalog.json> --key <private-key.pem> --key-id <id> --published <downloaded published catalog.json>`
 (also `keygen` and `verify`; `--published` applies the launcher's rollback
-check and is omitted only for the first publication or a reset after a key
-rotation); see `docs\CATALOG_FORMAT.md` and `docs\RELEASE_PROCESS.md`. Mod
+check and is omitted only for the first publication or a reset after a
+launcher update that removed the old key, never to switch to the backup key
+while the old key is still trusted); see `docs\CATALOG_FORMAT.md` and
+`docs\RELEASE_PROCESS.md`. Mod
 packages are built with
 `dotnet run --project tools\UmodPacker -- pack --spec <pack-spec.json> --out <package.umod>`
 (see `docs\MOD_FORMAT.md`, "Authoring packages"). The launcher
-trusts the public key `cryostation-prod-1`. A remote catalog needs a valid,
+trusts the public keys `cryostation-prod-1` (signing) and `cryostation-backup-1`
+(the owner's offline backup, used only when `cryostation-prod-1` is lost or
+stolen). Once a launcher accepts a catalog signed with `cryostation-backup-1`,
+it refuses `cryostation-prod-1` for good. A remote catalog needs a valid,
 unexpired signature from a trusted key to gain installation authority;
 unsigned catalogs remain browsable and downloadable only. The built-in
 production address always requires a signature: an unsigned document there is
