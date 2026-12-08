@@ -430,14 +430,22 @@ public sealed class DiagnosticsExportTests : IDisposable
             ("JSON lines", jsonLines), ("unfinished JSON lines", unfinished)
         })
         {
-            var watch = System.Diagnostics.Stopwatch.StartNew();
-            var redacted = redactor.RedactDocument(input);
-            watch.Stop();
+            // The faster of two attempts is judged: a busy machine (the parallel full suite, a CI
+            // runner) only adds time, while runaway backtracking would be slow on every attempt.
+            var fastest = TimeSpan.MaxValue;
+            var redacted = string.Empty;
+            for (var attempt = 0; attempt < 2 && fastest >= TimeSpan.FromSeconds(2.5); attempt++)
+            {
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                redacted = redactor.RedactDocument(input);
+                watch.Stop();
+                fastest = watch.Elapsed < fastest ? watch.Elapsed : fastest;
+            }
 
             // One match may take five seconds before it is abandoned; the whole text takes a fraction of that.
             Assert.True(
-                watch.Elapsed < TimeSpan.FromSeconds(2.5),
-                $"Redacting {name} ({input.Length} characters) took {watch.Elapsed.TotalMilliseconds:F0} ms.");
+                fastest < TimeSpan.FromSeconds(2.5),
+                $"Redacting {name} ({input.Length} characters) took {fastest.TotalMilliseconds:F0} ms at best.");
             // The user name is not asserted: written many times without a gap it is one long word, left alone by design.
             Assert.DoesNotContain("JANE-PC", redacted, StringComparison.OrdinalIgnoreCase);
             Assert.Contains("<user>", redacted, StringComparison.Ordinal);

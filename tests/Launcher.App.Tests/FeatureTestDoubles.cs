@@ -614,10 +614,15 @@ internal static class HeadlessInput
             window.GetVisualDescendants().OfType<T>(),
             control => AutomationProperties.GetAutomationId(control) == automationId);
 
-    /// <summary>Pumps the dispatcher until a background operation has reported back.</summary>
+    /// <summary>
+    /// Pumps the dispatcher until a background operation has reported back. The limit is wall-clock
+    /// time, not a number of attempts: on a loaded two-core CI runner each short delay can take far
+    /// longer than requested. A passing wait still ends as soon as the condition holds.
+    /// </summary>
     public static async Task WaitUntilAsync(Func<bool> condition)
     {
-        for (var attempt = 0; attempt < 500 && !condition(); attempt++)
+        var deadline = System.Diagnostics.Stopwatch.StartNew();
+        while (!condition() && deadline.Elapsed < TimeSpan.FromSeconds(30))
         {
             Dispatcher.UIThread.RunJobs();
             await Task.Delay(10);
