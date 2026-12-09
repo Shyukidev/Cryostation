@@ -1012,8 +1012,9 @@ the push. `gh repo create Shyukidev/Cryostation --public` created it empty; `mai
   Infrastructure 1,567 + 24 skipped (non-administrator and Steam-client tests), App 1,237 + 1
   skip, Installers 545; fixtures, icons and NuGet audit green. Local Release suite: 5,804 + 1 skip.
 
-Open: CI annotation that actions/checkout and actions/setup-dotnet target Node.js 20 (forced to
-Node 24); PRIVACY.md effective date and issue link are filled in at the first public release.
+2026-12-09: the Node.js 20 annotation is addressed: actions/checkout v7.0.1 (3d3c42e5, with
+`persist-credentials: false`) and actions/setup-dotnet v6.1.0 (0f4a354d), both Node 24, pinned by
+commit. Open: PRIVACY.md effective date and issue link are filled in at the first public release.
 Releases and catalog publishing still need separate approval.
 
 **C9 local preparation; repository, hosted CI and privacy approval pending.**
