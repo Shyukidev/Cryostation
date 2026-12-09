@@ -611,7 +611,7 @@ records the decisions and milestones C0 to C10.
 | C6 Crash reports | implemented, verified and owner-accepted 2026-11-06 |
 | C7 Real-copy workflow | authorized 2026-11-06; approved game copies made and hash-verified; signed catalog required before install; each launch separately gated; technically verified 2026-11-07, owner acceptance pending (checklist: `.claude/autodev/C7-ACCEPTANCE-CHECKLIST.md`) |
 | C8 Packaging (approval) | prepared 2026-11-27: Inno Setup script, publish layout and readable license notices; setup.exe built, silently installed/uninstalled and started once on the dev PC on 2026-11-27 (Inno Setup 6.7.3, owner-approved); hardened setup 1.0.1 rechecked 2026-12-07 (upgrade, refusals, signed start, uninstall: 44/44 OK); owner acceptance pending; see *C8 packaging preparation* and *C8 recheck* |
-| C9 Publishing preparation | C9 local preparation 2026-11-27 (CI extended, NuGet notices, privacy draft); repository, hosted CI and privacy approval pending; see *C9 local preparation* |
+| C9 Publishing preparation | C9 complete 2026-12-08: public repository https://github.com/Shyukidev/Cryostation (owner-named, pushed on the owner's go), hosted CI green (run 48174438843), privacy text owner-approved; see *C9 completion* |
 | C10 Final verification | pending |
 
 ### C8 packaging preparation (2026-11-27)
@@ -992,6 +992,29 @@ target lock needs a bounded retry (a production change that would need a
 security review).
 
 ### C9 local preparation (UML-G4A, 2026-11-27)
+
+**C9 completion (2026-12-08).** The owner named the repository and approved its creation and
+the push. `gh repo create Shyukidev/Cryostation --public` created it empty; `main` was pushed
+(f00f60d..7a4a5ee), then two test-only fix commits. Hosted CI history:
+
+- Run 48155273534 failed: 22 tests need a non-administrator account (hosted Windows runners run
+  elevated; the launcher refuses elevated launches and administrator-created folders are owned by
+  Administrators) and 2 package tests depend on the runtime patch (from .NET 10.0.16 a stored ZIP
+  entry's stream stops at its declared size, so an oversized stored entry is refused by the hash or
+  manifest check instead of the size check; reproduced on a private 10.0.16 runtime). Fix a8d93c1:
+  `NonElevated.Require` skips those tests only when elevated; the two package tests accept exactly
+  the two rejection reasons. No product code changed.
+- Run 48165888062 failed: a headless UI wait (500 x 10 ms attempts) timed out on the loaded runner.
+  Fix 4cd8878: `WaitUntilAsync` uses a 30 s wall-clock deadline; the redaction speed test (local
+  intermittent failure, 2.6 s vs 2.5 s under full parallel load) judges the faster of up to two
+  attempts with the same bound.
+- Run 48174438843 succeeded (27m29s): Core 729, Catalog 1,513, Signer 52, Packer 137,
+  Infrastructure 1,567 + 24 skipped (non-administrator and Steam-client tests), App 1,237 + 1
+  skip, Installers 545; fixtures, icons and NuGet audit green. Local Release suite: 5,804 + 1 skip.
+
+Open: CI annotation that actions/checkout and actions/setup-dotnet target Node.js 20 (forced to
+Node 24); PRIVACY.md effective date and issue link are filled in at the first public release.
+Releases and catalog publishing still need separate approval.
 
 **C9 local preparation; repository, hosted CI and privacy approval pending.**
 Nothing was pushed or published and no repository was created.
